@@ -13,7 +13,6 @@ import { GovukComponentsModule } from 'govuk-components';
 
 import { VerifierUsersRegistrationService } from 'pmrv-api';
 
-import { PasswordService } from '../../shared-user/password/password.service';
 import { SharedUserModule } from '../../shared-user/shared-user.module';
 import { VerifierInvitationComponent } from './verifier-invitation.component';
 
@@ -24,7 +23,6 @@ describe('VerifierInvitationComponent', () => {
   let router: Router;
   let route: ActivatedRoute;
   let verifierUsersRegistrationService: jest.Mocked<VerifierUsersRegistrationService>;
-  let passwordService: Partial<jest.Mocked<PasswordService>>;
 
   class Page extends BasePage<VerifierInvitationComponent> {
     get emailValue() {
@@ -46,7 +44,6 @@ describe('VerifierInvitationComponent', () => {
 
   beforeEach(async () => {
     verifierUsersRegistrationService = mockClass(VerifierUsersRegistrationService);
-    passwordService = mockClass(PasswordService);
 
     const activatedRoute = new ActivatedRouteStub(
       undefined,
@@ -61,8 +58,6 @@ describe('VerifierInvitationComponent', () => {
       declarations: [VerifierInvitationComponent],
       providers: [
         { provide: VerifierUsersRegistrationService, useValue: verifierUsersRegistrationService },
-        { provide: PasswordService, useValue: passwordService },
-
         { provide: ActivatedRoute, useValue: activatedRoute },
       ],
     }).compileComponents();
@@ -92,7 +87,6 @@ describe('VerifierInvitationComponent', () => {
       throwError(() => new HttpErrorResponse({ error: { code: 'EMAIL1001' }, status: 400 })),
     );
     const navigateSpy = jest.spyOn(router, 'navigate').mockImplementation();
-    passwordService.strong.mockReturnValue(null);
 
     component.form.get('password').setValue('ThisIsAStrongP@ssw0rd');
     component.form.get('validatePassword').setValue('ThisIsAStrongP@ssw0rd');
@@ -134,7 +128,6 @@ describe('VerifierInvitationComponent', () => {
 
     expect(verifierUsersRegistrationService.acceptAuthorityAndActivateVerifierUserFromInvite).not.toHaveBeenCalled();
 
-    passwordService.strong.mockReturnValue(null);
     page.passwordValue = 'ThisIsAStrongP@ssw0rd';
     page.repeatedPasswordValue = 'ThisIsAStrongP@ssw0rd';
     fixture.detectChanges();

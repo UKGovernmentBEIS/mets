@@ -36,14 +36,8 @@ class PasswordValidityMapperTest {
         KeycloakPasswordValidationResponse response = KeycloakPasswordValidationResponse.builder()
                 .valid(false)
                 .errors(List.of(
-                        KeycloakPasswordValidationError.builder()
-                                .code(PasswordPolicyErrorCodeEnum.INVALID_MIN_LENGTH)
-                                .message("Password is too short")
-                                .build(),
-                        KeycloakPasswordValidationError.builder()
-                                .code(PasswordPolicyErrorCodeEnum.BLACKLISTED_PATTERN)
-                                .message("Password contains a blacklisted pattern")
-                                .build()
+                        createKeycloakPasswordValidationError(PasswordPolicyErrorCodeEnum.INVALID_MIN_LENGTH, "Password is too short"),
+                        createKeycloakPasswordValidationError(PasswordPolicyErrorCodeEnum.WEAK, "Choose a stronger password")
                 ))
                 .build();
 
@@ -51,14 +45,63 @@ class PasswordValidityMapperTest {
 
         assertThat(result.isValid()).isFalse();
         assertThat(result.getErrors()).containsExactly(
-                PasswordValidationErrorDTO.builder()
-                        .code(PasswordPolicyErrorCodeEnum.INVALID_MIN_LENGTH)
-                        .message("Password is too short")
-                        .build(),
-                PasswordValidationErrorDTO.builder()
-                        .code(PasswordPolicyErrorCodeEnum.BLACKLISTED_PATTERN)
-                        .message("Password contains a blacklisted pattern")
-                        .build()
+                createPasswordValidationErrorDTO(PasswordPolicyErrorCodeEnum.INVALID_MIN_LENGTH, "Password is too short"),
+                createPasswordValidationErrorDTO(PasswordPolicyErrorCodeEnum.WEAK, "Choose a stronger password")
         );
+    }
+
+    @Test
+    void toPasswordValidationResponseDTO_deduplicates_same_codes_except_other() {
+        KeycloakPasswordValidationResponse response = KeycloakPasswordValidationResponse.builder()
+                .valid(false)
+                .errors(List.of(
+                        createKeycloakPasswordValidationError(PasswordPolicyErrorCodeEnum.WEAK, "message 1"),
+                        createKeycloakPasswordValidationError(PasswordPolicyErrorCodeEnum.WEAK, "message 2"),
+                        createKeycloakPasswordValidationError(PasswordPolicyErrorCodeEnum.INVALID_MAX_LENGTH, "message 3"),
+                        createKeycloakPasswordValidationError(PasswordPolicyErrorCodeEnum.PWNED_SERVICE_UNAVAILABLE, "message 4"),
+                        createKeycloakPasswordValidationError(PasswordPolicyErrorCodeEnum.OTHER, "message 5"),
+                        createKeycloakPasswordValidationError(PasswordPolicyErrorCodeEnum.OTHER, "message 6")
+                ))
+                .build();
+
+        PasswordValidationResponseDTO result = mapper.toPasswordValidationResponseDTO(response);
+
+        assertThat(result.isValid()).isFalse();
+        assertThat(result.getErrors()).containsExactly(
+                createPasswordValidationErrorDTO(PasswordPolicyErrorCodeEnum.WEAK, "message 1"),
+                createPasswordValidationErrorDTO(PasswordPolicyErrorCodeEnum.INVALID_MAX_LENGTH, "message 3"),
+                createPasswordValidationErrorDTO(PasswordPolicyErrorCodeEnum.PWNED_SERVICE_UNAVAILABLE, "message 4"),
+                createPasswordValidationErrorDTO(PasswordPolicyErrorCodeEnum.OTHER, "message 5"),
+                createPasswordValidationErrorDTO(PasswordPolicyErrorCodeEnum.OTHER, "message 6")
+        );
+    }
+
+    @Test
+    void toPasswordValidationResponseDTO_null_errors() {
+        KeycloakPasswordValidationResponse response = KeycloakPasswordValidationResponse.builder()
+                .valid(true)
+                .errors(null)
+                .build();
+
+        PasswordValidationResponseDTO result = mapper.toPasswordValidationResponseDTO(response);
+
+        assertThat(result.isValid()).isTrue();
+        assertThat(result.getErrors()).isNull();
+    }
+
+    private KeycloakPasswordValidationError createKeycloakPasswordValidationError(PasswordPolicyErrorCodeEnum code,
+                                                                                  String message) {
+        return KeycloakPasswordValidationError.builder()
+                .code(code)
+                .message(message)
+                .build();
+    }
+
+    private PasswordValidationErrorDTO createPasswordValidationErrorDTO(PasswordPolicyErrorCodeEnum code,
+                                                                        String message) {
+        return PasswordValidationErrorDTO.builder()
+                .code(code)
+                .message(message)
+                .build();
     }
 }

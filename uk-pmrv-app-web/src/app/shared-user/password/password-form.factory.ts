@@ -7,15 +7,12 @@ import { GovukValidators } from 'govuk-components';
 
 import { PasswordValidationResponseDTO, ValidatePasswordService } from 'pmrv-api';
 
-import { PasswordService } from './password.service';
-
 export const PASSWORD_FORM = new InjectionToken<UntypedFormGroup>('Password form');
 
 const apiPasswordErrorMap: Record<string, string> = {
   INVALID_MIN_LENGTH: 'Password must be 12 characters or more',
   INVALID_MAX_LENGTH: 'Password must be 127 characters or less',
-  BLACKLISTED_PATTERN: 'Enter a password that does not contain words related to the service or your role',
-  PWNED: 'Password has been blacklisted. Select another password',
+  WEAK: 'For security reasons, you must enter a different password that is hard to guess',
   PWNED_SERVICE_UNAVAILABLE: 'Password check service is temporarily unavailable. Please try again later',
 };
 
@@ -34,12 +31,8 @@ const apiPasswordErrorMapper = (response: PasswordValidationResponseDTO) => {
 
 export const passwordFormFactory: FactoryProvider = {
   provide: PASSWORD_FORM,
-  deps: [UntypedFormBuilder, PasswordService, ValidatePasswordService],
-  useFactory: (
-    fb: UntypedFormBuilder,
-    passwordService: PasswordService,
-    validatePasswordService: ValidatePasswordService,
-  ) => {
+  deps: [UntypedFormBuilder, ValidatePasswordService],
+  useFactory: (fb: UntypedFormBuilder, validatePasswordService: ValidatePasswordService) => {
     const apiPasswordValidator: AsyncValidatorFn = (control: AbstractControl) =>
       validatePasswordService
         .validatePassword({ password: control?.value })
@@ -51,10 +44,7 @@ export const passwordFormFactory: FactoryProvider = {
         password: [
           null,
           {
-            validators: [
-              GovukValidators.required('Please enter your password'),
-              (control) => passwordService.strong(control),
-            ],
+            validators: [GovukValidators.required('Please enter your password')],
             asyncValidators: [apiPasswordValidator],
             updateOn: 'change',
           },

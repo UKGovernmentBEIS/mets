@@ -12,7 +12,7 @@ import { BasePage, MockType } from '@testing';
 
 import { GovukComponentsModule } from 'govuk-components';
 
-import { ForgotPasswordService } from 'pmrv-api';
+import { ForgotPasswordService, ValidatePasswordService } from 'pmrv-api';
 
 import { SharedUserModule } from '../../shared-user/shared-user.module';
 import { ResetPasswordStore } from '../store/reset-password.store';
@@ -52,6 +52,10 @@ describe('ResetPasswordComponent', () => {
     verifyToken: jest.fn().mockReturnValue(of(null)),
   };
 
+  const validatePasswordService: MockType<ValidatePasswordService> = {
+    validatePassword: jest.fn().mockReturnValue(of({ valid: true })),
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -66,7 +70,11 @@ describe('ResetPasswordComponent', () => {
         SharedUserModule,
       ],
       declarations: [ResetPasswordComponent],
-      providers: [ResetPasswordStore, { provide: ForgotPasswordService, useValue: forgotPasswordService }],
+      providers: [
+        ResetPasswordStore,
+        { provide: ForgotPasswordService, useValue: forgotPasswordService },
+        { provide: ValidatePasswordService, useValue: validatePasswordService },
+      ],
     }).compileComponents();
   });
 

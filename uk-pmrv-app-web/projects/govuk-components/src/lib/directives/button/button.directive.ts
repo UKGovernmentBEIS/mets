@@ -54,9 +54,14 @@ export class ButtonDirective {
     return nativeElement.tagName === 'A';
   }
 
+  /**
+   * Native buttons already fire a click on Space (on keyup); only anchors styled as buttons need it emulated,
+   * otherwise buttons get clicked twice.
+   */
   onKeyDown(event: Event): void {
-    if ((event as KeyboardEvent)?.code === 'Space') {
-      event.target.dispatchEvent(new MouseEvent('click'));
+    if ((event as KeyboardEvent)?.code === 'Space' && ButtonDirective.isAnchor(this.nativeElement)) {
+      event.preventDefault();
+      this.nativeElement.click();
     }
   }
 }
