@@ -24,8 +24,7 @@ describe('TransferDetailsTemplateComponent', () => {
         [transfer]="transfer"
         [isEditable]="isEditable"
         [heading]="heading"
-        [returnToLink]="returnToLink"
-        [showBackLink]="showBackLink"></app-transfer-details-template>
+        [returnToLink]="returnToLink"></app-transfer-details-template>
     `,
   })
   class TestComponent {
@@ -39,7 +38,6 @@ describe('TransferDetailsTemplateComponent', () => {
     isEditable = true;
     heading = 'This is heading';
     hideSubmit = false;
-    showBackLink = true;
     returnToLink = 'Inherent CO2';
     form: UntypedFormGroup;
     onSubmit: (form: FormGroup) => any | jest.SpyInstance<void, [FormGroup]>;

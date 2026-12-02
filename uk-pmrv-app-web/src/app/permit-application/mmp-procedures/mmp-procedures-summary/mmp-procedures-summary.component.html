@@ -1,10 +1,12 @@
-<app-permit-task
-  reviewGroupTitle="Monitoring methodology"
-  reviewGroupUrl="monitoring-methodology-plan"
-  [breadcrumb]="true">
-  <app-page-heading caption="Monitoring methodology plan">Check your answers</app-page-heading>
+@let vm = this.vm();
 
-  <app-mmp-procedures-summary-template></app-mmp-procedures-summary-template>
+<app-permit-task returnLink="../../" [notification]="vm.notification">
+  <app-page-heading caption="Monitoring methodology plan">Procedures</app-page-heading>
+
+  <app-mmp-procedures-summary-template
+    [procedures]="vm.procedures"
+    [originalProcedures]="vm.originalProcedures"
+    [isEditable]="vm.isEditable"></app-mmp-procedures-summary-template>
 
   <div class="govuk-button-group">
     <button
@@ -12,11 +14,14 @@
       govukButton
       type="button"
       (click)="confirm()"
-      *ngIf="(store.isEditable$ | async) === true && (hideSubmit$ | async) === false">
+      *ngIf="vm.isEditable && !vm.isSubtaskCompleted && !vm.isReviewTask">
       Confirm and complete
     </button>
   </div>
-  <app-list-return-link
-    reviewGroupTitle="Monitoring Methodology Plan"
-    reviewGroupUrl="monitoring-methodology-plan"></app-list-return-link>
+
+  @if (vm.isReviewTask) {
+    <app-review-group-decision-container
+      [canEdit]="vm.isEditable"
+      [groupKey]="vm.groupKey"></app-review-group-decision-container>
+  }
 </app-permit-task>

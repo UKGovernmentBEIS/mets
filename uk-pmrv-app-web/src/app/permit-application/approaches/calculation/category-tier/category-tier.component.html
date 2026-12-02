@@ -1,5 +1,238 @@
-<app-permit-task [breadcrumb]="[{ text: 'CALCULATION_CO2' | monitoringApproachDescription, link: ['calculation'] }]">
-  <ng-container *ngIf="(isEditable$ | async) === false; else start">
+@let vm = this.vm();
+
+<app-permit-task returnLink="../../" returnLinkSubtext="Calculation CO2" [notification]="vm.notification">
+  @if (vm.showSections) {
+    @let addCategoryText = 'Add a source stream category';
+
+    <app-page-heading [caption]="'CALCULATION_CO2' | monitoringApproachDescription">
+      @if (vm.data.sourceStreamCategoryAppliedTiers; as tiers) {
+        @if (tiers && tiers[vm.index]) {
+          {{ tiers[vm.index] | sourceStreamCategoryName | async }}
+          @if (vm.isEditable) {
+            <button routerLink="delete" govukSecondaryButton type="button">Delete</button>
+          }
+        } @else {
+          {{ addCategoryText }}
+        }
+      } @else {
+        {{ addCategoryText }}
+      }
+    </app-page-heading>
+
+    @let appliedTier = (vm.data?.sourceStreamCategoryAppliedTiers ?? [])[vm.index];
+    @let originalAppliedTier = (vm.originalData?.sourceStreamCategoryAppliedTiers ?? [])[vm.index];
+
+    <app-summary-section-non-linear
+      heading="Source stream category"
+      [status]="'CALCULATION_CO2_Category' | taskStatus: vm.index | async"
+      link="./category"
+      [isEditable]="vm.isEditable">
+      <app-permit-calculation-category-summary-overview
+        [data]="appliedTier?.sourceStreamCategory"
+        [originalData]="originalAppliedTier?.sourceStreamCategory"
+        cssClass="govuk-!-margin-bottom-0"
+        [isEditable]="vm.isEditable"></app-permit-calculation-category-summary-overview>
+    </app-summary-section-non-linear>
+
+    <app-summary-section-non-linear
+      heading="Activity data"
+      [status]="'CALCULATION_CO2_Activity_Data' | taskStatus: vm.index | async"
+      link="./activity-data"
+      [isEditable]="vm.isEditable">
+      <app-permit-calculation-activity-data-summary-overview
+        [data]="appliedTier?.activityData"
+        [originalData]="originalAppliedTier?.activityData"
+        [isEditable]="vm.isEditable"
+        [activityDataSectionHasBottomBorder]="true"
+        [justificationSectionHasBottomBorder]="
+          !appliedTier?.activityData?.isHighestRequiredTier
+        "></app-permit-calculation-activity-data-summary-overview>
+    </app-summary-section-non-linear>
+
+    <app-summary-section-non-linear
+      heading="Net calorific value"
+      [status]="'CALCULATION_CO2_Calorific' | taskStatus: vm.index | async"
+      link="./calorific-value"
+      [isEditable]="vm.isEditable">
+      <app-permit-calculation-category-tier-subtasks-summary-template
+        [data]="$any(appliedTier?.netCalorificValue)"
+        [originalData]="$any(originalAppliedTier?.netCalorificValue)"
+        statusKey="CALCULATION_CO2_Calorific"
+        link="calorific-value"
+        cssClass="govuk-!-margin-bottom-0"
+        [isEditable]="vm.isEditable"></app-permit-calculation-category-tier-subtasks-summary-template>
+    </app-summary-section-non-linear>
+
+    @if (
+      appliedTier?.netCalorificValue?.analysisMethodUsed || originalAppliedTier?.netCalorificValue?.analysisMethodUsed
+    ) {
+      <app-summary-section-non-linear
+        heading="Analysis method for net calorific value"
+        [status]="'CALCULATION_CO2_Calorific' | taskStatus: vm.index | async"
+        link="./analysis-method-used"
+        [isEditable]="vm.isEditable">
+        <app-permit-calculation-category-tier-analysis-method-list-template
+          [data]="$any(appliedTier?.netCalorificValue?.analysisMethods)"
+          [originalData]="$any(originalAppliedTier?.netCalorificValue?.analysisMethods)"
+          [isEditable]="vm.isEditable"
+          statusKey="CALCULATION_CO2_Calorific"
+          link="calorific-value"></app-permit-calculation-category-tier-analysis-method-list-template>
+      </app-summary-section-non-linear>
+    }
+
+    <app-summary-section-non-linear
+      heading="Emission factor"
+      [status]="'CALCULATION_CO2_Emission_Factor' | taskStatus: vm.index | async"
+      link="./emission-factor"
+      [isEditable]="vm.isEditable">
+      <app-permit-calculation-category-tier-subtasks-summary-template
+        [data]="$any(appliedTier?.emissionFactor)"
+        [originalData]="$any(originalAppliedTier?.emissionFactor)"
+        statusKey="CALCULATION_CO2_Emission_Factor"
+        link="emission-factor"
+        cssClass="govuk-!-margin-bottom-0"
+        [isEditable]="vm.isEditable"></app-permit-calculation-category-tier-subtasks-summary-template>
+    </app-summary-section-non-linear>
+
+    @if (appliedTier?.emissionFactor?.analysisMethodUsed || originalAppliedTier?.emissionFactor?.analysisMethodUsed) {
+      <app-summary-section-non-linear
+        heading="Analysis method for emission factor"
+        [status]="'CALCULATION_CO2_Emission_Factor' | taskStatus: vm.index | async"
+        link="./analysis-method-used"
+        [isEditable]="vm.isEditable">
+        <app-permit-calculation-category-tier-analysis-method-list-template
+          [data]="$any(appliedTier?.emissionFactor?.analysisMethods)"
+          [originalData]="$any(originalAppliedTier?.emissionFactor?.analysisMethods)"
+          [isEditable]="vm.isEditable"
+          statusKey="CALCULATION_CO2_Emission_Factor"
+          link="emission-factor"></app-permit-calculation-category-tier-analysis-method-list-template>
+      </app-summary-section-non-linear>
+    }
+
+    <app-summary-section-non-linear
+      heading="Oxidation factor"
+      [status]="'CALCULATION_CO2_Oxidation_Factor' | taskStatus: vm.index | async"
+      link="./oxidation-factor"
+      [isEditable]="vm.isEditable">
+      <app-permit-calculation-category-tier-subtasks-summary-template
+        [data]="$any(appliedTier?.oxidationFactor)"
+        [originalData]="$any(originalAppliedTier?.oxidationFactor)"
+        statusKey="CALCULATION_CO2_Oxidation_Factor"
+        link="oxidation-factor"
+        cssClass="govuk-!-margin-bottom-0"
+        [isEditable]="vm.isEditable"></app-permit-calculation-category-tier-subtasks-summary-template>
+    </app-summary-section-non-linear>
+
+    @if (appliedTier?.oxidationFactor?.analysisMethodUsed || originalAppliedTier?.oxidationFactor?.analysisMethodUsed) {
+      <app-summary-section-non-linear
+        heading="Analysis method for oxidation factor"
+        [status]="'CALCULATION_CO2_Oxidation_Factor' | taskStatus: vm.index | async"
+        link="./analysis-method-used"
+        [isEditable]="vm.isEditable">
+        <app-permit-calculation-category-tier-analysis-method-list-template
+          [data]="$any(appliedTier?.oxidationFactor?.analysisMethods)"
+          [originalData]="$any(originalAppliedTier?.oxidationFactor?.analysisMethods)"
+          [isEditable]="vm.isEditable"
+          statusKey="CALCULATION_CO2_Oxidation_Factor"
+          link="oxidation-factor"></app-permit-calculation-category-tier-analysis-method-list-template>
+      </app-summary-section-non-linear>
+    }
+
+    <app-summary-section-non-linear
+      heading="Carbon content"
+      [status]="'CALCULATION_CO2_Carbon_Content' | taskStatus: vm.index | async"
+      link="./carbon-content"
+      [isEditable]="vm.isEditable">
+      <app-permit-calculation-category-tier-subtasks-summary-template
+        [data]="$any(appliedTier?.carbonContent)"
+        [originalData]="$any(originalAppliedTier?.carbonContent)"
+        statusKey="CALCULATION_CO2_Carbon_Content"
+        link="carbon-content"
+        cssClass="govuk-!-margin-bottom-0"
+        [isEditable]="vm.isEditable"></app-permit-calculation-category-tier-subtasks-summary-template>
+    </app-summary-section-non-linear>
+
+    @if (appliedTier?.carbonContent?.analysisMethodUsed || originalAppliedTier?.carbonContent?.analysisMethodUsed) {
+      <app-summary-section-non-linear
+        heading="Analysis method for carbon content"
+        [status]="'CALCULATION_CO2_Carbon_Content' | taskStatus: vm.index | async"
+        link="./analysis-method-used"
+        [isEditable]="vm.isEditable">
+        <app-permit-calculation-category-tier-analysis-method-list-template
+          [data]="$any(appliedTier?.carbonContent?.analysisMethods)"
+          [originalData]="$any(originalAppliedTier?.carbonContent?.analysisMethods)"
+          [isEditable]="vm.isEditable"
+          statusKey="CALCULATION_CO2_Carbon_Content"
+          link="carbon-content"></app-permit-calculation-category-tier-analysis-method-list-template>
+      </app-summary-section-non-linear>
+    }
+
+    <app-summary-section-non-linear
+      heading="Conversion factor"
+      [status]="'CALCULATION_CO2_Conversion_Factor' | taskStatus: vm.index | async"
+      link="./conversion-factor"
+      [isEditable]="vm.isEditable">
+      <app-permit-calculation-category-tier-subtasks-summary-template
+        [data]="$any(appliedTier?.conversionFactor)"
+        [originalData]="$any(originalAppliedTier?.conversionFactor)"
+        statusKey="CALCULATION_CO2_Conversion_Factor"
+        link="conversion-factor"
+        cssClass="govuk-!-margin-bottom-0"
+        [isEditable]="vm.isEditable"></app-permit-calculation-category-tier-subtasks-summary-template>
+    </app-summary-section-non-linear>
+
+    @if (
+      appliedTier?.conversionFactor?.analysisMethodUsed || originalAppliedTier?.conversionFactor?.analysisMethodUsed
+    ) {
+      <app-summary-section-non-linear
+        heading="Analysis method for conversion factor"
+        [status]="'CALCULATION_CO2_Conversion_Factor' | taskStatus: vm.index | async"
+        link="./analysis-method-used"
+        [isEditable]="vm.isEditable">
+        <app-permit-calculation-category-tier-analysis-method-list-template
+          [data]="$any(appliedTier?.conversionFactor?.analysisMethods)"
+          [originalData]="$any(originalAppliedTier?.conversionFactor?.analysisMethods)"
+          [isEditable]="vm.isEditable"
+          statusKey="CALCULATION_CO2_Conversion_Factor"
+          link="conversion-factor"></app-permit-calculation-category-tier-analysis-method-list-template>
+      </app-summary-section-non-linear>
+    }
+
+    <app-summary-section-non-linear
+      heading="Biomass fraction"
+      [status]="'CALCULATION_CO2_Biomass_Fraction' | taskStatus: vm.index | async"
+      link="./biomass-fraction"
+      [isEditable]="vm.isEditable">
+      <app-permit-calculation-category-tier-subtasks-summary-template
+        [data]="$any(appliedTier?.biomassFraction)"
+        [originalData]="$any(originalAppliedTier?.biomassFraction)"
+        statusKey="CALCULATION_CO2_Biomass_Fraction"
+        link="biomass-fraction"
+        cssClass="govuk-!-margin-bottom-0"
+        [isEditable]="vm.isEditable"></app-permit-calculation-category-tier-subtasks-summary-template>
+    </app-summary-section-non-linear>
+
+    @if (appliedTier?.biomassFraction?.analysisMethodUsed || originalAppliedTier?.biomassFraction?.analysisMethodUsed) {
+      <app-summary-section-non-linear
+        heading="Analysis method for biomass fraction"
+        [status]="'CALCULATION_CO2_Biomass_Fraction' | taskStatus: vm.index | async"
+        link="./analysis-method-used"
+        [isEditable]="vm.isEditable">
+        <app-permit-calculation-category-tier-analysis-method-list-template
+          [data]="$any(appliedTier?.biomassFraction?.analysisMethods)"
+          [originalData]="$any(originalAppliedTier?.biomassFraction?.analysisMethods)"
+          [isEditable]="vm.isEditable"
+          statusKey="CALCULATION_CO2_Biomass_Fraction"
+          link="biomass-fraction"></app-permit-calculation-category-tier-analysis-method-list-template>
+      </app-summary-section-non-linear>
+    }
+
+    @if (vm.displayConfirmBtn) {
+      <div class="govuk-button-group">
+        <button govukButton type="button" (click)="onSubmit()">Confirm and complete</button>
+      </div>
+    }
+  } @else {
     <app-page-heading [caption]="'CALCULATION_CO2' | monitoringApproachDescription">
       Add a source stream category
     </app-page-heading>
@@ -10,7 +243,9 @@
     </p>
     <p class="govuk-body">
       Get help with
-      <a routerLink="help-with-calculation-approach" target="_blank">calculation approach and calculation parameters</a>
+      <a routerLink="help-with-calculation-approach" target="_blank" govukLink>
+        calculation approach and calculation parameters
+      </a>
       .
     </p>
     <p class="govuk-body">Other tasks must be completed before you can start:</p>
@@ -18,155 +253,5 @@
       <li>Source streams (fuels and materials)</li>
       <li>Emission sources</li>
     </ul>
-  </ng-container>
-
-  <ng-template #start>
-    <app-page-heading [caption]="'CALCULATION_CO2' | monitoringApproachDescription">
-      <ng-container
-        *ngIf="
-          ('CALCULATION_CO2' | monitoringApproachTask | async).sourceStreamCategoryAppliedTiers as tiers;
-          else addStream
-        ">
-        <ng-container *ngIf="tiers && tiers[index$ | async]; else addStream">
-          {{ tiers[index$ | async] | sourceStreamCategoryName | async }}
-          <button *ngIf="(store.isEditable$ | async) === true" routerLink="delete" govukSecondaryButton type="button">
-            Delete
-          </button>
-        </ng-container>
-      </ng-container>
-      <ng-template #addStream>
-        <ng-container *ngIf="(store.isEditable$ | async) === true">Add a source stream category</ng-container>
-      </ng-template>
-    </app-page-heading>
-    <p class="govuk-body">
-      Get help with
-      <a routerLink="help-with-source-stream-categories" target="_blank" govukLink>source stream categories</a>
-      .
-    </p>
-    <p class="govuk-body">
-      Get help with
-      <a routerLink="help-with-calculation-approach" target="_blank">calculation approach and calculation parameters</a>
-      .
-    </p>
-    <h2 class="govuk-heading-m">Define the source stream category</h2>
-    <ul app-task-item-list>
-      <li
-        app-task-item
-        link="./category/summary"
-        linkText="Source stream category"
-        [status]="'CALCULATION_CO2_Category' | taskStatus: (index$ | async) | async">
-        <app-category-summary-overview
-          *ngIf="('CALCULATION_CO2_Category' | taskStatus: (index$ | async) | async) === 'complete'"
-          [sourceStreamCategory]="
-            ('CALCULATION_CO2' | monitoringApproachTask | async).sourceStreamCategoryAppliedTiers[index$ | async]
-              .sourceStreamCategory
-          "
-          cssClass="govuk-!-margin-bottom-0"></app-category-summary-overview>
-      </li>
-    </ul>
-
-    <h2 class="govuk-heading-m">Select calculation parameters and apply monitoring tiers</h2>
-    <ul app-task-item-list>
-      <li
-        app-task-item
-        link="activity-data/summary"
-        linkText="Activity data"
-        [status]="'CALCULATION_CO2_Activity_Data' | taskStatus: (index$ | async) | async">
-        <ng-container *ngIf="('CALCULATION_CO2_Activity_Data' | taskStatus: (index$ | async) | async) === 'complete'">
-          <ng-container
-            *ngIf="
-              ('CALCULATION_CO2' | monitoringApproachTask | async).sourceStreamCategoryAppliedTiers?.[(index$ | async)]
-                ?.activityData as activityData
-            ">
-            <app-activity-data-summary-overview
-              [isChangeLinkAvailable]="false"
-              [activityDataSectionHasBottomBorder]="false"
-              [justificationSectionHasBottomBorder]="false"></app-activity-data-summary-overview>
-          </ng-container>
-        </ng-container>
-      </li>
-
-      <li
-        app-task-item
-        *ngIf="'CALCULATION_CO2_Calorific' | taskStatus: (index$ | async) | async as status"
-        link="calorific-value/summary"
-        linkText="Net calorific value"
-        [status]="status">
-        <app-calculation-category-tier-subtasks-summary-template
-          *ngIf="status === 'complete'"
-          [isPreview]="true"
-          statusKey="CALCULATION_CO2_Calorific"
-          cssClass="govuk-!-margin-bottom-0"></app-calculation-category-tier-subtasks-summary-template>
-      </li>
-
-      <li
-        app-task-item
-        *ngIf="'CALCULATION_CO2_Emission_Factor' | taskStatus: (index$ | async) | async as status"
-        link="emission-factor/summary"
-        linkText="Emission factor"
-        [status]="status">
-        <app-calculation-category-tier-subtasks-summary-template
-          *ngIf="status === 'complete'"
-          [isPreview]="true"
-          statusKey="CALCULATION_CO2_Emission_Factor"
-          cssClass="govuk-!-margin-bottom-0"></app-calculation-category-tier-subtasks-summary-template>
-      </li>
-
-      <li
-        app-task-item
-        *ngIf="'CALCULATION_CO2_Oxidation_Factor' | taskStatus: (index$ | async) | async as status"
-        link="oxidation-factor/summary"
-        linkText="Oxidation factor"
-        [status]="status">
-        <app-calculation-category-tier-subtasks-summary-template
-          *ngIf="status === 'complete'"
-          [isPreview]="true"
-          statusKey="CALCULATION_CO2_Oxidation_Factor"
-          cssClass="govuk-!-margin-bottom-0"></app-calculation-category-tier-subtasks-summary-template>
-      </li>
-
-      <li
-        app-task-item
-        *ngIf="'CALCULATION_CO2_Carbon_Content' | taskStatus: (index$ | async) | async as status"
-        link="carbon-content/summary"
-        linkText="Carbon content"
-        [status]="status">
-        <app-calculation-category-tier-subtasks-summary-template
-          *ngIf="status === 'complete'"
-          [isPreview]="true"
-          statusKey="CALCULATION_CO2_Carbon_Content"
-          cssClass="govuk-!-margin-bottom-0"></app-calculation-category-tier-subtasks-summary-template>
-      </li>
-
-      <li
-        app-task-item
-        *ngIf="'CALCULATION_CO2_Conversion_Factor' | taskStatus: (index$ | async) | async as status"
-        link="conversion-factor/summary"
-        linkText="Conversion factor"
-        [status]="status">
-        <app-calculation-category-tier-subtasks-summary-template
-          *ngIf="status === 'complete'"
-          [isPreview]="true"
-          statusKey="CALCULATION_CO2_Conversion_Factor"
-          cssClass="govuk-!-margin-bottom-0"></app-calculation-category-tier-subtasks-summary-template>
-      </li>
-
-      <li
-        app-task-item
-        *ngIf="'CALCULATION_CO2_Biomass_Fraction' | taskStatus: (index$ | async) | async as status"
-        link="biomass-fraction/summary"
-        linkText="Biomass fraction"
-        [status]="status">
-        <app-calculation-category-tier-subtasks-summary-template
-          *ngIf="status === 'complete'"
-          [isPreview]="true"
-          statusKey="CALCULATION_CO2_Biomass_Fraction"
-          cssClass="govuk-!-margin-bottom-0"></app-calculation-category-tier-subtasks-summary-template>
-      </li>
-    </ul>
-  </ng-template>
-
-  <app-approach-return-link
-    [parentTitle]="'CALCULATION_CO2' | monitoringApproachDescription"
-    reviewGroupUrl="calculation"></app-approach-return-link>
+  }
 </app-permit-task>

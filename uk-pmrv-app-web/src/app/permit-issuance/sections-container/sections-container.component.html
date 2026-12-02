@@ -15,10 +15,10 @@
     </app-page-heading>
 
     <app-task-list [hideSubmit]="true">
-      <app-sections
+      <app-permit-sections
         [hideSubmit]="(store.select('isEditable') | async) === false || (permitType$ | async) === undefined"
         (submitApplication)="onSubmit()"
-        [submitLabel]="(isTaskTypeAmendsSubmit$ | async) ? 'Resubmit' : 'Submit'"></app-sections>
+        [submitLabel]="(isTaskTypeAmendsSubmit$ | async) ? 'Resubmit' : 'Submit'"></app-permit-sections>
     </app-task-list>
 
     <ng-container *ngIf="relatedTasks$ | async as relatedTasks">
@@ -47,6 +47,7 @@
       <app-preview-documents
         [taskId]="taskId$ | async"
         [previewDocuments]="previewDocuments$ | async"
+        [customDownloadFilename]="customDownloadFilename$ | async"
         linkFontSize="govuk-!-font-size-16"></app-preview-documents>
     </div>
   }

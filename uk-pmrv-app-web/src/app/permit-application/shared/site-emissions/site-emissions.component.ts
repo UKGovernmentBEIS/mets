@@ -1,24 +1,37 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { UntypedFormBuilder } from '@angular/forms';
+import { AsyncPipe, DecimalPipe, NgSwitch, NgSwitchCase, PercentPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ReactiveFormsModule, UntypedFormBuilder } from '@angular/forms';
 
 import { map, Observable } from 'rxjs';
 
-import { GovukSelectOption, GovukTableColumn } from 'govuk-components';
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
+
+import { GovukSelectOption, GovukTableColumn, SelectComponent, TableComponent } from 'govuk-components';
 
 import { PermitMonitoringApproachSection } from 'pmrv-api';
 
 import { MonitoringApproachDescriptionPipe } from '../../../shared/pipes/monitoring-approach-description.pipe';
-import { PermitApplicationState } from '../../store/permit-application.state';
-import { PermitApplicationStore } from '../../store/permit-application.store';
 import { SiteEmissionItem } from './site-emission-item';
+import { SiteEmissionsPercentagePipe } from './site-emissions-percentage.pipe';
 
 @Component({
-  selector: 'app-site-emissions',
-  standalone: false,
+  selector: 'app-permit-site-emissions',
+  imports: [
+    AsyncPipe,
+    DecimalPipe,
+    NgSwitch,
+    NgSwitchCase,
+    PercentPipe,
+    ReactiveFormsModule,
+    SelectComponent,
+    SiteEmissionsPercentagePipe,
+    TableComponent,
+  ],
   templateUrl: './site-emissions.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SiteEmissionsComponent {
+export class PermitSiteEmissionsComponent {
+  readonly cssClass = input<string>();
   displayRows: GovukSelectOption[] = [
     { text: 'Tonnes', value: true },
     { text: 'Percentage', value: false },
@@ -43,17 +56,17 @@ export class SiteEmissionsComponent {
   ) {}
 
   private tableData(approaches: { [key: string]: PermitMonitoringApproachSection }): SiteEmissionItem[] {
-    const approachesData = Object.keys(approaches)
+    const approachesData = Object.keys(approaches ?? {})
       .filter((type: PermitMonitoringApproachSection['type']) =>
         ['CALCULATION_CO2', 'FALLBACK', 'MEASUREMENT_CO2', 'MEASUREMENT_N2O', 'CALCULATION_PFC'].includes(type),
       )
       .map((type: PermitMonitoringApproachSection['type']) => this.createRow(approaches[type], type));
 
-    const transferredApproachesData = Object.keys(approaches)
+    const transferredApproachesData = Object.keys(approaches ?? {})
       .filter(
         (type: PermitMonitoringApproachSection['type']) =>
           ['CALCULATION_CO2', 'MEASUREMENT_CO2', 'MEASUREMENT_N2O'].includes(type) &&
-          (approaches[type] as any)?.hasTransfer,
+          (approaches?.[type] as any)?.hasTransfer,
       )
       .map((type: PermitMonitoringApproachSection['type']) => {
         if (type === 'CALCULATION_CO2') {

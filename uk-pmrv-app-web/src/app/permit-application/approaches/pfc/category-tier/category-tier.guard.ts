@@ -17,6 +17,8 @@ export class CategoryTierGuard {
 
   canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
     const index = Number(route.paramMap.get('index'));
+    const taskId = Number(route.paramMap.get('taskId'));
+    const baseUrl = this.getUrlUntilTaskId(route, taskId);
     return this.store
       .findTask<
         PFCSourceStreamCategoryAppliedTier[]
@@ -26,8 +28,16 @@ export class CategoryTierGuard {
           (tiers) =>
             (tiers && (!!tiers[index] || tiers.length === index)) ||
             (!tiers && index === 0) ||
-            this.router.parseUrl(`/${this.store.urlRequestType}/${route.paramMap.get('taskId')}/pfc`),
+            this.router.parseUrl(`/${baseUrl}/pfc`),
         ),
       );
+  }
+
+  getUrlUntilTaskId(route: ActivatedRouteSnapshot, taskId: string | number): string {
+    const segments = route.pathFromRoot.flatMap((snapshot) => snapshot.url).map((segment) => segment.path);
+
+    const taskIdPosition = segments.indexOf(taskId.toString());
+
+    return `/${segments.slice(0, taskIdPosition + 1).join('/')}`;
   }
 }

@@ -78,7 +78,6 @@ describe('CalculationLimeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CalculationLimeComponent],
       imports: [RouterTestingModule, SharedModule, SharedPermitModule, PermitApplicationModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },

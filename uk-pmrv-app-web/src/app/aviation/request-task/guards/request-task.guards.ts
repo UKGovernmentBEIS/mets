@@ -10,7 +10,9 @@ import {
 import { catchError, concatMap, map, of, take, tap, withLatestFrom } from 'rxjs';
 
 import { AuthStore, selectUserId } from '@core/store';
+import { BusinessErrorService } from '@error/business-error/business-error.service';
 import { catchNotFoundRequest, ErrorCode } from '@error/not-found-error';
+import { taskNotFoundError } from '@shared/errors/request-task-error';
 import { IncorporateHeaderStore } from '@shared/incorporate-header/store/incorporate-header.store';
 import { AVIATION_REQUEST_TYPES } from '@shared/utils/request.utils';
 import { CommonTasksStore } from '@tasks/store/common-tasks.store';
@@ -30,6 +32,7 @@ export const canActivateRequestTask: CanActivateFn = (route) => {
   const router = inject(Router);
   const incorporateHeaderStore = inject(IncorporateHeaderStore);
   const commonStore = inject(CommonTasksStore);
+  const businessErrorService = inject(BusinessErrorService);
 
   const id = +route.paramMap.get('taskId');
   if (!route.paramMap.has('taskId') || Number.isNaN(id)) {
@@ -75,10 +78,9 @@ export const canActivateRequestTask: CanActivateFn = (route) => {
 
       return true;
     }),
-    catchNotFoundRequest(ErrorCode.NOTFOUND1001, () => {
-      router.navigate(['error', '404']);
-      return of(null);
-    }),
+    catchNotFoundRequest(ErrorCode.NOTFOUND1001, () =>
+      businessErrorService.showErrorForceNavigation(taskNotFoundError),
+    ),
     catchError(() => {
       return of(router.createUrlTree(['aviation', 'dashboard']));
     }),

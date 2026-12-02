@@ -8,12 +8,12 @@ import { canActivateEmissionFactorsSummary } from './check-your-answers/emission
 export const EMISSION_FACTORS_ROUTES: Routes = [
   {
     path: '',
-    data: { pageTitle: 'Emission factors' },
+    data: { pageTitle: 'Calculation factors' },
     loadComponent: () => import('./emission-factors.component').then((m) => m.EmissionFactorsComponent),
   },
   {
     path: 'file-download/:referenceYear',
-    data: { pageTitle: 'Download emission factors file' },
+    data: { pageTitle: 'Download calculation factors file' },
     loadComponent: () =>
       import('./file-download/emission-factors-file-download.component').then(
         (m) => m.EmissionFactorsFileDownloadComponent,
@@ -25,7 +25,7 @@ export const EMISSION_FACTORS_ROUTES: Routes = [
     children: [
       {
         path: '',
-        data: { pageTitle: 'Upload emission factors', breadcrumb: 'Upload emission factors', backlink: '..' },
+        data: { pageTitle: 'Upload calculation factors', breadcrumb: 'Upload calculation factors', backlink: '..' },
         loadComponent: () =>
           import('./upload/upload-emission-factors.component').then((m) => m.UploadEmissionFactorsComponent),
       },
@@ -43,13 +43,13 @@ export const EMISSION_FACTORS_ROUTES: Routes = [
   },
   {
     path: 'history',
-    data: { pageTitle: 'Emission factors history', breadcrumb: 'Emission factors history' },
+    data: { pageTitle: 'Calculation factors history', breadcrumb: 'Calculation factors history' },
     loadComponent: () =>
       import('./history/emission-factors-history.component').then((m) => m.EmissionFactorsHistoryComponent),
   },
   {
     path: ':referenceYear',
-    data: { pageTitle: 'Emission factors data', breadcrumb: 'Emission factors data', backlink: '..' },
+    data: { pageTitle: 'Calculation factors data', breadcrumb: 'Calculation factors data', backlink: '..' },
     loadComponent: () => import('./data/emission-factors-data.component').then((m) => m.EmissionFactorsDataComponent),
   },
 ];

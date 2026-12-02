@@ -97,7 +97,6 @@ describe('SubInstallationFallbackDetailsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [SubInstallationFallbackDetailsComponent],
       imports: [SharedModule, SharedPermitModule],
       providers: [
         provideRouter([]),

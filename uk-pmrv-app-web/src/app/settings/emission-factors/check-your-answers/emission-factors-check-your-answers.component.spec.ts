@@ -35,6 +35,8 @@ describe('EmissionFactorsCheckYourAnswersComponent', () => {
       {
         sectorName: '1A1ai Public electricity generation',
         ukGhgFuel: 'Coal',
+        fuel: 'Power station coal',
+        emissionFactor: '93.9',
         netCalorificValue: '23.6',
         ncvMeasurementUnit: 'GJ_PER_TONNE',
         oxidationFactor: '1.0',
@@ -42,6 +44,8 @@ describe('EmissionFactorsCheckYourAnswersComponent', () => {
       {
         sectorName: '1A1b Petroleum Refining',
         ukGhgFuel: 'All Petroleum Refining',
+        fuel: 'Refinery gas',
+        emissionFactor: '57.7',
         netCalorificValue: '0.0425',
         ncvMeasurementUnit: 'GJ_PER_NM3',
         oxidationFactor: '1.0',
@@ -93,7 +97,7 @@ describe('EmissionFactorsCheckYourAnswersComponent', () => {
       );
     }
     get returnLink() {
-      return this.queryAll('a').find((anchor) => anchor.textContent.trim() === 'Return to: Emission factors');
+      return this.queryAll('a').find((anchor) => anchor.textContent.trim() === 'Return to: Calculation factors');
     }
     get errorSummaryItems() {
       return this.queryAll<HTMLLIElement>('.govuk-error-summary__list li').map((item) => item.textContent.trim());
@@ -177,7 +181,10 @@ describe('EmissionFactorsCheckYourAnswersComponent', () => {
   it('renders the regional natural gas and national inventory tables', async () => {
     await createComponent();
 
-    expect(page.sectionHeadings).toEqual(['Regional natural gas emission factors', 'National inventory data criteria']);
+    expect(page.sectionHeadings).toEqual([
+      'Regional natural gas calculation factors',
+      'National inventory data criteria',
+    ]);
     expect(page.headers).toEqual([
       [
         'Local Distribution Zone (LDZ)',
@@ -185,15 +192,22 @@ describe('EmissionFactorsCheckYourAnswersComponent', () => {
         'Emission factor (tCO2/TJ net)',
         'Net calorific value (GJ/Nm³)',
       ],
-      ['CRT category', 'UK GHG fuel', 'Net calorific value', 'Unit', 'Oxidation factor'],
+      [
+        'CRT category',
+        'UK GHG fuel',
+        'Emission factor (tCO2/TJ net)',
+        'Net calorific value',
+        'Unit',
+        'Oxidation factor',
+      ],
     ]);
     expect(page.rowCells(page.tables[0])).toEqual([
       ['Eastern', 'EA', '56.7', '0.0374'],
       ['Northern Ireland', 'NI', '56.5', '0.0375'],
     ]);
     expect(page.rowCells(page.tables[1])).toEqual([
-      ['1A1ai Public electricity generation', 'Coal', '23.6', 'GJ/tonne', '1.0'],
-      ['1A1b Petroleum Refining', 'All Petroleum Refining', '0.0425', 'GJ/m³', '1.0'],
+      ['1A1ai Public electricity generation', 'Power station coal', '93.9', '23.6', 'GJ/tonne', '1.0'],
+      ['1A1b Petroleum Refining', 'Refinery gas', '57.7', '0.0425', 'GJ/m³', '1.0'],
     ]);
   });
 
@@ -204,7 +218,7 @@ describe('EmissionFactorsCheckYourAnswersComponent', () => {
 
     expect(navigateSpy).toHaveBeenCalledWith(['../..'], {
       relativeTo: TestBed.inject(ActivatedRoute),
-      state: { notification: 'Emission factors for 2027 have been added.' },
+      state: { notification: 'Calculation factors for 2027 have been added.' },
     });
   });
 
@@ -218,7 +232,7 @@ describe('EmissionFactorsCheckYourAnswersComponent', () => {
 
     expect(navigateSpy).toHaveBeenCalledWith(['../..'], {
       relativeTo: TestBed.inject(ActivatedRoute),
-      state: { notification: 'Emission factors for 2026 have been updated.' },
+      state: { notification: 'Calculation factors for 2026 have been updated.' },
     });
   });
 
@@ -231,7 +245,7 @@ describe('EmissionFactorsCheckYourAnswersComponent', () => {
     expect(mockEmissionFactorsService.submitEmissionFactors).toHaveBeenCalledWith();
     expect(navigateSpy).toHaveBeenCalledWith(['../..'], {
       relativeTo: TestBed.inject(ActivatedRoute),
-      state: { notification: 'Emission factors for 2026 have been added.' },
+      state: { notification: 'Calculation factors for 2026 have been added.' },
     });
   });
 
@@ -243,7 +257,7 @@ describe('EmissionFactorsCheckYourAnswersComponent', () => {
     expect(mockEmissionFactorsService.submitEmissionFactors).toHaveBeenCalledWith();
     expect(navigateSpy).toHaveBeenCalledWith(['../..'], {
       relativeTo: TestBed.inject(ActivatedRoute),
-      state: { notification: 'Emission factors for 2026 have been added.' },
+      state: { notification: 'Calculation factors for 2026 have been added.' },
     });
   });
 
@@ -271,11 +285,11 @@ describe('EmissionFactorsCheckYourAnswersComponent', () => {
     confirm();
 
     expect(page.errorSummaryItems).toEqual([
-      'Sorry, there was a problem submitting the emission factors. Try again later.',
+      'Sorry, there was a problem submitting the calculation factors. Try again later.',
     ]);
   });
 
-  it('shows the values rounded half up to 4 decimals', async () => {
+  it('shows the values in full, rounded half up to 15 decimals', async () => {
     await createComponent({
       referenceYear: 2026,
       file,
@@ -285,7 +299,7 @@ describe('EmissionFactorsCheckYourAnswersComponent', () => {
           {
             chargingZoneName: 'Eastern',
             chargingZoneCode: 'EA',
-            emissionFactor: '56.5210000001',
+            emissionFactor: '56.52100000000000049',
             netCalorificValue: '0.037392992823976',
           },
         ],
@@ -293,6 +307,8 @@ describe('EmissionFactorsCheckYourAnswersComponent', () => {
           {
             sectorName: '1A1a',
             ukGhgFuel: 'Coal',
+            fuel: 'Power station coal',
+            emissionFactor: '93.8930718668602',
             netCalorificValue: '23.62609594079182',
             ncvMeasurementUnit: 'GJ_PER_TONNE',
             oxidationFactor: '0.9827957983557349',
@@ -301,11 +317,13 @@ describe('EmissionFactorsCheckYourAnswersComponent', () => {
       },
     });
 
-    expect(page.rowCells(page.tables[0])).toEqual([['Eastern', 'EA', '56.521', '0.0374']]);
-    expect(page.rowCells(page.tables[1])).toEqual([['1A1a', 'Coal', '23.6261', 'GJ/tonne', '0.9828']]);
+    expect(page.rowCells(page.tables[0])).toEqual([['Eastern', 'EA', '56.521', '0.037392992823976']]);
+    expect(page.rowCells(page.tables[1])).toEqual([
+      ['1A1a', 'Power station coal', '93.8930718668602', '23.62609594079182', 'GJ/tonne', '0.982795798355735'],
+    ]);
   });
 
-  it('renders a working "Return to: Emission factors" link', async () => {
+  it('renders a working "Return to: Calculation factors" link', async () => {
     await createComponent();
 
     expect(page.returnLink.getAttribute('href')).toBeTruthy();

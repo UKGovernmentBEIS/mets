@@ -1,4 +1,4 @@
-<app-permit-task [breadcrumb]="breadcrumb$ | async">
+<app-permit-task returnLink="../../../">
   <app-product-benchmark-form
     [form]="form"
     heading="Calculation of historical activity levels for synthesis gas"
@@ -19,5 +19,4 @@
     (addDataSource)="addDataSource()"
     (removeDataSource)="removeDataSource($event)"
     [subInstallationType]="productBenchmarkType$ | async"></app-product-benchmark-form>
-  <a govukLink routerLink="../../">Return to: Sub-installations</a>
 </app-permit-task>

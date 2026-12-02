@@ -19,15 +19,28 @@ import { getAvailableSections } from '../../permit-application/shared/utils/avai
 import { resolvePermitSectionStatus } from '../../permit-application/shared/utils/permit-section-status-resolver';
 import { PermitIssuanceStore } from '../store/permit-issuance.store';
 @Component({
-  selector: 'app-summary',
+  selector: 'app-permit-issuance-summary',
   standalone: false,
   templateUrl: './summary.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SummaryComponent implements PendingRequest {
+export class PermitIssuanceSummaryComponent implements PendingRequest {
   private readonly taskId$ = this.route.paramMap.pipe(map((paramMap) => Number(paramMap.get('taskId'))));
   allowSubmission$ = this.store.pipe(
-    map((state) => getAvailableSections(state).map((section: StatusKey) => resolvePermitSectionStatus(state, section))),
+    map((state) =>
+      getAvailableSections(state).map((section: StatusKey) => {
+        if (
+          (section === 'CALCULATION_CO2' || section === 'FALLBACK' || section === 'MEASUREMENT_CO2') &&
+          resolvePermitSectionStatus(state, section) === 'complete'
+        ) {
+          return state.permitSectionsCompleted?.[section]?.[0] || state.permitSectionsCompleted?.[section] === undefined
+            ? 'complete'
+            : 'in progress';
+        }
+
+        return resolvePermitSectionStatus(state, section);
+      }),
+    ),
     map((statuses) => statuses.every((status) => status === 'complete')),
   );
 

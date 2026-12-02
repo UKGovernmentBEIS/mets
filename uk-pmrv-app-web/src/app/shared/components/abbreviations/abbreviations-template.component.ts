@@ -6,7 +6,8 @@ import {
   Component,
   ElementRef,
   EventEmitter,
-  Input,
+  inject,
+  input,
   OnInit,
   Output,
   QueryList,
@@ -29,10 +30,13 @@ import { WizardStepComponent } from '@shared/wizard/wizard-step.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AbbreviationsTemplateComponent implements OnInit, AfterViewInit, AfterContentChecked {
-  @Input() submitText = 'Confirm and complete';
-  @Input() form: UntypedFormGroup;
-  @Input() isEditable: boolean;
-  @Input() caption: string;
+  readonly caption = input('Additional information');
+  readonly submitText = input('Confirm and complete');
+  readonly isEditable = input<boolean>();
+  readonly form = input<UntypedFormGroup>();
+
+  private readonly destroy$ = inject(DestroySubject);
+  readonly cd = inject(ChangeDetectorRef);
 
   @ViewChild(WizardStepComponent, { read: ElementRef, static: true }) wizardStep: ElementRef<HTMLElement>;
   @ViewChild(WizardStepComponent) wizardStepComponent: WizardStepComponent;
@@ -42,23 +46,18 @@ export class AbbreviationsTemplateComponent implements OnInit, AfterViewInit, Af
 
   private abbreviationsLength = this.abbreviationDefs?.length ?? 0;
 
-  constructor(
-    private readonly destroy$: DestroySubject,
-    private cd: ChangeDetectorRef,
-  ) {}
-
   get heading(): HTMLHeadingElement {
     return this.wizardStep.nativeElement.querySelector('h1');
   }
 
   get abbreviationDefs(): UntypedFormArray {
-    return this.form?.get('abbreviationDefinitions') as UntypedFormArray;
+    return this.form()?.get('abbreviationDefinitions') as UntypedFormArray;
   }
 
   ngOnInit(): void {
-    this.form
+    this.form()
       ?.get('exist')
-      .valueChanges.pipe(takeUntil(this.destroy$), startWith(this.form.value.exist))
+      .valueChanges.pipe(takeUntil(this.destroy$), startWith(this.form().value.exist))
       .subscribe((exists) => {
         if (exists && this.abbreviationDefs.length === 0) {
           this.addAbbreviationDef();
@@ -86,7 +85,7 @@ export class AbbreviationsTemplateComponent implements OnInit, AfterViewInit, Af
   }
 
   onSubmit(): void {
-    this.formSubmit.emit(this.form);
+    this.formSubmit.emit(this.form());
   }
 
   addAbbreviationDef(): void {

@@ -1,4 +1,4 @@
-<table class="govuk-table" [attr.aria-label]="description() ?? null">
+<table class="govuk-table {{ cssClass() ?? '' }}" [attr.aria-label]="description() ?? null">
   @if (caption()) {
     <caption class="govuk-table__caption">
       {{ caption() }}

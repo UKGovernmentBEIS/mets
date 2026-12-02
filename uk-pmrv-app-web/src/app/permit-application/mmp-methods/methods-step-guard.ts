@@ -17,6 +17,9 @@ export class MMPMethodsStepGuard {
 
   canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
     const isSummaryPage = this.router.getCurrentNavigation().finalUrl.toString().split('/').at(-1) === 'summary';
+    const isReview = this.router.getCurrentNavigation().finalUrl?.toString().split('/').slice(1).includes('review');
+    const taskId = Number(route.paramMap.get('taskId'));
+    const baseUrl = this.getUrlUntilTaskId(route, taskId);
 
     return (
       this.router.getCurrentNavigation().extras?.state?.changing ||
@@ -26,17 +29,25 @@ export class MMPMethodsStepGuard {
             return (
               isMethodsWizardCompleted(state) ||
               this.router.parseUrl(
-                `/${this.store.urlRequestType}/${route.paramMap.get('taskId')}/mmp-methods${hasTwoOrMoreSubInstallationsCompleted(state) ? '' : '/avoid-double-count'}`,
+                `/${baseUrl}${isReview ? '/review' : ''}/mmp-methods${hasTwoOrMoreSubInstallationsCompleted(state) ? '' : '/avoid-double-count'}`,
               )
             );
           } else {
             return (
               !isMethodsWizardCompleted(state) ||
-              this.router.parseUrl(`/${this.store.urlRequestType}/${route.paramMap.get('taskId')}/mmp-methods/summary`)
+              this.router.parseUrl(`/${baseUrl}${isReview ? '/review' : ''}/mmp-methods/summary`)
             );
           }
         }),
       )
     );
+  }
+
+  getUrlUntilTaskId(route: ActivatedRouteSnapshot, taskId: string | number): string {
+    const segments = route.pathFromRoot.flatMap((snapshot) => snapshot.url).map((segment) => segment.path);
+
+    const taskIdPosition = segments.indexOf(taskId.toString());
+
+    return `/${segments.slice(0, taskIdPosition + 1).join('/')}`;
   }
 }

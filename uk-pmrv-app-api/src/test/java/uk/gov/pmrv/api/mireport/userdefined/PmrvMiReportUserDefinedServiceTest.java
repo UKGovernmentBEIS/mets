@@ -24,8 +24,12 @@ import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedEntity;
 import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedInfoDTO;
 import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedMapper;
 import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedRepository;
+import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedResult;
 import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedResults;
 import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedService;
+import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedUpdateDTO;
+import uk.gov.netz.api.mireport.userdefined.custom.CustomMiReportQuery;
+import uk.gov.netz.api.mireport.userdefined.favourite.MiReportUserDefinedFavouriteService;
 import uk.gov.pmrv.api.common.domain.enumeration.AccountType;
 
 import java.util.List;
@@ -69,6 +73,9 @@ class PmrvMiReportUserDefinedServiceTest {
     @Mock
     private CompAuthAuthorizationResourceService compAuthAuthorizationResourceService;
 
+    @Mock
+    private MiReportUserDefinedFavouriteService miReportUserDefinedFavouriteService;
+
     @Captor
     private ArgumentCaptor<MiReportUserDefinedAccountType> accountTypeCaptor;
 
@@ -86,7 +93,7 @@ class PmrvMiReportUserDefinedServiceTest {
                 .build();
         Long reportId = 42L;
 
-        when(miReportUserDefinedRepository.findIdByReportNameAndCA("My report", CA))
+        when(miReportUserDefinedRepository.findIdByReportName("My report"))
                 .thenReturn(Optional.of(reportId));
 
         AppUser appUser = AppUser.builder().authorities(List.of(AppAuthority.builder().competentAuthority(CA).build())).build();
@@ -107,7 +114,7 @@ class PmrvMiReportUserDefinedServiceTest {
                 .queryDefinition("select 1")
                 .build();
 
-        when(miReportUserDefinedRepository.findIdByReportNameAndCA("My report", CA))
+        when(miReportUserDefinedRepository.findIdByReportName("My report"))
                 .thenReturn(Optional.empty());
 
         AppUser appUser = AppUser.builder().authorities(List.of(AppAuthority.builder().competentAuthority(CA).build())).build();
@@ -117,6 +124,77 @@ class PmrvMiReportUserDefinedServiceTest {
 
         verify(miReportUserDefinedService, times(1)).create(appUser, dto);
         verifyNoInteractions(pmrvMiReportUserDefinedAccountTypeRepository);
+    }
+
+    @Test
+    void generateCustomReport() {
+        AppUser appUser = getAppUser();
+        CustomMiReportQuery query = CustomMiReportQuery.builder().sqlQuery("select 1").build();
+        MiReportUserDefinedResult expected = MiReportUserDefinedResult.builder().build();
+        when(miReportUserDefinedService.generateCustomReport(CA, query)).thenReturn(expected);
+
+        assertThat(service.generateCustomReport(appUser, 1L, query)).isSameAs(expected);
+        verify(miReportUserDefinedService).generateCustomReport(CA, query);
+    }
+
+    @Test
+    void previewCustomReport() {
+        AppUser appUser = getAppUser();
+        CustomMiReportQuery query = CustomMiReportQuery.builder().sqlQuery("select 1").build();
+        MiReportUserDefinedResult expected = MiReportUserDefinedResult.builder().build();
+        when(miReportUserDefinedService.previewCustomReport(CA, query)).thenReturn(expected);
+
+        assertThat(service.previewCustomReport(appUser, null, query)).isSameAs(expected);
+        verify(miReportUserDefinedService).previewCustomReport(CA, query);
+    }
+
+    @Test
+    void update() {
+        AppUser appUser = getAppUser();
+        MiReportUserDefinedUpdateDTO dto = MiReportUserDefinedUpdateDTO.builder()
+                .reasonForChange("reason")
+                .build();
+
+        service.update(1L, appUser, dto);
+
+        verify(miReportUserDefinedService).update(1L, appUser, dto);
+    }
+
+    @Test
+    void delete() {
+        AppUser appUser = getAppUser();
+
+        service.delete(1L, appUser);
+
+        verify(miReportUserDefinedService).delete(1L);
+    }
+
+    @Test
+    void addFavourite() {
+        AppUser appUser = AppUser.builder().userId(USER_ID).build();
+
+        service.addFavourite(appUser, 1L);
+
+        verify(miReportUserDefinedFavouriteService).addFavourite(appUser, 1L);
+    }
+
+    @Test
+    void removeFavourite() {
+        AppUser appUser = AppUser.builder().userId(USER_ID).build();
+
+        service.removeFavourite(appUser, 1L);
+
+        verify(miReportUserDefinedFavouriteService).removeFavourite(appUser, 1L);
+    }
+
+    @Test
+    void findById() {
+        AppUser appUser = AppUser.builder().userId(USER_ID).build();
+        MiReportUserDefinedDTO expected = MiReportUserDefinedDTO.builder().reportName("My report").build();
+        when(miReportUserDefinedService.findById(appUser, 1L)).thenReturn(expected);
+
+        assertThat(service.findById(appUser, 1L)).isSameAs(expected);
+        verify(miReportUserDefinedService).findById(appUser, 1L);
     }
 
     @Test

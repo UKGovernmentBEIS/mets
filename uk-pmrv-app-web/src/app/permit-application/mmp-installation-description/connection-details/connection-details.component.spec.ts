@@ -1,24 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
-import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
-import { PermitApplicationState } from '@permit-application/store/permit-application.state';
-import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 import { mockPostBuild, mockState, mockStateBuild } from '@permit-application/testing/mock-state';
 import { PermitIssuanceStore } from '@permit-issuance/store/permit-issuance.store';
-import { SharedModule } from '@shared/shared.module';
 import { ActivatedRouteStub, BasePage, mockClass } from '@testing';
 
 import { TasksService } from 'pmrv-api';
 
-import { ConnectionDetailsComponent } from './connection-details.component';
+import { PermitMmpConnectionDetailsComponent } from './connection-details.component';
 
 describe('ConnectionDetailsComponent', () => {
-  let component: ConnectionDetailsComponent;
-  let fixture: ComponentFixture<ConnectionDetailsComponent>;
+  let component: PermitMmpConnectionDetailsComponent;
+  let fixture: ComponentFixture<PermitMmpConnectionDetailsComponent>;
   let page: Page;
   let router: Router;
   let store: PermitApplicationStore<PermitApplicationState>;
@@ -28,7 +24,7 @@ describe('ConnectionDetailsComponent', () => {
     permitTask: 'monitoringMethodologyPlans',
   });
 
-  class Page extends BasePage<ConnectionDetailsComponent> {
+  class Page extends BasePage<PermitMmpConnectionDetailsComponent> {
     get installationOrEntityName() {
       return this.getInputValue('#installationOrEntityName');
     }
@@ -100,8 +96,7 @@ describe('ConnectionDetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ConnectionDetailsComponent],
-      imports: [RouterTestingModule, SharedModule, SharedPermitModule],
+      imports: [PermitMmpConnectionDetailsComponent],
       providers: [
         { provide: ActivatedRoute, useValue: activatedRoute },
         { provide: TasksService, useValue: tasksService },
@@ -130,12 +125,11 @@ describe('ConnectionDetailsComponent', () => {
           },
         },
         {
-          monitoringMethodologyPlans: [true],
-          mmpInstallationDescription: [false],
+          mmpInstallationDescription: [true],
         },
       ),
     );
-    fixture = TestBed.createComponent(ConnectionDetailsComponent);
+    fixture = TestBed.createComponent(PermitMmpConnectionDetailsComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
     router = TestBed.inject(Router);
@@ -216,8 +210,8 @@ describe('ConnectionDetailsComponent', () => {
           },
           {
             ...mockState.permitSectionsCompleted,
-            monitoringMethodologyPlans: [true],
-            mmpInstallationDescription: [false],
+            MMP_INSTALLATION_DESCRIPTION: [false],
+            mmpInstallationDescription: [true],
           },
         ),
       );

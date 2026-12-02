@@ -1,12 +1,26 @@
-<govuk-table [columns]="columns" [data]="data()" [class.no-bottom-border]="false">
+<govuk-table [columns]="columns" [data]="combinedData()" [class.no-bottom-border]="false">
   <ng-template let-column="column" let-row="row">
-    @switch (column.field) { @case ('reference') {
-    {{ row.reference }}
-    } @case ('description') {
-    {{ row.description }}
-    } @case ('actions') { @if (isEditable() === true) {
-    <a [routerLink]="row.id" govukLink style="margin-right: 10px">Change</a>
-    <a [routerLink]="['delete', row.id]" govukLink>Delete</a>
-    } } }
+    @switch (column.field) {
+      @case ('reference') {
+        <span
+          htmlDiff
+          [isSingleToken]="true"
+          [current]="row.current?.reference"
+          [previous]="row.previous?.reference"></span>
+      }
+      @case ('description') {
+        <span
+          htmlDiff
+          [isSingleToken]="true"
+          [current]="row.current?.description"
+          [previous]="row.previous?.description"></span>
+      }
+      @case ('actions') {
+        @if (isEditable() && row.current) {
+          <a [routerLink]="[changeLinkParentPath(), row.current.id]" govukLink style="margin-right: 10px">Change</a>
+          <a [routerLink]="[changeLinkParentPath(), 'delete', row.current.id]" govukLink>Delete</a>
+        }
+      }
+    }
   </ng-template>
 </govuk-table>

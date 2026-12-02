@@ -4,7 +4,6 @@ import { MeasurementDeviceOrMethod } from 'pmrv-api';
 
 @Pipe({
   name: 'measurementDeviceOrMethod',
-  standalone: false,
 })
 export class MeasurementDeviceOrMethodPipe implements PipeTransform {
   transform(

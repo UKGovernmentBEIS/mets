@@ -9,7 +9,10 @@ import {
   PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload,
 } from 'pmrv-api';
 
-import { applicableReviewGroupTasks } from '../../../../../permit-application/review/utils/review';
+import {
+  addNewMmpSectionsForReview,
+  applicableReviewGroupTasks,
+} from '../../../../../permit-application/review/utils/review';
 import { StatusKey } from '../../../../../permit-application/shared/types/permit-task.type';
 import { resolvePermitSectionStatus } from '../../../../../permit-application/shared/utils/permit-section-status-resolver';
 import { TaskItemStatus } from '../../../../../shared/task-list/task-list.interface';
@@ -29,7 +32,9 @@ export const reviewGroupDecisionFormProvider = {
     const groupKey = route.snapshot.data.groupKey as
       | PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
       | AboutVariationGroupKey;
-    const reviewDecision = store.reviewGroupDecisions(groupKey) as PermitAcceptedVariationDecisionDetails;
+    const reviewDecision =
+      (store.reviewGroupDecisions(groupKey) as PermitAcceptedVariationDecisionDetails) ??
+      addNewMmpSectionsForReview(store.getState(), groupKey as any).reviewGroupDecisions;
 
     const reviewGroupTasks: string[] = applicableReviewGroupTasks(store.value)[groupKey];
     const reviewGroupTasksStatuses: TaskItemStatus[] = [];

@@ -43,7 +43,9 @@ public class PermitIssuanceReviewService {
 
 		permitReviewService.cleanUpDeprecatedReviewGroupDecisions(permitIssuanceApplicationReviewRequestTaskPayload,
 				permitReviewRequestTaskActionPayload.getPermit().getMonitoringApproaches().getMonitoringApproaches().keySet());
-		
+		permitReviewService.cleanUpDeprecatedMmpReviewGroupDecisions(permitIssuanceApplicationReviewRequestTaskPayload,
+				permitReviewRequestTaskActionPayload.getPermit().getMonitoringMethodologyPlans());
+
 		permitReviewService.resetDeterminationIfNotDeemedWithdrawn(permitIssuanceApplicationReviewRequestTaskPayload);
         
         updatePermitIssuanceReviewRequestTaskPayload(permitIssuanceApplicationReviewRequestTaskPayload, permitReviewRequestTaskActionPayload);
@@ -151,6 +153,9 @@ public class PermitIssuanceReviewService {
             permitIssuanceRequestPayload,
             permitIssuanceApplicationAmendsSubmitRequestTaskPayload.getPermit().getMonitoringApproaches()
                 .getMonitoringApproaches().keySet());
+        permitReviewService.cleanUpDeprecatedMmpReviewGroupDecisions(
+            permitIssuanceRequestPayload,
+            permitIssuanceApplicationAmendsSubmitRequestTaskPayload.getPermit().getMonitoringMethodologyPlans());
 
         permitIssuanceRequestPayload.setPermitType(permitIssuanceApplicationAmendsSubmitRequestTaskPayload.getPermitType());
         permitIssuanceRequestPayload.setPermit(permitIssuanceApplicationAmendsSubmitRequestTaskPayload.getPermit());

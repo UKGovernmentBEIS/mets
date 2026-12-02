@@ -1,28 +1,25 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
+import { Router, UrlSegment } from '@angular/router';
 
 import { firstValueFrom } from 'rxjs';
 
-import { PermitApplicationState } from '@permit-application/store/permit-application.state';
-import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 import { mockState, mockStateBuild } from '@permit-application/testing/mock-state';
 import { PermitIssuanceStore } from '@permit-issuance/store/permit-issuance.store';
 import { ActivatedRouteSnapshotStub, mockClass } from '@testing';
 
 import { TasksService } from 'pmrv-api';
 
-import { TransferredCO2DetailsGuard } from './transferred-co2-details.guard';
+import { PermitCalculationTransferredCO2DetailsGuard } from './transferred-co2-details.guard';
 
 describe('TransferredCo2Guard', () => {
-  let guard: TransferredCO2DetailsGuard;
+  let guard: PermitCalculationTransferredCO2DetailsGuard;
   let store: PermitApplicationStore<PermitApplicationState>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
       providers: [
-        TransferredCO2DetailsGuard,
+        PermitCalculationTransferredCO2DetailsGuard,
         { provide: TasksService, useValue: mockClass(TasksService) },
         {
           provide: PermitApplicationStore,
@@ -31,7 +28,8 @@ describe('TransferredCo2Guard', () => {
       ],
     });
     store = TestBed.inject(PermitApplicationStore);
-    guard = TestBed.inject(TransferredCO2DetailsGuard);
+    guard = TestBed.inject(PermitCalculationTransferredCO2DetailsGuard);
+    jest.spyOn(TestBed.inject(Router), 'currentNavigation').mockReturnValue({ extras: {} } as any);
   });
 
   it('should be created', () => {
@@ -59,9 +57,15 @@ describe('TransferredCo2Guard', () => {
         },
       }),
     });
-    await expect(
-      firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237', index: '0' }))),
-    ).resolves.toEqual(true);
+
+    const route0 = new ActivatedRouteSnapshotStub({
+      taskId: '237',
+      index: '0',
+    });
+    Object.defineProperty(route0, 'pathFromRoot', {
+      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('237', {})] }],
+    });
+    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(true);
   });
 
   it('should redirect to category page', async () => {
@@ -85,8 +89,17 @@ describe('TransferredCo2Guard', () => {
         },
       }),
     });
-    await expect(
-      firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237', index: '0' }))),
-    ).resolves.toEqual(TestBed.inject(Router).parseUrl('/permit-issuance/237/calculation/category-tier/0/category'));
+
+    const route0 = new ActivatedRouteSnapshotStub({
+      taskId: '237',
+      index: '0',
+    });
+    Object.defineProperty(route0, 'pathFromRoot', {
+      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('237', {})] }],
+    });
+
+    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(
+      TestBed.inject(Router).parseUrl('/permit-issuance/237/calculation/category-tier/0/category'),
+    );
   });
 });

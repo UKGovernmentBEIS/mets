@@ -24,7 +24,7 @@ export const categoryFormProvider = {
   ) => {
     const state = store.getValue();
     const tiers = (state.permit.monitoringApproaches.MEASUREMENT_CO2 as MeasurementOfCO2MonitoringApproach)
-      .emissionPointCategoryAppliedTiers;
+      ?.emissionPointCategoryAppliedTiers;
     const emissionPointCategoryTier = tiers
       ? (tiers[Number(route.snapshot.paramMap.get('index'))]?.emissionPointCategory ?? null)
       : null;

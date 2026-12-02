@@ -28,6 +28,7 @@
       "@permit-application/*": ["src/app/permit-application/*"],
       "@permit-issuance/*": ["src/app/permit-issuance/*"],
       "@permit-transfer/*": ["src/app/permit-transfer/*"],
+      "@permit-variation/*": ["src/app/permit-variation/*"],
       "@aviation/*": ["src/app/aviation/*"],
       "@error/*": ["src/app/error/*"],
       "@actions/*": ["src/app/actions/*"],

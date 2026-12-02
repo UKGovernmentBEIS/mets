@@ -15,6 +15,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 @Component
@@ -32,9 +34,9 @@ public class ALRProceededToAuthorityDocumentTemplateWorkflowParamsProvider imple
                 .thenComparing(ActivityLevel::getSubInstallationName));
 
         Set<ALRPreliminaryAllocation> alrPreliminaryAllocations = payload.getRegulatorReviewOutcome().getAllocations();
-        Set<PreliminaryAllocation> preliminaryAllocations = alrPreliminaryAllocations.stream()
-                .map(pa -> (PreliminaryAllocation) pa)
-                .collect(Collectors.toSet());
+        SortedSet<PreliminaryAllocation> preliminaryAllocations = alrPreliminaryAllocations.stream()
+                .map(PreliminaryAllocation.class::cast)
+                .collect(Collectors.toCollection(TreeSet::new));
         Map<Year, Integer> totalAllocationsPerYear = DoalTotalAllocationsUtils.generateTotalAllocationsPerYear(preliminaryAllocations);
 
         return Map.of(

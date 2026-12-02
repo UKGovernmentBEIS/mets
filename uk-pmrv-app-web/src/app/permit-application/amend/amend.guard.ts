@@ -16,13 +16,19 @@ export class AmendGuard {
 
   canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
     const groupToAmend = route.paramMap.get('section') as AmendGroup;
+    const taskId = Number(route.paramMap.get('taskId'));
+    const baseUrl = this.getUrlUntilTaskId(route, taskId);
+
     return this.store
       .isSectionForAmendWithStatus$(groupToAmend, false)
-      .pipe(
-        map(
-          (isGroupForAmend) =>
-            isGroupForAmend || this.router.parseUrl(`/${this.store.urlRequestType}/${route.paramMap.get('taskId')}`),
-        ),
-      );
+      .pipe(map((isGroupForAmend) => isGroupForAmend || this.router.parseUrl(`/${baseUrl}`)));
+  }
+
+  getUrlUntilTaskId(route: ActivatedRouteSnapshot, taskId: string | number): string {
+    const segments = route.pathFromRoot.flatMap((snapshot) => snapshot.url).map((segment) => segment.path);
+
+    const taskIdPosition = segments.indexOf(taskId.toString());
+
+    return `/${segments.slice(0, taskIdPosition + 1).join('/')}`;
   }
 }

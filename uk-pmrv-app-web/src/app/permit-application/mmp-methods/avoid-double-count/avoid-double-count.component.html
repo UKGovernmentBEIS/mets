@@ -1,15 +1,10 @@
-<app-permit-task
-  reviewGroupTitle="Monitoring methodology"
-  reviewGroupUrl="monitoring-methodology-plan"
-  [breadcrumb]="true"
->
+<app-permit-task returnLink="../../">
   <app-wizard-step
     (formSubmit)="onSubmit()"
     [formGroup]="form"
     heading="Methods used for ensuring that data gaps and double counting are avoided"
     caption="Monitoring methodology plan"
-    submitText="Continue"
-  >
+    submitText="Continue">
     <p class="govuk-body">
       Describe how you have ensured that no data gaps or double counting has occurred, in line with section 3(b) of
       Annex VI of the FAR, and taking into consideration the provisions in Article 10(5) of the FAR.
@@ -28,10 +23,4 @@
 
     <div formControlName="avoidDoubleCount" [maxLength]="10000" govuk-textarea></div>
   </app-wizard-step>
-
-  <app-list-return-link
-    reviewGroupTitle="Monitoring methodology"
-    reviewGroupUrl="monitoring-methodology-plan"
-    [innerRoute]="true"
-  ></app-list-return-link>
 </app-permit-task>

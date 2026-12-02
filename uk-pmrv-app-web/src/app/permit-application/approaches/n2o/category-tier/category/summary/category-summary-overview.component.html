@@ -46,10 +46,9 @@
   </div>
 </dl>
 <ng-container *ngIf="emissionPointCategory.transfer">
-  <app-transfer-installation-summary-template
-    [transfer]="emissionPointCategory.transfer"
+  <h2 class="govuk-heading-m">Transferred N2O</h2>
+  <app-permit-transfer-installation-summary-template
+    [data]="emissionPointCategory.transfer"
     [N2Otype]="true"
-    cssClass="cssClass"
-  >
-  </app-transfer-installation-summary-template>
+    cssClass="cssClass"></app-permit-transfer-installation-summary-template>
 </ng-container>

@@ -8,10 +8,10 @@ import { BasePage } from '@testing';
 
 import { ProcedureForm } from 'pmrv-api';
 
-import { ProcedureFormComponent } from './procedure-form.component';
+import { PermitProcedureFormComponent } from './procedure-form.component';
 
 describe('ProcedureFormComponent', () => {
-  let component: ProcedureFormComponent;
+  let component: PermitProcedureFormComponent;
   let fixture: ComponentFixture<TestComponent>;
   let hostComponent: TestComponent;
   let page: Page;
@@ -20,13 +20,13 @@ describe('ProcedureFormComponent', () => {
     standalone: false,
     template: `
       <form [formGroup]="form">
-        <app-procedure-form formGroupName="procedureForm"></app-procedure-form>
+        <app-permit-procedure-form formGroupName="procedureForm"></app-permit-procedure-form>
       </form>
     `,
   })
   class TestComponent {
     form = new FormGroup({
-      procedureForm: new FormBuilder().group(ProcedureFormComponent.controlsFactory(null)),
+      procedureForm: new FormBuilder().group(PermitProcedureFormComponent.controlsFactory(null)),
     });
   }
 
@@ -56,9 +56,9 @@ describe('ProcedureFormComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SharedModule],
-      declarations: [TestComponent, ProcedureFormComponent],
+      declarations: [TestComponent, PermitProcedureFormComponent],
     })
-      .overrideComponent(ProcedureFormComponent, {
+      .overrideComponent(PermitProcedureFormComponent, {
         set: { providers: [{ provide: ControlContainer, useExisting: FormGroupName }] },
       })
       .compileComponents();
@@ -67,7 +67,7 @@ describe('ProcedureFormComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TestComponent);
     hostComponent = fixture.componentInstance;
-    component = fixture.debugElement.query(By.directive(ProcedureFormComponent)).componentInstance;
+    component = fixture.debugElement.query(By.directive(PermitProcedureFormComponent)).componentInstance;
     page = new Page(fixture);
     fixture.detectChanges();
   });

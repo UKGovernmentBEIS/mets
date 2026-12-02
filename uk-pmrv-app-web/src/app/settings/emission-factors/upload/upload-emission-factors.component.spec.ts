@@ -38,7 +38,7 @@ describe('UploadEmissionFactorsComponent', () => {
       return this.query<HTMLButtonElement>('button[type="submit"]');
     }
     get returnLink() {
-      return this.queryAll('a').find((anchor) => anchor.textContent.trim() === 'Return to: Emission factors');
+      return this.queryAll('a').find((anchor) => anchor.textContent.trim() === 'Return to: Calculation factors');
     }
     get warningText() {
       return this.query<HTMLElement>('.govuk-warning-text__text');
@@ -188,7 +188,7 @@ describe('UploadEmissionFactorsComponent', () => {
 
     it('shows that uploading will update the existing data', () => {
       expect(page.warningText.textContent).toContain(
-        'You are updating the emission factors. The current data for this year will be replaced.',
+        'Warning You are updating the calculation factors. The current data for this year will be replaced.',
       );
     });
   });

@@ -7,6 +7,7 @@ import { DestroySubject } from '@core/services/destroy-subject.service';
 import { BreadcrumbService } from '@shared/breadcrumbs/breadcrumb.service';
 import { VirService } from '@tasks/vir/core/vir.service';
 import { reviewWizardComplete } from '@tasks/vir/review/review.wizard';
+import { getPreviewDocumentsInfo } from '@tasks/vir/shared/utils/previewDocumentsVir.util';
 
 import { RequestItemsService } from 'pmrv-api';
 
@@ -32,6 +33,7 @@ export class SendReportComponent implements OnInit, OnDestroy {
   referenceCode = this.virService.requestId;
   isSendReportAvailable$ = this.virService.payload$.pipe(map((payload) => reviewWizardComplete(payload)));
   isEditable$ = this.virService.isEditable$;
+  previewDocuments = getPreviewDocumentsInfo('VIR_NOTIFY_OPERATOR_FOR_DECISION');
 
   ngOnInit(): void {
     this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe((paramMap) => {

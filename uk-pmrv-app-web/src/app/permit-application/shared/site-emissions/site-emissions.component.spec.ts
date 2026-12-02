@@ -1,26 +1,22 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
 
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 import { PermitIssuanceStore } from '@permit-issuance/store/permit-issuance.store';
 import { BasePage, mockClass } from '@testing';
 
 import { TasksService } from 'pmrv-api';
 
-import { MonitoringApproachDescriptionPipe } from '../../../shared/pipes/monitoring-approach-description.pipe';
-import { PermitApplicationState } from '../../store/permit-application.state';
-import { PermitApplicationStore } from '../../store/permit-application.store';
 import { mockPermitApplyPayload } from '../../testing/mock-permit-apply-action';
 import { mockState, mockStateBuild } from '../../testing/mock-state';
-import { SharedPermitModule } from '../shared-permit.module';
-import { SiteEmissionsComponent } from './site-emissions.component';
+import { PermitSiteEmissionsComponent } from './site-emissions.component';
 
 describe('SiteEmissionsComponent', () => {
   let page: Page;
-  let component: SiteEmissionsComponent;
-  let fixture: ComponentFixture<SiteEmissionsComponent>;
+  let component: PermitSiteEmissionsComponent;
+  let fixture: ComponentFixture<PermitSiteEmissionsComponent>;
   let store: PermitApplicationStore<PermitApplicationState>;
 
-  class Page extends BasePage<SiteEmissionsComponent> {
+  class Page extends BasePage<PermitSiteEmissionsComponent> {
     set selectValue(value: string) {
       this.setInputValue('select', value);
     }
@@ -32,7 +28,7 @@ describe('SiteEmissionsComponent', () => {
   }
 
   const createComponent = () => {
-    fixture = TestBed.createComponent(SiteEmissionsComponent);
+    fixture = TestBed.createComponent(PermitSiteEmissionsComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
     fixture.detectChanges();
@@ -41,14 +37,13 @@ describe('SiteEmissionsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, SharedPermitModule],
+      imports: [PermitSiteEmissionsComponent],
       providers: [
         { provide: TasksService, useValue: mockClass(TasksService) },
         {
           provide: PermitApplicationStore,
           useExisting: PermitIssuanceStore,
         },
-        MonitoringApproachDescriptionPipe,
       ],
     }).compileComponents();
   });

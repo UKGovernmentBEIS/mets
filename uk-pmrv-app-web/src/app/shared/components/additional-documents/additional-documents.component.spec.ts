@@ -2,12 +2,11 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideRouter } from '@angular/router';
 
 import { RequestTaskFileService } from '@shared/services/request-task-file-service/request-task-file.service';
 import { SharedModule } from '@shared/shared.module';
 import { mockClass } from '@testing';
-import { KeycloakService } from 'keycloak-angular';
 
 import { GovukValidators } from 'govuk-components';
 
@@ -53,12 +52,12 @@ describe('AdditionalDocumentsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, SharedModule],
+      imports: [SharedModule],
       providers: [
-        KeycloakService,
         { provide: TasksService, useValue: tasksService },
         { provide: RequestTaskAttachmentsHandlingService, useValue: attachmentService },
         { provide: RequestTaskFileService, useValue: requestTaskFileService },
+        provideRouter([]),
       ],
       declarations: [TestComponent],
     }).compileComponents();
@@ -71,8 +70,8 @@ describe('AdditionalDocumentsComponent', () => {
     component = fixture.debugElement.query(By.directive(AdditionalDocumentsSharedComponent)).componentInstance;
     hostComponent.onSubmit = jest.fn();
     fixture.detectChanges();
-    documentsControl = component.form.get('documents') as FormControl;
-    existControl = component.form.get('exist') as FormControl;
+    documentsControl = component.form().get('documents') as FormControl;
+    existControl = component.form().get('exist') as FormControl;
   });
 
   it('should create', () => {

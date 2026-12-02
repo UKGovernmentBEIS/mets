@@ -8,8 +8,10 @@ import { PendingRequestService } from '@core/guards/pending-request.service';
 import { PendingRequest } from '@core/interfaces/pending-request.interface';
 import { PERMIT_TASK_FORM } from '@permit-application/shared/permit-task-form.token';
 import { ProductBenchmarkComponent } from '@permit-application/shared/product-benchmark/product-benchmark.component';
+import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
 import { PermitApplicationState } from '@permit-application/store/permit-application.state';
 import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
+import { SharedModule } from '@shared/shared.module';
 
 import { AnnualActivityFuelLevel, AnnualActivityHeatLevel, SubInstallationTypesService } from 'pmrv-api';
 
@@ -27,7 +29,7 @@ import { fallbackApproachAddFormFactory } from './fallback-approach-details-form
 
 @Component({
   selector: 'app-sub-installation-fallback-details',
-  standalone: false,
+  imports: [SharedModule, SharedPermitModule],
   templateUrl: './sub-installation-fallback-details.component.html',
   providers: [fallbackApproachAddFormFactory],
   changeDetection: ChangeDetectionStrategy.OnPush,

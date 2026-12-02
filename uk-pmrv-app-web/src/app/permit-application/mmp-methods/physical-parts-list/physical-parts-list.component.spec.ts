@@ -106,7 +106,7 @@ describe('PhysicalPartsListComponent', () => {
     expect(page.physicalPathSummaries).toHaveLength(2);
     expect(page.physicalPathSummariesTextContents).toEqual([
       [],
-      ['Test 1', 'Adipic acid  Ammonia', '', 'Remove  physical part', 'Change  physical part'],
+      ['Test 1', 'Adipic acidAmmonia', '', 'Remove  physical part', 'Change  physical part'],
     ]);
 
     page.continueButton.click();

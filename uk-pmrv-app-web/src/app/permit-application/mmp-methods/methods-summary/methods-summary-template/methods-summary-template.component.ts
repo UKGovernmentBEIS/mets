@@ -6,6 +6,8 @@ import { PhysicalPartsTableComponent } from '@permit-application/mmp-methods/sha
 import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
 import { SharedModule } from '@shared/shared.module';
 
+import { MethodTask } from 'pmrv-api';
+
 @Component({
   selector: 'app-mmp-methods-summary-template',
   imports: [PhysicalPartsTableComponent, SharedPermitModule, SharedModule, RouterLink],
@@ -18,4 +20,6 @@ export class MethodsSummaryTemplateComponent {
   @Input() form: UntypedFormGroup;
   @Input() isEditable: boolean;
   @Input() hasBottomBorder = true;
+  @Input() methodTask: MethodTask;
+  @Input() originalMethodTask: MethodTask;
 }

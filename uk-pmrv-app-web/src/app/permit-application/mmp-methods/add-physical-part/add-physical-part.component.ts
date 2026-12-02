@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, Inject } from '@angular/core';
 import { UntypedFormControl, UntypedFormGroup, ValidatorFn } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { combineLatest, first, map, switchMap, tap } from 'rxjs';
 
@@ -22,7 +22,7 @@ import { AddPhysicalPartFormProvider } from './add-physical-part-form.provider';
 
 @Component({
   selector: 'app-add-physical-part',
-  imports: [SharedModule, SharedPermitModule, RouterLink],
+  imports: [SharedModule, SharedPermitModule],
   templateUrl: './add-physical-part.component.html',
   providers: [AddPhysicalPartFormProvider],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +31,7 @@ export class AddPhysicalPartComponent implements PendingRequest {
   permitTask$ = this.route.data.pipe(map((x) => x?.permitTask));
   isEditing$ = this.route.paramMap.pipe(map((paramMap) => paramMap.get('id') != null));
   id$ = this.route.paramMap.pipe(map((paramMap) => paramMap.get('id')));
+  private readonly changing: boolean = this.router.currentNavigation()?.extras?.state?.changing;
 
   subInstallationTypes$ = this.store.getTask('monitoringMethodologyPlans').pipe(
     map((monitoringMethodologyPlans) => {
@@ -118,13 +119,13 @@ export class AddPhysicalPartComponent implements PendingRequest {
                 },
               },
             },
-            false,
+            !!this.changing,
             'mmpMethods',
           ),
         ),
         this.pendingRequest.trackRequest(),
       )
-      .subscribe(() => this.router.navigate(['../'], { relativeTo: this.route }));
+      .subscribe(() => this.router.navigate(['../'], { relativeTo: this.route, state: { notification: true } }));
   }
 }
 

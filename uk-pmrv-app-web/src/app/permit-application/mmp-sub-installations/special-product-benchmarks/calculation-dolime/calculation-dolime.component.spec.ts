@@ -78,7 +78,6 @@ describe('CalculationDolimeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CalculationDolimeComponent],
       imports: [RouterTestingModule, SharedModule, SharedPermitModule, PermitApplicationModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },

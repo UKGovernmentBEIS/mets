@@ -1,101 +1,134 @@
-<dl govuk-summary-list [class]="cssClass" [hasBorders]="hasBorders">
+@let data = this.data();
+@let originalData = this.originalData();
+@let isEditable = this.isEditable();
+
+<dl govuk-summary-list [class]="cssClass()" [hasBorders]="hasBorders()">
   <div govukSummaryListRow>
     <dt govukSummaryListRowKey>
       Are the emissions from this source stream exported to, or received from another installation?
     </dt>
     <dd govukSummaryListRowValue>
-      {{ transfer?.entryAccountingForTransfer === true ? 'Yes' : 'No' }}
+      <span
+        htmlDiff
+        [current]="data?.entryAccountingForTransfer !== null ? (data?.entryAccountingForTransfer ? 'Yes' : 'No') : null"
+        [previous]="
+          originalData?.entryAccountingForTransfer !== null
+            ? originalData?.entryAccountingForTransfer
+              ? 'Yes'
+              : 'No'
+            : null
+        "
+        [isSingleToken]="true"></span>
+      <br />
+      <br />
+      @if (data?.entryAccountingForTransfer === true) {
+        <span
+          htmlDiff
+          [current]="data?.transferDirection | transferredCO2N2ODirections"
+          [previous]="originalData?.transferDirection | transferredCO2N2ODirections"
+          [isSingleToken]="true"></span>
+      }
     </dd>
     <dd govukSummaryListRowActions *ngIf="isEditable">
-      <a govukLink [routerLink]="['../transferred']" [state]="{ changing: true }">Change</a>
+      <a
+        govukLink
+        [routerLink]="[changeLinkForGuardQuestion()]"
+        [state]="{ changing: true }"
+        hidden-text="are the emissions from this source stream exported to, or received from another installation?">
+        Change
+      </a>
     </dd>
   </div>
-  <ng-container *ngIf="transfer?.entryAccountingForTransfer === true">
+
+  @let currentInstallationDetails = data?.installationDetails;
+  @let originalInstallationDetails = originalData?.installationDetails;
+
+  <ng-container *ngIf="data?.entryAccountingForTransfer === true">
     <div govukSummaryListRow>
-      <dt govukSummaryListRowKey>What direction is the transferred {{ N2Otype ? 'N2O' : 'CO2' }} travelling?</dt>
+      <dt govukSummaryListRowKey>Installation details</dt>
       <dd govukSummaryListRowValue>
-        {{ transfer?.transferDirection | transferredCO2N2ODirections }}
+        @if (data?.installationEmitter || originalData?.installationEmitter) {
+          <span
+            htmlDiff
+            [current]="'Installation emitter ID: ' + data?.installationEmitter?.emitterId"
+            [previous]="'Installation emitter ID: ' + originalData?.installationEmitter?.emitterId"
+            [isSingleToken]="true"></span>
+          <br />
+        }
+        @if (currentInstallationDetails || originalInstallationDetails) {
+          <span
+            htmlDiff
+            [current]="currentInstallationDetails?.installationName"
+            [previous]="originalInstallationDetails?.installationName"
+            [isSingleToken]="true"></span>
+          <br />
+          <span
+            htmlDiff
+            [current]="currentInstallationDetails?.line1"
+            [previous]="originalInstallationDetails?.line1"
+            [isSingleToken]="true"></span>
+          <br />
+          @if (currentInstallationDetails?.line2 || originalInstallationDetails?.line2) {
+            <span
+              htmlDiff
+              [current]="currentInstallationDetails?.line2"
+              [previous]="originalInstallationDetails?.line2"
+              [isSingleToken]="true"></span>
+            <br />
+          }
+
+          <span
+            htmlDiff
+            [current]="currentInstallationDetails?.city"
+            [previous]="originalInstallationDetails?.city"
+            [isSingleToken]="true"></span>
+          <br />
+          <span
+            htmlDiff
+            [current]="currentInstallationDetails?.postcode"
+            [previous]="originalInstallationDetails?.postcode"
+            [isSingleToken]="true"></span>
+          <br />
+        }
       </dd>
       <dd govukSummaryListRowActions *ngIf="isEditable">
-        <a govukLink [routerLink]="['../transferred']" [state]="{ changing: true }">Change</a>
+        <a
+          govukLink
+          [routerLink]="[changeLinkForOtherFields() || '../transferred-details']"
+          [state]="{ changing: true }"
+          hidden-text="installation emitter ID">
+          Change
+        </a>
       </dd>
     </div>
 
-    <ng-container *ngIf="transfer?.installationEmitter as installationEmitter">
-      <div govukSummaryListRow>
-        <dt govukSummaryListRowKey>Installation emitter ID</dt>
-        <dd govukSummaryListRowValue>
-          {{ installationEmitter?.emitterId }}
-        </dd>
-        <dd govukSummaryListRowActions *ngIf="isEditable">
-          <a govukLink [routerLink]="['../transferred-details']" [state]="{ changing: true }">Change</a>
-        </dd>
-      </div>
+    @if (
+      currentInstallationDetails ||
+      originalInstallationDetails ||
+      data?.installationEmitter ||
+      originalData?.installationEmitter
+    ) {
       <div govukSummaryListRow>
         <dt govukSummaryListRowKey>Contact email address</dt>
-        <dd govukSummaryListRowValue>
-          {{ installationEmitter?.email }}
-        </dd>
-        <dd govukSummaryListRowActions *ngIf="isEditable">
-          <a govukLink [routerLink]="['../transferred-details']" [state]="{ changing: true }">Change</a>
-        </dd>
-      </div>
-    </ng-container>
 
-    <ng-container *ngIf="transfer?.installationDetails as installationDetails">
-      <div govukSummaryListRow>
-        <dt govukSummaryListRowKey>Installation name</dt>
-        <dd govukSummaryListRowValue>
-          {{ installationDetails?.installationName }}
-        </dd>
-        <dd govukSummaryListRowActions *ngIf="isEditable">
-          <a govukLink [routerLink]="['../transferred-details']" [state]="{ changing: true }">Change</a>
-        </dd>
-      </div>
-
-      <div govukSummaryListRow>
-        <dt govukSummaryListRowKey>Address</dt>
-        <dd govukSummaryListRowValue>
-          <div>
-            {{ installationDetails.line1
-            }}<ng-container *ngIf="installationDetails.line2">, {{ installationDetails.line2 }} </ng-container>
-          </div>
-          <div>{{ installationDetails.city }}</div>
-          <div>{{ installationDetails.postcode }}</div>
-        </dd>
+        <dd
+          govukSummaryListRowValue
+          htmlDiff
+          [current]="currentInstallationDetails?.email || data?.installationEmitter?.email"
+          [previous]="originalInstallationDetails?.email || originalData?.installationEmitter?.email"
+          [isSingleToken]="true"></dd>
 
         <dd govukSummaryListRowActions *ngIf="isEditable">
-          <a govukLink [routerLink]="['../transferred-details']" [state]="{ changing: true }">Change</a>
+          <a
+            govukLink
+            [routerLink]="[changeLinkForOtherFields() || '../transferred-details']"
+            [state]="{ changing: true }"
+            hidden-text="contact email address">
+            Change
+          </a>
         </dd>
       </div>
-
-      <div govukSummaryListRow>
-        <dt govukSummaryListRowKey>Town or city</dt>
-        <dd govukSummaryListRowValue>
-          {{ installationDetails?.city }}
-        </dd>
-        <dd govukSummaryListRowActions *ngIf="isEditable">
-          <a govukLink [routerLink]="['../transferred-details']" [state]="{ changing: true }">Change</a>
-        </dd>
-      </div>
-      <div govukSummaryListRow>
-        <dt govukSummaryListRowKey>Post code</dt>
-        <dd govukSummaryListRowValue>
-          {{ installationDetails?.postcode }}
-        </dd>
-        <dd govukSummaryListRowActions *ngIf="isEditable">
-          <a govukLink [routerLink]="['../transferred-details']" [state]="{ changing: true }">Change</a>
-        </dd>
-      </div>
-      <div govukSummaryListRow>
-        <dt govukSummaryListRowKey>Contact email address</dt>
-        <dd govukSummaryListRowValue>
-          {{ installationDetails?.email }}
-        </dd>
-        <dd govukSummaryListRowActions *ngIf="isEditable">
-          <a govukLink [routerLink]="['../transferred-details']" [state]="{ changing: true }">Change</a>
-        </dd>
-      </div>
-    </ng-container>
+    }
+    <ng-container *ngIf="data?.installationDetails as installationDetails"></ng-container>
   </ng-container>
 </dl>

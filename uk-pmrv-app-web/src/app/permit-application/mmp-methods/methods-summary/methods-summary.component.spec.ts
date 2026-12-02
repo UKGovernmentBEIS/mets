@@ -98,7 +98,7 @@ describe('MethodsSummaryComponent', () => {
         },
         {
           ...mockState.permitSectionsCompleted,
-          mmpMethods: [true],
+          MMP_METHODS: [true],
           MMP_SUB_INSTALLATION_Fallback_Approach: [true],
           MMP_SUB_INSTALLATION_Product_Benchmark: [true],
         },

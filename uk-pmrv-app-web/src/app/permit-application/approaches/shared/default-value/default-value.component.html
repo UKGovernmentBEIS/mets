@@ -1,0 +1,66 @@
+@let formValues = this.formValues();
+@let tier = $any(categoryAppliedTier()?.[(index$ | async)]);
+@let returnLink = monitoringApproachType === 'CALCULATION_CO2' ? '../../../../' : '../../../';
+@let categoryName =
+  monitoringApproachType === 'CALCULATION_CO2'
+    ? (tier | sourceStreamCategoryName | async)
+    : (tier | emissionPointCategoryName | async);
+@let returnLinkText = monitoringApproachType === 'CALCULATION_CO2' ? 'Calculation CO2' : 'Measurement CO2';
+
+<app-permit-task [returnLink]="returnLink" [returnLinkSubtext]="returnLinkText">
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-three-quarters">
+      <app-wizard-step
+        [showBackLink]="true"
+        (formSubmit)="onContinue()"
+        [formGroup]="form"
+        caption="{{ monitoringApproachType | monitoringApproachDescription }}, {{ categoryName }}"
+        [heading]="`Default value for ${(statusKey | subtaskName | lowercase)}`"
+        submitText="Continue"
+        [hideSubmit]="(store.isEditable$ | async) === false">
+        <div class="govuk-body">
+          If you are using a default value for your calculation factor, select 'Yes' and provide the source of that
+          value.
+        </div>
+        <div class="govuk-body">
+          If you are using sampling and analysis to determine your calculation factor, select 'No'.
+        </div>
+
+        <div
+          formControlName="defaultValueApplied"
+          govuk-radio
+          [legend]="`Are you applying a default value for the ${(statusKey | subtaskName | lowercase)}?`">
+          <span govukLegend class="govuk-visually-hidden">
+            Are you applying a default value for the {{ statusKey | subtaskName | lowercase }}?
+          </span>
+          <govuk-radio-option [value]="true" label="Yes"></govuk-radio-option>
+          <govuk-radio-option [value]="false" label="No"></govuk-radio-option>
+        </div>
+
+        @if (formValues?.defaultValueApplied === true) {
+          <div
+            formControlName="type"
+            govuk-radio
+            [legend]="`Which standard reference source you are using for ${(statusKey | subtaskName | lowercase)}?`">
+            <govuk-radio-option
+              *ngFor="let option of referenceMap | keyvalue: originalOrder"
+              [value]="option.key"
+              [label]="option.value"></govuk-radio-option>
+            <govuk-radio-option [divider]="true" value="OTHER" label="None of the above">
+              <ng-container govukConditionalContent>
+                <div
+                  formControlName="otherTypeDetails"
+                  govuk-text-input
+                  label="Enter details of the reference source being used"></div>
+              </ng-container>
+            </govuk-radio-option>
+          </div>
+          <div
+            formControlName="defaultValue"
+            govuk-text-input
+            label="Enter a default value, including the unit type"></div>
+        }
+      </app-wizard-step>
+    </div>
+  </div>
+</app-permit-task>

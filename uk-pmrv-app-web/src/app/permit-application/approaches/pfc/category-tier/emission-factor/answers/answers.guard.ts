@@ -20,12 +20,13 @@ export class AnswersGuard {
   canActivate(
     route: ActivatedRouteSnapshot,
   ): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
+    const taskId = Number(route.paramMap.get('taskId'));
+    const baseUrl = this.getUrlUntilTaskId(route, taskId);
+
     return this.store.pipe(
       map((permitState) => {
         const index = route.paramMap.get('index');
-        const wizardUrl = `/${this.store.urlRequestType}/${route.paramMap.get(
-          'taskId',
-        )}/pfc/category-tier/${index}/emission-factor`;
+        const wizardUrl = `/${baseUrl}/pfc/category-tier/${index}/emission-factor`;
         const emissionFactor = (
           permitState.permit.monitoringApproaches.CALCULATION_PFC as CalculationOfPFCMonitoringApproach
         )?.sourceStreamCategoryAppliedTiers?.[index]?.emissionFactor;
@@ -38,5 +39,13 @@ export class AnswersGuard {
         );
       }),
     );
+  }
+
+  getUrlUntilTaskId(route: ActivatedRouteSnapshot, taskId: string | number): string {
+    const segments = route.pathFromRoot.flatMap((snapshot) => snapshot.url).map((segment) => segment.path);
+
+    const taskIdPosition = segments.indexOf(taskId.toString());
+
+    return `/${segments.slice(0, taskIdPosition + 1).join('/')}`;
   }
 }

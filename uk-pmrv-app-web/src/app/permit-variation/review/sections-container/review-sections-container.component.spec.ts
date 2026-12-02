@@ -1,7 +1,5 @@
-import { Component, Input, PipeTransform } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 
 import { of } from 'rxjs';
 
@@ -37,22 +35,6 @@ describe('ReviewSectionsContainerComponent', () => {
   const requestItemsService = mockClass(RequestItemsService);
   const requestsService = mockClass(RequestsService);
 
-  @Component({
-    selector: 'app-review-sections',
-    standalone: false,
-    template: `
-      <div>
-        <div class="status-resolver">
-          {{ 'INSTALLATION_DETAILS' | reviewGroupStatusWrapper: statusResolverPipe | async }}
-        </div>
-      </div>
-    `,
-  })
-  class MockReviewSectionsComponent {
-    @Input()
-    statusResolverPipe: PipeTransform;
-  }
-
   const createComponent = () => {
     fixture = TestBed.createComponent(ReviewSectionsContainerComponent);
     component = fixture.componentInstance;
@@ -64,13 +46,13 @@ describe('ReviewSectionsContainerComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         ReviewSectionsContainerComponent,
-        MockReviewSectionsComponent,
         ReviewGroupStatusPermitVariationPipe,
         ReviewGroupStatusPermitVariationRegulatorLedPipe,
         ReviewGroupStatusWrapperPipe,
       ],
-      imports: [RouterTestingModule, SharedModule],
+      imports: [SharedModule],
       providers: [
+        provideRouter([]),
         { provide: RequestItemsService, useValue: requestItemsService },
         { provide: RequestActionsService, useValue: requestActionsService },
         { provide: RequestsService, useValue: requestsService },
@@ -119,10 +101,6 @@ describe('ReviewSectionsContainerComponent', () => {
       expect(
         hostElement.querySelector('ul li[linktext="About the variation"] .app-task-list__tag').textContent.trim(),
       ).toEqual('Undecided');
-    });
-
-    it('should display section status', () => {
-      expect(hostElement.querySelector('div.status-resolver').textContent.trim()).toEqual('accepted');
     });
 
     it('should display overall decision', () => {
@@ -294,10 +272,6 @@ describe('ReviewSectionsContainerComponent', () => {
       ).toEqual('Not started');
     });
 
-    it('should display section status', () => {
-      expect(hostElement.querySelector('div.status-resolver').textContent.trim()).toEqual('complete');
-    });
-
     it('should display overall decision', () => {
       expect(hostElement.querySelector('ul li[linktext="Overall decision"] span').textContent.trim()).toEqual(
         'Overall decision',
@@ -331,6 +305,21 @@ describe('ReviewSectionsContainerComponent', () => {
         },
         reviewSectionsCompleted: {
           determination: true,
+          PERMIT_TYPE: true,
+          CONFIDENTIALITY_STATEMENT: true,
+          FUELS_AND_EQUIPMENT: true,
+          INSTALLATION_DETAILS: true,
+          MANAGEMENT_PROCEDURES: true,
+          MONITORING_METHODOLOGY_PLAN: true,
+          ADDITIONAL_INFORMATION: true,
+          DEFINE_MONITORING_APPROACHES: true,
+          UNCERTAINTY_ANALYSIS: true,
+          MEASUREMENT_CO2: true,
+          FALLBACK: true,
+          MEASUREMENT_N2O: true,
+          CALCULATION_PFC: true,
+          INHERENT_CO2: true,
+          TRANSFERRED_CO2_N2O: true,
         },
         determination: {
           activationDate: '2022-02-22 14:26:44',
@@ -363,10 +352,6 @@ describe('ReviewSectionsContainerComponent', () => {
       expect(
         hostElement.querySelector('ul li[linktext="About the variation"] .app-task-list__tag').textContent.trim(),
       ).toEqual('Completed');
-    });
-
-    it('should display section status', () => {
-      expect(hostElement.querySelector('div.status-resolver').textContent.trim()).toEqual('complete');
     });
 
     it('should display overall decision', () => {

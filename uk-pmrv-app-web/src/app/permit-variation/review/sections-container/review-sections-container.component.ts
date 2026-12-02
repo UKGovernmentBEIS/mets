@@ -2,10 +2,24 @@ import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { BehaviorSubject, combineLatest, filter, first, map, Observable, of, switchMap, takeUntil } from 'rxjs';
+import {
+  BehaviorSubject,
+  combineLatest,
+  distinctUntilChanged,
+  filter,
+  first,
+  map,
+  Observable,
+  of,
+  switchMap,
+  takeUntil,
+} from 'rxjs';
 
 import { permitTypeMap, permitTypeMapLowercase } from '@permit-application/shared/utils/permit';
-import { getPreviewDocumentsInfo } from '@permit-application/shared/utils/previewDocuments.utils';
+import {
+  buildPermitDownloadFilename,
+  getPreviewDocumentsInfo,
+} from '@permit-application/shared/utils/previewDocuments.utils';
 
 import { DecisionNotification, RequestActionsService, RequestItemsService, RequestsService } from 'pmrv-api';
 
@@ -104,6 +118,11 @@ export class ReviewSectionsContainerComponent extends ReviewSectionsContainerAbs
           }
         : null;
     }),
+  );
+
+  customDownloadFilename$ = this.store.pipe(
+    map((state) => buildPermitDownloadFilename(state.competentAuthority, 'INSTALLATION', state.accountId)),
+    distinctUntilChanged(),
   );
 
   constructor(

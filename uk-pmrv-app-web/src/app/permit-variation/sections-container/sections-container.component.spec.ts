@@ -44,8 +44,8 @@ describe('SectionsContainerComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SectionsContainerComponent, MockPermitSectionsComponent, TaskStatusPipe],
-      imports: [SharedModule, SharedPermitModule, RouterLink],
+      declarations: [SectionsContainerComponent, MockPermitSectionsComponent],
+      imports: [SharedModule, SharedPermitModule, RouterLink, TaskStatusPipe],
       providers: [
         { provide: RequestItemsService, useValue: requestItemsService },
         { provide: RequestActionsService, useValue: requestActionsService },

@@ -27,8 +27,7 @@
               govuk-select
               formControlName="userId"
               [options]="assigneeOptions"
-              widthClass="govuk-!-width-full"
-            ></div>
+              widthClass="govuk-!-width-full"></div>
           </ng-container>
           <ng-container *ngSwitchDefault>{{ row[column.field] }}</ng-container>
         </ng-container>
@@ -49,9 +48,9 @@
     <govuk-table [columns]="columns" [data]="tableData">
       <ng-template let-column="column" let-row="row">
         <ng-container [ngSwitch]="column.field">
-          <ng-container *ngSwitchCase="'user'">{{
-            row[column.field] ? (row[column.field] | userFullName) : 'Unassigned'
-          }}</ng-container>
+          <ng-container *ngSwitchCase="'user'">
+            {{ row[column.field] ? (row[column.field] | userFullName) : 'Unassigned' }}
+          </ng-container>
           <ng-container *ngSwitchDefault>{{ row[column.field] }}</ng-container>
         </ng-container>
       </ng-template>
@@ -63,8 +62,7 @@
 
 <ng-template #noResults>
   <p class="govuk-body" tabindex="-1">
-    No matching accounts found. Try searching for a different account name, or clear the search to view all
-    accounts.
+    No matching accounts found. Try searching for a different account name, or clear the search to view all accounts.
   </p>
 </ng-template>
 
@@ -72,6 +70,5 @@
   <app-pagination
     [count]="totalCount"
     (currentPageChange)="pageChange.emit($event)"
-    [pageSize]="pageSize"
-  ></app-pagination>
+    [pageSize]="pageSize"></app-pagination>
 </ng-template>

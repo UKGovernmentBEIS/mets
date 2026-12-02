@@ -1,4 +1,4 @@
-<app-permit-task [breadcrumb]="true">
+<app-permit-task returnLink="../..">
   <app-wizard-step
     [showBackLink]="true"
     (formSubmit)="onContinue()"
@@ -46,6 +46,4 @@
       </button>
     </div>
   </app-wizard-step>
-
-  <a govukLink routerLink="../..">Return to: {{ determinationHeader }}</a>
 </app-permit-task>

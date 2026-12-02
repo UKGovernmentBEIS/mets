@@ -1,23 +1,43 @@
-<govuk-table [columns]="columns" [data]="data()" [class.no-bottom-border]="false">
+<govuk-table [columns]="columns" [data]="combinedData()" [class.no-bottom-border]="false">
   <ng-template let-column="column" let-row="row">
     @switch (column.field) {
       @case ('reference') {
-        {{ row.reference }}
+        <span
+          htmlDiff
+          [isSingleToken]="true"
+          [current]="row.current?.reference"
+          [previous]="row.previous?.reference"></span>
       }
       @case ('description') {
-        {{ row.description === 'OTHER' ? row.otherDescriptionName : (row.description | sourceStreamDescription) }}
+        <span
+          htmlDiff
+          [isSingleToken]="true"
+          [current]="
+            row.current?.description === 'OTHER'
+              ? row.current?.otherDescriptionName
+              : (row.current?.description | sourceStreamDescription)
+          "
+          [previous]="
+            row.previous?.description === 'OTHER'
+              ? row.previous?.otherDescriptionName
+              : (row.previous?.description | sourceStreamDescription)
+          "></span>
       }
       @case ('type') {
-        {{ row.type === 'OTHER' ? row.otherTypeName : (row.type | sourceStreamType) }}
+        <span
+          htmlDiff
+          [isSingleToken]="true"
+          [current]="
+            row.current?.type === 'OTHER' ? row.current?.otherTypeName : (row.current?.type | sourceStreamType)
+          "
+          [previous]="
+            row.previous?.type === 'OTHER' ? row.previous?.otherTypeName : (row.previous?.type | sourceStreamType)
+          "></span>
       }
-      @case ('change') {
-        @if (isEditable() === true) {
-          <a [routerLink]="row.id" govukLink>Change</a>
-        }
-      }
-      @case ('delete') {
-        @if (isEditable() === true) {
-          <a [routerLink]="['delete', row.id]" govukLink>Delete</a>
+      @case ('actions') {
+        @if (isEditable() && row.current) {
+          <a [routerLink]="[changeLinkParentPath(), row.current.id]" govukLink style="margin-right: 10px">Change</a>
+          <a [routerLink]="[changeLinkParentPath(), 'delete', row.current.id]" govukLink>Delete</a>
         }
       }
     }

@@ -1,9 +1,11 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
+import { Router, UrlSegment, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom, Observable } from 'rxjs';
+
+import { ActivatedRouteSnapshotStub } from '@testing';
 
 import { PFCSourceStreamCategory } from 'pmrv-api';
 
@@ -18,9 +20,18 @@ describe('ActivityDataGuard', () => {
   let guard: ActivityDataGuard;
   let router: Router;
 
-  const activatedRouteSnapshot = new ActivatedRouteSnapshot();
-  activatedRouteSnapshot.params = { taskId: 333, index: 0 };
-  activatedRouteSnapshot.data = { statusKey: 'CALCULATION_PFC_Activity_Data' };
+  const route0 = new ActivatedRouteSnapshotStub({
+    taskId: '333',
+    index: '0',
+  });
+
+  Object.defineProperty(route0, 'data', {
+    value: { statusKey: 'CALCULATION_PFC_Activity_Data' },
+  });
+
+  Object.defineProperty(route0, 'pathFromRoot', {
+    value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('333', {})] }],
+  });
 
   const sourceStreamCategory = {
     sourceStream: '16236817394240.1574963093314663',
@@ -69,9 +80,7 @@ describe('ActivityDataGuard', () => {
       }),
     );
 
-    await expect(
-      firstValueFrom(guard.canActivate(activatedRouteSnapshot) as Observable<true | UrlTree>),
-    ).resolves.toEqual(true);
+    await expect(firstValueFrom(guard.canActivate(route0) as Observable<true | UrlTree>)).resolves.toEqual(true);
   });
 
   it('should activate if activity data does not exist', async () => {
@@ -97,14 +106,12 @@ describe('ActivityDataGuard', () => {
       ),
     );
 
-    await expect(
-      firstValueFrom(guard.canActivate(activatedRouteSnapshot) as Observable<true | UrlTree>),
-    ).resolves.toEqual(true);
+    await expect(firstValueFrom(guard.canActivate(route0) as Observable<true | UrlTree>)).resolves.toEqual(true);
   });
 
   it('should activate if task is changing', async () => {
     jest.spyOn(router, 'getCurrentNavigation').mockReturnValue({ extras: { state: { changing: true } } } as any);
-    await expect(guard.canActivate(activatedRouteSnapshot)).toEqual(true);
+    await expect(guard.canActivate(route0)).toEqual(true);
   });
 
   it('should redirect to answers page if task in progress', async () => {
@@ -131,12 +138,8 @@ describe('ActivityDataGuard', () => {
       ),
     );
 
-    await expect(
-      firstValueFrom(guard.canActivate(activatedRouteSnapshot) as Observable<true | UrlTree>),
-    ).resolves.toEqual(
-      router.parseUrl(
-        `/permit-issuance/${activatedRouteSnapshot.params.taskId}/pfc/category-tier/${activatedRouteSnapshot.params.index}/activity-data/answers`,
-      ),
+    await expect(firstValueFrom(guard.canActivate(route0) as Observable<true | UrlTree>)).resolves.toEqual(
+      router.parseUrl(`/permit-issuance/333/pfc/category-tier/0/activity-data/answers`),
     );
   });
 
@@ -164,12 +167,8 @@ describe('ActivityDataGuard', () => {
       ),
     );
 
-    await expect(
-      firstValueFrom(guard.canActivate(activatedRouteSnapshot) as Observable<true | UrlTree>),
-    ).resolves.toEqual(
-      router.parseUrl(
-        `/permit-issuance/${activatedRouteSnapshot.params.taskId}/pfc/category-tier/${activatedRouteSnapshot.params.index}/activity-data/summary`,
-      ),
+    await expect(firstValueFrom(guard.canActivate(route0) as Observable<true | UrlTree>)).resolves.toEqual(
+      router.parseUrl(`/permit-issuance/333/pfc/category-tier/0/activity-data/summary`),
     );
   });
 });

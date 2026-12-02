@@ -49,6 +49,6 @@ describe('ChangesRequestedTemplateComponent', () => {
   });
 
   it('should display all HTMLElements', () => {
-    expect(page.values.map((el) => el.textContent.trim())).toEqual(['1. sdfsdf  test_file1.txt']);
+    expect(page.values.map((el) => el.textContent.trim())).toEqual(['1. sdfsdf test_file1.txt']);
   });
 });

@@ -37,7 +37,7 @@ describe('SettingsComponent', () => {
     }
     get emissionFactorsLink() {
       return this.queryAll<HTMLAnchorElement>('.app-settings-list a').find(
-        (a) => a.textContent?.trim() === 'Emission factors',
+        (a) => a.textContent?.trim() === 'Calculation factors',
       );
     }
     get feesLink() {
@@ -108,7 +108,7 @@ describe('SettingsComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    expect(page.linkTexts).toEqual(['Emission factors', 'Fees', 'Global warming potentials']);
+    expect(page.linkTexts).toEqual(['Calculation factors', 'Fees', 'Global warming potentials']);
   });
 
   it('only renders links for sections the user has access to', () => {

@@ -72,7 +72,7 @@ describe('AdditionalDocumentsSummaryTemplateComponent', () => {
   it('should display data', () => {
     expect(page.values.map((el) => el.textContent.trim())).toEqual([
       'Yes',
-      'doc1.pdf  doc2.pdf',
+      'doc1.pdfdoc2.pdf',
       'additionalDocumentsComment',
     ]);
   });

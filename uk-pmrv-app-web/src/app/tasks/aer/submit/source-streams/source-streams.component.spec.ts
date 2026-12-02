@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 
 import { of } from 'rxjs';
 
@@ -9,7 +8,6 @@ import { AerService } from '@tasks/aer/core/aer.service';
 import { mockState } from '@tasks/aer/submit/testing/mock-aer-apply-action';
 import { CommonTasksStore } from '@tasks/store/common-tasks.store';
 import { BasePage, mockClass } from '@testing';
-import { KeycloakService } from 'keycloak-angular';
 
 import { TasksService } from 'pmrv-api';
 
@@ -58,8 +56,8 @@ describe('SourceStreamsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, AerModule],
-      providers: [KeycloakService, { provide: TasksService, useValue: tasksService }],
+      imports: [AerModule],
+      providers: [provideRouter([]), { provide: TasksService, useValue: tasksService }],
     }).compileComponents();
   });
 
@@ -113,8 +111,8 @@ describe('SourceStreamsComponent', () => {
     it('should display the source streams', () => {
       expect(page.sourceStreamsTextContents).toEqual([
         [],
-        ['the reference', 'Anthracite', 'Ammonia: Fuel as process input', 'Change', 'Delete'],
-        ['the other reference', 'Biodiesels', 'Cement clinker: CKD', 'Change', 'Delete'],
+        ['the reference', 'Anthracite', 'Ammonia: Fuel as process input', 'ChangeDelete'],
+        ['the other reference', 'Biodiesels', 'Cement clinker: CKD', 'ChangeDelete'],
       ]);
     });
 

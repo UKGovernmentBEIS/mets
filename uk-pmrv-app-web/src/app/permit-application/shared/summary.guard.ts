@@ -6,6 +6,7 @@ import { map, Observable } from 'rxjs';
 import { PermitApplicationState } from '../store/permit-application.state';
 import { PermitApplicationStore } from '../store/permit-application.store';
 
+// TODO permit: after permit redesign check if this guard has to be removed
 @Injectable()
 export class SummaryGuard {
   constructor(

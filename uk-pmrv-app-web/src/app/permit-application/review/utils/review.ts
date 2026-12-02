@@ -1,5 +1,3 @@
-import { mmpStatuses } from '@permit-application/monitoring-methodology-plan/mmp-status';
-
 import { PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload } from 'pmrv-api';
 
 import { TaskItemStatus } from '../../../shared/task-list/task-list.interface';
@@ -7,7 +5,12 @@ import { StatusKey, TaskKey } from '../../shared/types/permit-task.type';
 import { resolvePermitSectionStatus } from '../../shared/utils/permit-section-status-resolver';
 import { PermitApplicationState } from '../../store/permit-application.state';
 import { ReviewDeterminationStatus, ReviewGroupDecisionStatus } from '../types/review.permit.type';
-import { mandatoryReviewGroups, mandatoryReviewGroupsTasks, reviewGroupsTasks } from './review.permit';
+import {
+  mandatoryReviewGroups,
+  mandatoryReviewGroupsTasks,
+  mmpReviewGroupsTasks,
+  reviewGroupsTasks,
+} from './review.permit';
 
 export function applicableReviewGroupTasks(state: PermitApplicationState) {
   return {
@@ -31,13 +34,16 @@ export function applicableReviewGroupTasks(state: PermitApplicationState) {
       : {}),
     MANAGEMENT_PROCEDURES: reviewGroupsTasks.MANAGEMENT_PROCEDURES,
     ...(state.permit?.monitoringMethodologyPlans?.exist && state?.features?.['digitized-mmp']
-      ? { MONITORING_METHODOLOGY_PLAN: [...reviewGroupsTasks.MONITORING_METHODOLOGY_PLAN, ...mmpStatuses] }
+      ? {
+          ...mmpReviewGroupsTasks,
+        }
       : {}),
   };
 }
 
 export function findReviewGroupByTaskKey(taskKey: TaskKey): string {
   const key = taskKey.includes('.') ? taskKey.split('.').slice(1, 2).join('.') : taskKey;
+
   return Object.keys(reviewGroupsTasks).find((reviewGroup) => reviewGroupsTasks[reviewGroup].includes(key));
 }
 
@@ -50,25 +56,41 @@ export function resolveReviewGroupStatus(
   } else {
     const reviewGroupTasks = applicableReviewGroupTasks(state)[key];
     const tasksStatuses: TaskItemStatus[] = [];
-    reviewGroupTasks.forEach((task) => tasksStatuses.push(resolvePermitSectionStatus(state, task as StatusKey)));
+    const newReviewSectionsCompleted = {
+      ...state.reviewSectionsCompleted,
+      ...(state.reviewSectionsCompleted?.[key] === undefined
+        ? {
+            [key]: addNewMmpSectionsForReview(state, key).reviewSectionsCompleted,
+          }
+        : null),
+    };
+    const newReviewGroupDecision = {
+      ...state.reviewGroupDecisions,
+      ...(state.reviewGroupDecisions?.[key] === undefined
+        ? {
+            [key]: addNewMmpSectionsForReview(state, key).reviewGroupDecisions,
+          }
+        : null),
+    };
+
+    reviewGroupTasks?.forEach((task) => tasksStatuses.push(resolvePermitSectionStatus(state, task as StatusKey)));
 
     if (!tasksStatuses?.length) {
       return 'undecided';
     }
 
-    if (!tasksStatuses?.length || tasksStatuses.includes('in progress')) {
-      return 'undecided';
+    if (!tasksStatuses?.length || tasksStatuses.includes('in progress') || tasksStatuses.includes('not started')) {
+      return tasksStatuses.includes('needs review') ? 'needs review' : 'undecided';
     } else {
       return tasksStatuses.includes('needs review')
         ? 'needs review'
         : tasksStatuses.includes('in progress')
           ? 'undecided'
-          : state.reviewSectionsCompleted?.[key] && state.reviewGroupDecisions?.[key]?.type === 'ACCEPTED'
+          : newReviewSectionsCompleted?.[key] && newReviewGroupDecision?.[key]?.type === 'ACCEPTED'
             ? 'accepted'
-            : state.reviewSectionsCompleted?.[key] && state.reviewGroupDecisions?.[key]?.type === 'REJECTED'
+            : newReviewSectionsCompleted?.[key] && newReviewGroupDecision?.[key]?.type === 'REJECTED'
               ? 'rejected'
-              : state.reviewSectionsCompleted?.[key] &&
-                  state.reviewGroupDecisions?.[key]?.type === 'OPERATOR_AMENDS_NEEDED'
+              : newReviewSectionsCompleted?.[key] && newReviewGroupDecision?.[key]?.type === 'OPERATOR_AMENDS_NEEDED'
                 ? 'operator to amend'
                 : 'undecided'; //fallback
     }
@@ -76,11 +98,18 @@ export function resolveReviewGroupStatus(
 }
 
 export function resolveDeterminationStatus(state: PermitApplicationState): ReviewDeterminationStatus {
-  const reviewGroups = mandatoryReviewGroups.concat(
+  let reviewGroups = mandatoryReviewGroups.concat(
     Object.keys(state.permit.monitoringApproaches ?? {}) as Array<
       PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
     >,
   );
+  if (state.features?.['digitized-mmp'] && state?.permit?.monitoringMethodologyPlans?.exist) {
+    reviewGroups = reviewGroups.concat(
+      Object.keys(mmpReviewGroupsTasks) as Array<
+        PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
+      >,
+    );
+  }
 
   const areAllReviewGroupsCompleted = reviewGroups.every((mg) => state.reviewSectionsCompleted[mg]);
   return state?.reviewSectionsCompleted?.determination
@@ -93,3 +122,46 @@ export function resolveDeterminationStatus(state: PermitApplicationState): Revie
       : 'deemed withdrawn'
     : 'undecided';
 }
+
+export const addNewMmpSectionsForReview = (
+  state: PermitApplicationState,
+  key: PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group'],
+) => {
+  switch (key) {
+    case 'MMP_INSTALLATION_DESCRIPTION':
+    case 'MMP_METHODS':
+    case 'MMP_PROCEDURES':
+    case 'MMP_ENERGY_FLOWS':
+      return {
+        reviewSectionsCompleted:
+          state.reviewSectionsCompleted?.[key] ??
+          (state.reviewSectionsCompleted?.MONITORING_METHODOLOGY_PLAN &&
+            state.permitSectionsCompleted?.[key] === undefined),
+        reviewGroupDecisions:
+          state.reviewGroupDecisions?.[key] ??
+          (state.permitSectionsCompleted?.[key] === undefined
+            ? state.reviewGroupDecisions?.MONITORING_METHODOLOGY_PLAN
+            : undefined),
+      };
+    case 'MMP_SUB_INSTALLATION':
+      return {
+        reviewSectionsCompleted:
+          state.reviewSectionsCompleted?.[key] ??
+          (state.reviewSectionsCompleted?.MONITORING_METHODOLOGY_PLAN &&
+            state.permitSectionsCompleted?.['MMP_SUB_INSTALLATION_Fallback_Approach'] === undefined &&
+            state.permitSectionsCompleted?.['MMP_SUB_INSTALLATION_Product_Benchmark'] === undefined),
+        reviewGroupDecisions:
+          state.reviewGroupDecisions?.[key] ??
+          (state.permitSectionsCompleted?.['MMP_SUB_INSTALLATION_Fallback_Approach'] === undefined &&
+          state.permitSectionsCompleted?.['MMP_SUB_INSTALLATION_Product_Benchmark'] === undefined
+            ? state.reviewGroupDecisions?.MONITORING_METHODOLOGY_PLAN
+            : undefined),
+      };
+
+    default:
+      return {
+        reviewSectionsCompleted: state.reviewSectionsCompleted?.[key],
+        reviewGroupDecisions: state.reviewGroupDecisions?.[key],
+      };
+  }
+};

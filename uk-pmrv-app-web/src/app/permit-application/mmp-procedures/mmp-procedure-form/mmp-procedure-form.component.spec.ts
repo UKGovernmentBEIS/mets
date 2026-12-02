@@ -54,8 +54,8 @@ describe('MmpProcedureFormComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedModule],
-      declarations: [TestComponent, MmpProcedureFormComponent],
+      imports: [SharedModule, MmpProcedureFormComponent],
+      declarations: [TestComponent],
     })
       .overrideComponent(MmpProcedureFormComponent, {
         set: { providers: [{ provide: ControlContainer, useExisting: FormGroupName }] },

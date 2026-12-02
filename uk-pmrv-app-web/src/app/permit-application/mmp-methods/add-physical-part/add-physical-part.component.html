@@ -1,7 +1,4 @@
-<app-permit-task
-  reviewGroupTitle="Monitoring methodology"
-  reviewGroupUrl="monitoring-methodology-plan"
-  [breadcrumb]="true">
+<app-permit-task returnLink="../../../">
   <app-wizard-step
     (formSubmit)="onContinue()"
     [formGroup]="form"
@@ -26,6 +23,4 @@
       </div>
     </div>
   </app-wizard-step>
-
-  <a govukLink routerLink="../">Return to: Physical parts</a>
 </app-permit-task>

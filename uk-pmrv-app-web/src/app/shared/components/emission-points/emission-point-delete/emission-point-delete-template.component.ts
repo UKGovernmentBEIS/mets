@@ -16,7 +16,7 @@ import { EmissionPoint } from 'pmrv-api';
 
       <div class="govuk-button-group">
         <button type="button" (click)="onDelete()" appPendingButton govukWarnButton>Yes, delete</button>
-        <a govukLink routerLink="..">Cancel</a>
+        <a govukLink routerLink="../..">Cancel</a>
       </div>
     </ng-container>
   `,

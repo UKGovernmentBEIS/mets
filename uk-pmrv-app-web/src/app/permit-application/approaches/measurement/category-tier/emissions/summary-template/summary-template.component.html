@@ -1,0 +1,191 @@
+@let data = this.data();
+@let originalData = this.originalData();
+
+<dl govuk-summary-list [hasBorders]="true" class="govuk-!-margin-bottom-6">
+  <div govukSummaryListRow>
+    <dt govukSummaryListRowKey>Measurement devices</dt>
+    <dd govukSummaryListRowValue>
+      @for (
+        device of mergeTables(data?.measurementDevicesOrMethods, originalData?.measurementDevicesOrMethods);
+        track $index
+      ) {
+        @let currentDevice = device?.current ? `${(device?.current | measurementDevicesLabel | async)}` : null;
+        @let previousDevice = device?.previous ? `${(device?.previous | measurementDevicesLabel | async)}` : null;
+
+        <span htmlDiff [current]="currentDevice" [previous]="previousDevice" [isSingleToken]="true"></span>
+        @if (!$last && data?.measurementDevicesOrMethods.length !== 1) {
+          <br />
+        }
+      }
+    </dd>
+    <dd govukSummaryListRowActions *ngIf="isEditable()">
+      <a govukLink [routerLink]="['../', 'emissions']" [state]="{ changing: true }" hidden-text="sampling frequency">
+        Change
+      </a>
+    </dd>
+  </div>
+
+  @if (data?.samplingFrequency || originalData?.samplingFrequency) {
+    <div govukSummaryListRow>
+      <dt govukSummaryListRowKey>Sampling frequency</dt>
+      <dd
+        govukSummaryListRowValue
+        htmlDiff
+        [current]="$any(data?.samplingFrequency | samplingFrequency)"
+        [previous]="$any(originalData?.samplingFrequency | samplingFrequency)"
+        [isSingleToken]="true"></dd>
+      <dd govukSummaryListRowActions *ngIf="isEditable()">
+        <a govukLink [routerLink]="['../', 'emissions']" [state]="{ changing: true }" hidden-text="sampling frequency">
+          Change
+        </a>
+      </dd>
+    </div>
+  }
+
+  @if (data?.samplingFrequency === 'OTHER' || originalData?.samplingFrequency === 'OTHER') {
+    <div govukSummaryListRow *ngIf="data?.samplingFrequency === 'OTHER'">
+      <dt govukSummaryListRowKey>Details</dt>
+      <dd
+        govukSummaryListRowValue
+        htmlDiff
+        [current]="data?.otherSamplingFrequency"
+        [previous]="originalData?.otherSamplingFrequency"
+        [isSingleToken]="true"></dd>
+      <dd govukSummaryListRowActions *ngIf="isEditable() && data?.samplingFrequency === 'OTHER'">
+        <a govukLink [routerLink]="['../', 'emissions']" [state]="{ changing: true }" hidden-text="sampling frequency">
+          Change
+        </a>
+      </dd>
+    </div>
+  }
+
+  @if (data?.tier || originalData?.tier) {
+    <div govukSummaryListRow>
+      <dt govukSummaryListRowKey>Tier applied</dt>
+      <dd
+        govukSummaryListRowValue
+        htmlDiff
+        [current]="$any(data?.tier | appliedTier)"
+        [previous]="$any(originalData?.tier | appliedTier)"
+        [isSingleToken]="true"></dd>
+      <dd govukSummaryListRowActions *ngIf="isEditable()">
+        <a govukLink [routerLink]="['../', 'emissions']" [state]="{ changing: true }" hidden-text="tier applied">
+          Change
+        </a>
+      </dd>
+    </div>
+  }
+
+  @if (data?.isHighestRequiredTier !== null || originalData?.isHighestRequiredTier !== null) {
+    <div govukSummaryListRow>
+      <dt govukSummaryListRowKey>Applying the highest required tier?</dt>
+      <dd
+        govukSummaryListRowValue
+        htmlDiff
+        [current]="data?.isHighestRequiredTier ? 'Yes' : data?.isHighestRequiredTier !== null ? 'No' : null"
+        [previous]="
+          originalData?.isHighestRequiredTier ? 'Yes' : originalData?.isHighestRequiredTier !== null ? 'No' : null
+        "
+        [isSingleToken]="true"></dd>
+      <dd govukSummaryListRowActions *ngIf="isEditable() && data?.isHighestRequiredTier !== null">
+        <a
+          govukLink
+          [routerLink]="['../', 'emissions']"
+          [state]="{ changing: true }"
+          hidden-text="applying the highest required tier?">
+          Change
+        </a>
+      </dd>
+    </div>
+  }
+
+  @if (data?.noHighestRequiredTierJustification || originalData?.noHighestRequiredTierJustification) {
+    <div govukSummaryListRow>
+      <dt govukSummaryListRowKey>Reasons for not applying the highest required tier</dt>
+      <dd govukSummaryListRowValue>
+        @if (
+          data?.noHighestRequiredTierJustification?.isCostUnreasonable ||
+          originalData?.noHighestRequiredTierJustification?.isCostUnreasonable
+        ) {
+          <div
+            htmlDiff
+            [current]="data?.noHighestRequiredTierJustification?.isCostUnreasonable ? 'Unreasonable cost' : null"
+            [previous]="
+              originalData?.noHighestRequiredTierJustification?.isCostUnreasonable ? 'Unreasonable cost' : null
+            "
+            [isSingleToken]="true"></div>
+        }
+
+        @if (
+          data?.noHighestRequiredTierJustification?.isTechnicallyInfeasible ||
+          originalData?.noHighestRequiredTierJustification?.isTechnicallyInfeasible
+        ) {
+          <div
+            htmlDiff
+            [current]="
+              data?.noHighestRequiredTierJustification?.isTechnicallyInfeasible ? 'Technical infeasibility' : null
+            "
+            [previous]="
+              originalData?.noHighestRequiredTierJustification?.isTechnicallyInfeasible
+                ? 'Technical infeasibility'
+                : null
+            "
+            [isSingleToken]="true"></div>
+        }
+      </dd>
+      <dd govukSummaryListRowActions *ngIf="isEditable() && data?.noHighestRequiredTierJustification">
+        <a
+          govukLink
+          [routerLink]="['../', 'emissions']"
+          [state]="{ changing: true }"
+          hidden-text="reasons for not applying the highest required tier">
+          Change
+        </a>
+      </dd>
+    </div>
+  }
+
+  @if (
+    data?.noHighestRequiredTierJustification?.isTechnicallyInfeasible ||
+    originalData?.noHighestRequiredTierJustification?.isTechnicallyInfeasible
+  ) {
+    <div govukSummaryListRow>
+      <dt govukSummaryListRowKey>Explanation of technical infeasibility</dt>
+      <dd
+        govukSummaryListRowValue
+        class="pre-wrap"
+        htmlDiff
+        [current]="data?.noHighestRequiredTierJustification?.technicalInfeasibilityExplanation"
+        [previous]="originalData?.noHighestRequiredTierJustification?.technicalInfeasibilityExplanation"></dd>
+      <dd
+        govukSummaryListRowActions
+        *ngIf="isEditable() && data?.noHighestRequiredTierJustification?.isTechnicallyInfeasible">
+        <a
+          govukLink
+          [routerLink]="['../', 'emissions']"
+          [state]="{ changing: true }"
+          hidden-text="explanation of technical infeasibility">
+          Change
+        </a>
+      </dd>
+    </div>
+  }
+
+  @if (data?.isHighestRequiredTier === false || originalData?.isHighestRequiredTier === false) {
+    <div govukSummaryListRow>
+      <dt govukSummaryListRowKey>Supporting files</dt>
+      <dd govukSummaryListRowValue>
+        <app-summary-download-files
+          [files]="store.getDownloadUrlFiles(data?.noHighestRequiredTierJustification?.files)"
+          [originalFiles]="
+            store.getDownloadUrlFiles(originalData?.noHighestRequiredTierJustification?.files)
+          "></app-summary-download-files>
+      </dd>
+      <dd govukSummaryListRowActions *ngIf="isEditable() && data?.isHighestRequiredTier === false">
+        <a govukLink [routerLink]="['../', 'emissions']" [state]="{ changing: true }" hidden-text="supporting files">
+          Change
+        </a>
+      </dd>
+    </div>
+  }
+</dl>

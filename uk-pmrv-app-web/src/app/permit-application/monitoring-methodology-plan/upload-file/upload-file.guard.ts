@@ -28,7 +28,7 @@ export class UploadFileGuard {
                 this.router.parseUrl(baseUrl.concat('/summary'))) ||
               (monitoringMethodologyPlans?.exist === undefined && this.router.parseUrl(baseUrl)) ||
               ((monitoringMethodologyPlans?.exist === true || monitoringMethodologyPlans?.exist === false) &&
-                this.router.parseUrl(baseUrl.concat('/answers')))
+                this.router.parseUrl(baseUrl.concat('/summary')))
             );
           } else {
             return (
@@ -38,7 +38,7 @@ export class UploadFileGuard {
               (monitoringMethodologyPlans?.exist === true && !monitoringMethodologyPlans?.plans) ||
               (monitoringMethodologyPlans?.exist === true &&
                 monitoringMethodologyPlans?.plans &&
-                this.router.parseUrl(baseUrl.concat('/answers'))) ||
+                this.router.parseUrl(baseUrl.concat('/summary'))) ||
               (monitoringMethodologyPlans?.exist === false && this.router.parseUrl(baseUrl.concat('/answers')))
             );
           }

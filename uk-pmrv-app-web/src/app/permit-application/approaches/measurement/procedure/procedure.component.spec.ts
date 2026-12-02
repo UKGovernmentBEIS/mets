@@ -1,26 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
+
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 
 import { MeasurementOfCO2MonitoringApproach, TasksService } from 'pmrv-api';
 
 import { ActivatedRouteStub, BasePage, mockClass } from '../../../../../testing';
 import { PermitIssuanceStore } from '../../../../permit-issuance/store/permit-issuance.store';
-import { SharedModule } from '../../../../shared/shared.module';
-import { ApproachReturnLinkComponent } from '../../../shared/approach-return-link/approach-return-link.component';
-import { PermitTaskComponent } from '../../../shared/permit-task/permit-task.component';
-import { ProcedureFormComponent } from '../../../shared/procedure-form/procedure-form.component';
-import { PermitApplicationState } from '../../../store/permit-application.state';
-import { PermitApplicationStore } from '../../../store/permit-application.store';
 import { mockPermitApplyPayload } from '../../../testing/mock-permit-apply-action';
 import { mockPostBuild, mockState, mockStateBuild } from '../../../testing/mock-state';
-import { ProcedureComponent } from './procedure.component';
+import { PermitMeasurementProcedureComponent } from './procedure.component';
 
 describe('ProcedureComponent', () => {
-  let component: ProcedureComponent;
-  let fixture: ComponentFixture<ProcedureComponent>;
+  let component: PermitMeasurementProcedureComponent;
+  let fixture: ComponentFixture<PermitMeasurementProcedureComponent>;
   let page: Page;
   let router: Router;
   const route = new ActivatedRouteStub(
@@ -32,7 +27,7 @@ describe('ProcedureComponent', () => {
 
   const tasksService = mockClass(TasksService);
 
-  class Page extends BasePage<ProcedureComponent> {
+  class Page extends BasePage<PermitMeasurementProcedureComponent> {
     set procedureDescriptionValue(value: string) {
       this.setInputValue('#procedureDescription', value);
     }
@@ -64,8 +59,7 @@ describe('ProcedureComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, SharedModule],
-      declarations: [ProcedureComponent, ApproachReturnLinkComponent, PermitTaskComponent, ProcedureFormComponent],
+      imports: [PermitMeasurementProcedureComponent],
       providers: [
         { provide: TasksService, useValue: tasksService },
         { provide: ActivatedRoute, useValue: route },
@@ -78,7 +72,7 @@ describe('ProcedureComponent', () => {
   });
 
   const createComponent = () => {
-    fixture = TestBed.createComponent(ProcedureComponent);
+    fixture = TestBed.createComponent(PermitMeasurementProcedureComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
     router = TestBed.inject(Router);
@@ -160,11 +154,12 @@ describe('ProcedureComponent', () => {
           {
             ...mockPermitApplyPayload.permitSectionsCompleted,
             measurementEmission: [true],
+            MEASUREMENT_CO2: [false],
           },
         ),
       );
 
-      expect(navigateSpy).toHaveBeenCalledWith(['summary'], {
+      expect(navigateSpy).toHaveBeenCalledWith(['../'], {
         relativeTo: route,
         state: { notification: true },
       });
@@ -219,10 +214,11 @@ describe('ProcedureComponent', () => {
           {
             ...mockPermitApplyPayload.permitSectionsCompleted,
             measurementEmission: [true],
+            MEASUREMENT_CO2: [false],
           },
         ),
       );
-      expect(navigateSpy).toHaveBeenCalledWith(['summary'], {
+      expect(navigateSpy).toHaveBeenCalledWith(['../'], {
         relativeTo: route,
         state: { notification: true },
       });

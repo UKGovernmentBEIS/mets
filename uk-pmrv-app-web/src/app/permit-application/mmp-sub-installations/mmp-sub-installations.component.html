@@ -1,10 +1,9 @@
-@let productBenchmarks = productBenchmarks$ | async;
-@let fallbackApproaches = fallbackApproaches$ | async;
-@if (subInstallationTypesDetails()) {
-  <app-permit-task
-    reviewGroupTitle="Monitoring methodology"
-    reviewGroupUrl="monitoring-methodology-plan"
-    [breadcrumb]="true">
+@let combinedProductBenchmarks = this.combinedProductBenchmarks();
+@let combinedFallbackApproaches = this.combinedFallbackApproaches();
+@let vm = this.vm();
+
+@if (subInstallationTypesDetails() && combinedProductBenchmarks && combinedFallbackApproaches && vm) {
+  <app-permit-task returnLink="../" [notification]="vm.notification">
     <app-page-heading caption="Monitoring Methodology Plan">Sub-installations</app-page-heading>
 
     <ng-container *ngIf="competentAuthority !== 'OPRED'">
@@ -12,34 +11,80 @@
       @if (!cbamEnabled()) {
         <p class="govuk-body">You can only have one sub-installation for each product benchmark.</p>
       }
-      <ng-container *ngIf="productBenchmarks?.length > 0">
-        <govuk-table [columns]="columns()" [data]="productBenchmarks">
+
+      <ng-container *ngIf="combinedProductBenchmarks?.length > 0">
+        <govuk-table [columns]="columns()" [data]="combinedProductBenchmarks">
           <ng-template let-column="column" let-row="row" let-index="index">
             <ng-container [ngSwitch]="column.field">
               <ng-container *ngSwitchCase="'type'">
-                <a govukLink [routerLink]="['./', row.subInstallationNo, 'summary']">
-                  {{ row.subInstallationType | subInstallationType }}
+                <a
+                  govukLink
+                  [routerLink]="
+                    row.current?.subInstallationNo &&
+                    (('MMP_SUB_INSTALLATION_Product_Benchmark' | taskStatus: row?.current?.index | async) ===
+                      'complete' ||
+                      (isEditable$ | async))
+                      ? ['./', row.current.subInstallationNo, 'summary']
+                      : null
+                  ">
+                  <span
+                    htmlDiff
+                    [isSingleToken]="true"
+                    [current]="row?.current?.subInstallationType | subInstallationType"
+                    [previous]="
+                      row?.previous?.subInstallationType
+                        ? (row?.previous?.subInstallationType | subInstallationType)
+                        : null
+                    "></span>
                 </a>
               </ng-container>
               <ng-container *ngSwitchCase="'carbon'">
-                {{ row.subInstallationType | carbonLeakage }}
+                <span
+                  htmlDiff
+                  [isSingleToken]="true"
+                  [current]="row?.current?.subInstallationType | carbonLeakage"
+                  [previous]="
+                    row?.previous?.subInstallationType ? (row?.previous?.subInstallationType | carbonLeakage) : null
+                  "></span>
               </ng-container>
               <ng-container *ngSwitchCase="'coveredByUKCBAM'">
-                {{ row.coveredByUKCBAM ? 'Yes' : 'No' }}
+                <span
+                  htmlDiff
+                  [isSingleToken]="true"
+                  [current]="
+                    row?.current?.coveredByUKCBAM !== undefined && row?.current?.coveredByUKCBAM !== null
+                      ? row?.current?.coveredByUKCBAM
+                        ? 'Yes'
+                        : 'No'
+                      : null
+                  "
+                  [previous]="
+                    row?.previous?.coveredByUKCBAM !== undefined && row?.previous?.coveredByUKCBAM !== null
+                      ? row?.previous?.coveredByUKCBAM
+                        ? 'Yes'
+                        : 'No'
+                      : null
+                  "></span>
               </ng-container>
               <ng-container *ngSwitchCase="'action'">
-                <a
-                  *ngIf="isEditable$ | async"
-                  [hidden-text]="hiddenTextOnRemove(row.subInstallationType)"
-                  govukLink
-                  [routerLink]="['./', row.subInstallationNo, 'delete']"
-                  style="float: right">
-                  Remove
-                </a>
+                @if (row.current?.subInstallationType) {
+                  <a
+                    *ngIf="isEditable$ | async"
+                    [hidden-text]="hiddenTextOnRemove(row.current.subInstallationType)"
+                    govukLink
+                    [routerLink]="['./', row.current?.subInstallationNo, 'delete']"
+                    style="float: right">
+                    Remove
+                  </a>
+                }
               </ng-container>
               <ng-container *ngSwitchCase="'status'">
-                <app-task-status-tag
-                  [status]="'MMP_SUB_INSTALLATION_Product_Benchmark' | taskStatus: index | async"></app-task-status-tag>
+                @if (row.current?.subInstallationType) {
+                  <app-task-status-tag
+                    [status]="
+                      'MMP_SUB_INSTALLATION_Product_Benchmark' | taskStatus: row?.current?.index | async
+                    "></app-task-status-tag>
+                }
               </ng-container>
             </ng-container>
           </ng-template>
@@ -66,34 +111,79 @@
         not exposed to carbon leakage.
       </p>
     }
-    <ng-container *ngIf="fallbackApproaches?.length > 0">
-      <govuk-table [columns]="columns()" [data]="fallbackApproaches">
+    <ng-container *ngIf="combinedFallbackApproaches?.length > 0">
+      <govuk-table [columns]="columns()" [data]="combinedFallbackApproaches">
         <ng-template let-column="column" let-row="row" let-index="index">
           <ng-container [ngSwitch]="column.field">
             <ng-container *ngSwitchCase="'type'">
-              <a govukLink [routerLink]="['./fallback', row.subInstallationNo, 'summary']">
-                {{ row.subInstallationType | subInstallationType }}
+              <a
+                govukLink
+                [routerLink]="
+                  row.current?.subInstallationNo &&
+                  (('MMP_SUB_INSTALLATION_Fallback_Approach' | taskStatus: row?.current?.index | async) ===
+                    'complete' ||
+                    (isEditable$ | async))
+                    ? ['./fallback', row.current?.subInstallationNo, 'summary']
+                    : null
+                ">
+                <span
+                  htmlDiff
+                  [isSingleToken]="true"
+                  [current]="row?.current?.subInstallationType | subInstallationType"
+                  [previous]="
+                    row?.previous?.subInstallationType
+                      ? (row?.previous?.subInstallationType | subInstallationType)
+                      : null
+                  "></span>
               </a>
             </ng-container>
             <ng-container *ngSwitchCase="'carbon'">
-              {{ row.subInstallationType | carbonLeakage }}
+              <span
+                htmlDiff
+                [isSingleToken]="true"
+                [current]="row?.current?.subInstallationType | carbonLeakage"
+                [previous]="
+                  row?.previous?.subInstallationType ? (row?.previous?.subInstallationType | carbonLeakage) : null
+                "></span>
             </ng-container>
             <ng-container *ngSwitchCase="'coveredByUKCBAM'">
-              {{ row.coveredByUKCBAM ? 'Yes' : 'No' }}
+              <span
+                htmlDiff
+                [isSingleToken]="true"
+                [current]="
+                  row?.current?.coveredByUKCBAM !== undefined && row?.current?.coveredByUKCBAM !== null
+                    ? row?.current?.coveredByUKCBAM
+                      ? 'Yes'
+                      : 'No'
+                    : null
+                "
+                [previous]="
+                  row?.previous?.coveredByUKCBAM !== undefined && row?.previous?.coveredByUKCBAM !== null
+                    ? row?.previous?.coveredByUKCBAM
+                      ? 'Yes'
+                      : 'No'
+                    : null
+                "></span>
             </ng-container>
             <ng-container *ngSwitchCase="'action'">
-              <a
-                *ngIf="isEditable$ | async"
-                govukLink
-                [hidden-text]="hiddenTextOnRemove(row.subInstallationType)"
-                [routerLink]="['./', row.subInstallationNo, 'delete']"
-                style="float: right">
-                Remove
-              </a>
+              @if (row.current?.subInstallationType) {
+                <a
+                  *ngIf="isEditable$ | async"
+                  govukLink
+                  [hidden-text]="hiddenTextOnRemove(row.current.subInstallationType)"
+                  [routerLink]="['./', row.current.subInstallationNo, 'delete']"
+                  style="float: right">
+                  Remove
+                </a>
+              }
             </ng-container>
             <ng-container *ngSwitchCase="'status'">
-              <app-task-status-tag
-                [status]="'MMP_SUB_INSTALLATION_Fallback_Approach' | taskStatus: index | async"></app-task-status-tag>
+              @if (row.current?.subInstallationType) {
+                <app-task-status-tag
+                  [status]="
+                    'MMP_SUB_INSTALLATION_Fallback_Approach' | taskStatus: row?.current?.index | async
+                  "></app-task-status-tag>
+              }
             </ng-container>
           </ng-container>
         </ng-template>
@@ -109,8 +199,11 @@
       <a routerLink="./sub-installation-fallback-details" govukButton govukSecondaryButton type="button">Add an item</a>
     </div>
 
-    <app-list-return-link
-      reviewGroupTitle="Monitoring methodology"
-      reviewGroupUrl="monitoring-methodology-plan"></app-list-return-link>
+    @if (vm.isReviewTask) {
+      <app-review-group-decision-container
+        [canEdit]="vm.isEditable"
+        [groupKey]="vm.groupKey"
+        navigatePath="../"></app-review-group-decision-container>
+    }
   </app-permit-task>
 }

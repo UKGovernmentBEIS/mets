@@ -52,8 +52,8 @@ describe('TransferSectionsContainerComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SectionsContainerComponent, MockPermitSectionsComponent, TaskStatusPipe],
-      imports: [SharedModule, SharedPermitModule],
+      declarations: [SectionsContainerComponent, MockPermitSectionsComponent],
+      imports: [SharedModule, SharedPermitModule, TaskStatusPipe],
       providers: [
         { provide: RequestItemsService, useValue: requestItemsService },
         { provide: RequestActionsService, useValue: requestActionsService },
@@ -98,7 +98,7 @@ describe('TransferSectionsContainerComponent', () => {
         regulatedActivitiesInOperation: true,
         transferAccepted: true,
       },
-      permitSectionsCompleted: { ...store.getState().permitSectionsCompleted, transferDetails: [true] },
+      permitSectionsCompleted: { ...store?.getState().permitSectionsCompleted, transferDetails: [true] },
     });
 
     expect(hostElement.querySelector('app-page-heading h1').textContent).toContain('Full transfer of permit');

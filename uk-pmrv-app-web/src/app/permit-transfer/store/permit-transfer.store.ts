@@ -12,8 +12,8 @@ import {
   ReviewGroupDecisionStatus,
   ReviewGroupTasksAggregatorStatus,
 } from '@permit-application/review/types/review.permit.type';
-import { resolveDeterminationStatus } from '@permit-application/review/utils/review';
-import { mandatoryReviewGroups } from '@permit-application/review/utils/review.permit';
+import { addNewMmpSectionsForReview, resolveDeterminationStatus } from '@permit-application/review/utils/review';
+import { mandatoryReviewGroups, mmpReviewGroupsTasks } from '@permit-application/review/utils/review.permit';
 import { AmendGroup } from '@permit-application/shared/types/amend.global.type';
 import { PermitAmendGroup } from '@permit-application/shared/types/amend.permit.type';
 import { permitApplicationReviewGroupDecision } from '@permit-application/shared/types/review.types';
@@ -67,14 +67,21 @@ export class PermitTransferStore extends PermitIssuanceStore<PermitTransferState
   override isDeterminationGrantButtonDisplayed$(): Observable<boolean> {
     return this.pipe(
       map((state) => {
-        const groups = mandatoryReviewGroups.concat(
+        let groups = mandatoryReviewGroups.concat(
           Object.keys(state.permit.monitoringApproaches) as Array<
             PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
           >,
         );
+        if (state.features?.['digitized-mmp'] && state?.permit?.monitoringMethodologyPlans?.exist) {
+          groups = groups.concat(
+            Object.keys(mmpReviewGroupsTasks) as Array<
+              PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
+            >,
+          );
+        }
         return (
-          groups.every((mg) => state.reviewSectionsCompleted[mg]) &&
-          groups.every((mg) => state.reviewGroupDecisions[mg]?.type === 'ACCEPTED') &&
+          groups.every((mg) => addNewMmpSectionsForReview(state, mg).reviewSectionsCompleted) &&
+          groups.every((mg) => addNewMmpSectionsForReview(state, mg).reviewGroupDecisions?.type === 'ACCEPTED') &&
           state.permitTransferDetailsConfirmationDecision?.type === 'ACCEPTED' &&
           state.reviewSectionsCompleted['CONFIRM_TRANSFER_DETAILS']
         );
@@ -85,19 +92,28 @@ export class PermitTransferStore extends PermitIssuanceStore<PermitTransferState
   override isDeterminationRejectButtonDisplayed$(): Observable<boolean> {
     return this.pipe(
       map((state) => {
-        const groups = mandatoryReviewGroups.concat(
+        let groups = mandatoryReviewGroups.concat(
           Object.keys(state.permit.monitoringApproaches) as Array<
             PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
           >,
         );
+        if (state.features?.['digitized-mmp'] && state?.permit?.monitoringMethodologyPlans?.exist) {
+          groups = groups.concat(
+            Object.keys(mmpReviewGroupsTasks) as Array<
+              PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
+            >,
+          );
+        }
 
         return (
-          groups.every((mg) => state.reviewSectionsCompleted[mg]) &&
+          groups.every((mg) => addNewMmpSectionsForReview(state, mg).reviewSectionsCompleted) &&
           state.reviewSectionsCompleted['CONFIRM_TRANSFER_DETAILS'] &&
-          groups.every((mg) => !!state.reviewGroupDecisions[mg]?.type) &&
+          groups.every((mg) => !!addNewMmpSectionsForReview(state, mg).reviewGroupDecisions?.type) &&
           (state.permitTransferDetailsConfirmationDecision?.type === 'REJECTED' ||
-            groups.some((mg) => state.reviewGroupDecisions[mg]?.type === 'REJECTED')) &&
-          !groups.some((mg) => state.reviewGroupDecisions[mg]?.type === 'OPERATOR_AMENDS_NEEDED')
+            groups.some((mg) => addNewMmpSectionsForReview(state, mg).reviewGroupDecisions?.type === 'REJECTED')) &&
+          !groups.some(
+            (mg) => addNewMmpSectionsForReview(state, mg).reviewGroupDecisions?.type === 'OPERATOR_AMENDS_NEEDED',
+          )
         );
       }),
     );
@@ -162,11 +178,18 @@ export class PermitTransferStore extends PermitIssuanceStore<PermitTransferState
     return this.pipe(
       first(),
       switchMap((state) => {
-        const reviewGroups = mandatoryReviewGroups.concat(
+        let reviewGroups = mandatoryReviewGroups.concat(
           Object.keys(state.permit.monitoringApproaches) as Array<
             PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
           >,
         );
+        if (state.features?.['digitized-mmp'] && state?.permit?.monitoringMethodologyPlans?.exist) {
+          reviewGroups = reviewGroups.concat(
+            Object.keys(mmpReviewGroupsTasks) as Array<
+              PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
+            >,
+          );
+        }
 
         const areAllOtherReviewGroupsAccepted =
           reviewGroups
@@ -337,11 +360,18 @@ export class PermitTransferStore extends PermitIssuanceStore<PermitTransferState
 
   private postReviewGroupDecisionTransfer(state: PermitTransferState) {
     const decision = state.permitTransferDetailsConfirmationDecision;
-    const reviewGroups = mandatoryReviewGroups.concat(
+    let reviewGroups = mandatoryReviewGroups.concat(
       Object.keys(state.permit.monitoringApproaches) as Array<
         PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
       >,
     );
+    if (state.features?.['digitized-mmp'] && state?.permit?.monitoringMethodologyPlans?.exist) {
+      reviewGroups = reviewGroups.concat(
+        Object.keys(mmpReviewGroupsTasks) as Array<
+          PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
+        >,
+      );
+    }
 
     const areAllOtherReviewGroupsAccepted = reviewGroups.every(
       (mg) =>

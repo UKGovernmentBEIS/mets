@@ -32,8 +32,12 @@ import {
   ReviewGroupDecisionStatus,
   ReviewGroupTasksAggregatorStatus,
 } from '../../permit-application/review/types/review.permit.type';
-import { applicableReviewGroupTasks, findReviewGroupByTaskKey } from '../../permit-application/review/utils/review';
-import { mandatoryReviewGroups } from '../../permit-application/review/utils/review.permit';
+import {
+  addNewMmpSectionsForReview,
+  applicableReviewGroupTasks,
+  findReviewGroupByTaskKey,
+} from '../../permit-application/review/utils/review';
+import { mandatoryReviewGroups, mmpReviewGroupsTasks } from '../../permit-application/review/utils/review.permit';
 import { AmendGroup, GroupKeyAndAmendDecision } from '../../permit-application/shared/types/amend.global.type';
 import { PermitAmendGroup } from '../../permit-application/shared/types/amend.permit.type';
 import { Path, TaskKey } from '../../permit-application/shared/types/permit-task.type';
@@ -216,14 +220,21 @@ export class PermitVariationStore extends PermitApplicationStore<PermitVariation
   override isDeterminationGrantButtonDisplayed$(): Observable<boolean> {
     return this.pipe(
       map((state) => {
-        const groups = mandatoryReviewGroups.concat(
+        let groups = mandatoryReviewGroups.concat(
           Object.keys(state.permit.monitoringApproaches) as Array<
             PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
           >,
         );
+        if (state.features?.['digitized-mmp'] && state?.permit?.monitoringMethodologyPlans?.exist) {
+          groups = groups.concat(
+            Object.keys(mmpReviewGroupsTasks) as Array<
+              PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
+            >,
+          );
+        }
         return (
-          groups.every((mg) => state.reviewSectionsCompleted[mg]) &&
-          groups.every((mg) => state.reviewGroupDecisions[mg]?.type === 'ACCEPTED') &&
+          groups.every((mg) => addNewMmpSectionsForReview(state, mg).reviewSectionsCompleted) &&
+          groups.every((mg) => addNewMmpSectionsForReview(state, mg).reviewGroupDecisions?.type === 'ACCEPTED') &&
           !!(state as PermitVariationState).permitVariationDetailsReviewCompleted &&
           isVariationDetailsReviewDecisionOfType(state, 'ACCEPTED')
         );
@@ -234,18 +245,27 @@ export class PermitVariationStore extends PermitApplicationStore<PermitVariation
   override isDeterminationRejectButtonDisplayed$(): Observable<boolean> {
     return this.pipe(
       map((state) => {
-        const groups = mandatoryReviewGroups.concat(
+        let groups = mandatoryReviewGroups.concat(
           Object.keys(state.permit.monitoringApproaches) as Array<
             PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
           >,
         );
+        if (state.features?.['digitized-mmp'] && state?.permit?.monitoringMethodologyPlans?.exist) {
+          groups = groups.concat(
+            Object.keys(mmpReviewGroupsTasks) as Array<
+              PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
+            >,
+          );
+        }
         return (
-          groups.every((mg) => state.reviewSectionsCompleted[mg]) &&
+          groups.every((mg) => addNewMmpSectionsForReview(state, mg).reviewSectionsCompleted) &&
           !!(state as PermitVariationState).permitVariationDetailsReviewCompleted &&
-          groups.every((mg) => !!state.reviewGroupDecisions[mg]?.type) &&
-          (groups.some((mg) => state.reviewGroupDecisions[mg]?.type === 'REJECTED') ||
+          groups.every((mg) => !!addNewMmpSectionsForReview(state, mg).reviewGroupDecisions?.type) &&
+          (groups.some((mg) => addNewMmpSectionsForReview(state, mg).reviewGroupDecisions?.type === 'REJECTED') ||
             isVariationDetailsReviewDecisionOfType(state, 'REJECTED')) &&
-          !groups.some((mg) => state.reviewGroupDecisions[mg]?.type === 'OPERATOR_AMENDS_NEEDED') &&
+          !groups.some(
+            (mg) => addNewMmpSectionsForReview(state, mg).reviewGroupDecisions?.type === 'OPERATOR_AMENDS_NEEDED',
+          ) &&
           !isVariationDetailsReviewDecisionOfType(state, 'OPERATOR_AMENDS_NEEDED')
         );
       }),
@@ -344,11 +364,18 @@ export class PermitVariationStore extends PermitApplicationStore<PermitVariation
     return this.pipe(
       first(),
       switchMap((state) => {
-        const reviewGroups = mandatoryReviewGroups.concat(
+        let reviewGroups = mandatoryReviewGroups.concat(
           Object.keys(state.permit.monitoringApproaches) as Array<
             PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
           >,
         );
+        if (state.features?.['digitized-mmp'] && state?.permit?.monitoringMethodologyPlans?.exist) {
+          reviewGroups = reviewGroups.concat(
+            Object.keys(mmpReviewGroupsTasks) as Array<
+              PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
+            >,
+          );
+        }
 
         const areAllOtherReviewGroupsAccepted =
           reviewGroups
@@ -412,7 +439,7 @@ export class PermitVariationStore extends PermitApplicationStore<PermitVariation
   }
 
   protected override shouldResetReviewSectionsCompletedStatus(state: PermitVariationState, taskKey: TaskKey): boolean {
-    return !this.isVariationRegulatorLedRequest && !!findReviewGroupByTaskKey(taskKey);
+    return !!findReviewGroupByTaskKey(taskKey);
   }
 
   protected override shouldResetDetermination(state: PermitVariationState): boolean {
@@ -420,13 +447,20 @@ export class PermitVariationStore extends PermitApplicationStore<PermitVariation
   }
 
   postVariationDetails(permitVariationDetails: PermitVariationDetails, permitVariationDetailsCompleted = false) {
+    const { requestTaskType } = this.getState();
+    const isReviewTask = reviewRequestTaskTypes.includes(requestTaskType);
+
     return this.pipe(
       first(),
       switchMap((state) =>
         this.postState({
           ...state,
           permitVariationDetails,
-          permitVariationDetailsCompleted,
+          permitVariationDetailsCompleted: isReviewTask
+            ? requestTaskType === 'PERMIT_VARIATION_REGULATOR_LED_APPLICATION_SUBMIT'
+              ? true
+              : state.permitVariationDetailsCompleted
+            : permitVariationDetailsCompleted,
           permitVariationDetailsReviewCompleted: false,
           reviewSectionsCompleted: {
             ...state.reviewSectionsCompleted,
@@ -452,11 +486,18 @@ export class PermitVariationStore extends PermitApplicationStore<PermitVariation
   postVariationDetailsReviewDecision(decision, files?: { uuid: string; file: File }[]) {
     const state = this.getState();
 
-    const reviewGroups = mandatoryReviewGroups.concat(
+    let reviewGroups = mandatoryReviewGroups.concat(
       Object.keys(state.permit.monitoringApproaches) as Array<
         PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
       >,
     );
+    if (state.features?.['digitized-mmp'] && state?.permit?.monitoringMethodologyPlans?.exist) {
+      reviewGroups = reviewGroups.concat(
+        Object.keys(mmpReviewGroupsTasks) as Array<
+          PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
+        >,
+      );
+    }
 
     const areAllOtherReviewGroupsAccepted = reviewGroups.every(
       (mg) => state.reviewGroupDecisions[mg]?.type === 'ACCEPTED',
@@ -522,6 +563,10 @@ export class PermitVariationStore extends PermitApplicationStore<PermitVariation
           payloadType: 'PERMIT_VARIATION_SAVE_REVIEW_GROUP_DECISION_REGULATOR_LED_PAYLOAD',
           group: groupKey,
           decision: decision,
+          reviewSectionsCompleted: {
+            ...state.reviewSectionsCompleted,
+            [groupKey]: true,
+          },
         } as RequestTaskActionPayload,
       })
       .pipe(
@@ -537,6 +582,10 @@ export class PermitVariationStore extends PermitApplicationStore<PermitVariation
             reviewGroupDecisions: {
               ...state.reviewGroupDecisions,
               [groupKey]: decision,
+            },
+            reviewSectionsCompleted: {
+              ...state.reviewSectionsCompleted,
+              [groupKey]: true,
             },
           }),
         ),
@@ -664,11 +713,18 @@ export class PermitVariationStore extends PermitApplicationStore<PermitVariation
   }
 
   private resolveDeterminationStatusOperatorLed(state: PermitVariationState): ReviewDeterminationStatus {
-    const reviewGroups = mandatoryReviewGroups.concat(
+    let reviewGroups = mandatoryReviewGroups.concat(
       Object.keys(state.permit.monitoringApproaches ?? {}) as Array<
         PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
       >,
     );
+    if (state.features?.['digitized-mmp'] && state?.permit?.monitoringMethodologyPlans?.exist) {
+      reviewGroups = reviewGroups.concat(
+        Object.keys(mmpReviewGroupsTasks) as Array<
+          PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
+        >,
+      );
+    }
 
     const areAllReviewGroupsCompleted =
       reviewGroups.every((mg) => state.reviewSectionsCompleted[mg]) && state.permitVariationDetailsReviewCompleted;
@@ -698,9 +754,16 @@ export class PermitVariationStore extends PermitApplicationStore<PermitVariation
 
     const aboutVariationReviewStatus = this.variationDetailsReviewStatus(state) as ReviewGroupTasksAggregatorStatus;
 
+    const reviewSectionsCompleted: boolean[] = [];
+
+    Object.keys(reviewGroupTasks).forEach((key) => {
+      reviewSectionsCompleted.push(state.reviewSectionsCompleted?.[key]);
+    });
+
     return !(
       reviewGroupAggregatorStatuses.every((status) => status === 'complete') &&
-      aboutVariationReviewStatus === 'complete'
+      aboutVariationReviewStatus === 'complete' &&
+      reviewSectionsCompleted.every((status) => status === true)
     )
       ? 'cannot start yet'
       : !!state.determination && state.reviewSectionsCompleted?.determination

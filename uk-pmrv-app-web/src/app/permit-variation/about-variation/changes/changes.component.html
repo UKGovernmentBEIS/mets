@@ -1,12 +1,11 @@
-<app-permit-task [breadcrumb]="true" reviewGroupTitle="About the variation" reviewGroupUrl="about">
+<app-permit-task>
   <app-wizard-step
     [showBackLink]="true"
     (formSubmit)="onContinue()"
     [formGroup]="form"
     heading="What type of changes are you making?"
     submitText="Continue"
-    [hideSubmit]="(store.isEditable$ | async) === false"
-  >
+    [hideSubmit]="(store.isEditable$ | async) === false">
     <h2 class="govuk-heading-m">Non-significant changes to the Monitoring Plan or the Monitoring Methodology Plan</h2>
     <p class="govuk-body">
       Non-significant changes are updates to the installation details that are not related to emissions equipment or
@@ -26,8 +25,7 @@
               <div
                 formControlName="otherNonSignficantSummary"
                 govuk-text-input
-                hint="Summarise the other non-significant changes to Monitoring Plan (MP) or the Monitoring Methodology Plan (MMP)"
-              ></div>
+                hint="Summarise the other non-significant changes to Monitoring Plan (MP) or the Monitoring Methodology Plan (MMP)"></div>
             </ng-container>
           </govuk-checkbox>
         </ng-container>
@@ -55,8 +53,7 @@
               <div
                 formControlName="otherMonitoringPlanSummary"
                 govuk-text-input
-                hint="Summarise the other significant modifications to the Monitoring Plan (MP)"
-              ></div>
+                hint="Summarise the other significant modifications to the Monitoring Plan (MP)"></div>
             </ng-container>
           </govuk-checkbox>
         </ng-container>
@@ -71,15 +68,14 @@
     <ul class="govuk-list govuk-list--bullet">
       <li>modifications resulting from changes to the installation</li>
       <li>the change of a default value or estimation method laid down in the monitoring methodology plan</li>
-      <li>changes requested by the competent authority</li>
+      <li>changes requested by the regulator</li>
     </ul>
     <div formControlName="significantChangesMonitoringMethodologyPlan" govuk-checkboxes>
       <ng-container *ngFor="let changeKey of significantChangesMonitoringMethodologyPlanKeys">
         <ng-container *ngIf="changeKey !== 'OTHER_MONITORING_METHODOLOGY_PLAN'">
           <govuk-checkbox
             [value]="changeKey"
-            [label]="significantChangesMonitoringMethodologyPlan[changeKey]"
-          ></govuk-checkbox>
+            [label]="significantChangesMonitoringMethodologyPlan[changeKey]"></govuk-checkbox>
         </ng-container>
         <ng-container *ngIf="changeKey === 'OTHER_MONITORING_METHODOLOGY_PLAN'">
           <govuk-checkbox [value]="changeKey" [label]="significantChangesMonitoringMethodologyPlan[changeKey]">
@@ -87,14 +83,11 @@
               <div
                 formControlName="otherMonitoringMethodologyPlanSummary"
                 govuk-text-input
-                hint="Summarise the other significant modifications to the Monitoring Methodology Plan (MMP)"
-              ></div>
+                hint="Summarise the other significant modifications to the Monitoring Methodology Plan (MMP)"></div>
             </ng-container>
           </govuk-checkbox>
         </ng-container>
       </ng-container>
     </div>
   </app-wizard-step>
-
-  <app-list-return-link reviewGroupTitle="About the variation" reviewGroupUrl="../about"></app-list-return-link>
 </app-permit-task>

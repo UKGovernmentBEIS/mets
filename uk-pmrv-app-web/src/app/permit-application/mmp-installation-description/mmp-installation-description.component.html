@@ -1,7 +1,4 @@
-<app-permit-task
-  reviewGroupTitle="Monitoring methodology"
-  reviewGroupUrl="monitoring-methodology-plan"
-  [breadcrumb]="true">
+<app-permit-task>
   <app-wizard-step
     (formSubmit)="onContinue()"
     [formGroup]="form"
@@ -31,8 +28,4 @@
       label="Please insert text for the installation and its main processes"
       [isLabelHidden]="true"></div>
   </app-wizard-step>
-
-  <app-list-return-link
-    reviewGroupTitle="Monitoring methodology"
-    reviewGroupUrl="monitoring-methodology-plan"></app-list-return-link>
 </app-permit-task>

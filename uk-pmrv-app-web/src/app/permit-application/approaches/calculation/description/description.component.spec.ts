@@ -1,26 +1,24 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
+
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
+import { mockPermitApplyPayload } from '@permit-application/testing/mock-permit-apply-action';
 
 import { CalculationOfCO2MonitoringApproach, TasksService } from 'pmrv-api';
 
 import { ActivatedRouteStub, BasePage, mockClass } from '../../../../../testing';
 import { PermitIssuanceStore } from '../../../../permit-issuance/store/permit-issuance.store';
-import { PermitApplicationState } from '../../../store/permit-application.state';
-import { PermitApplicationStore } from '../../../store/permit-application.store';
-import { mockPermitApplyPayload } from '../../../testing/mock-permit-apply-action';
 import { mockPostBuild, mockState, mockStateBuild } from '../../../testing/mock-state';
-import { CalculationModule } from '../calculation.module';
-import { DescriptionComponent } from './description.component';
+import { PermitCalculationDescriptionComponent } from './description.component';
 
 describe('DescriptionComponent', () => {
   let page: Page;
   let router: Router;
   let store: PermitApplicationStore<PermitApplicationState>;
-  let component: DescriptionComponent;
-  let fixture: ComponentFixture<DescriptionComponent>;
+  let component: PermitCalculationDescriptionComponent;
+  let fixture: ComponentFixture<PermitCalculationDescriptionComponent>;
 
   const tasksService = mockClass(TasksService);
   const route = new ActivatedRouteStub(
@@ -29,7 +27,7 @@ describe('DescriptionComponent', () => {
     { taskKey: 'monitoringApproaches.CALCULATION_CO2', statusKey: 'calculationDescription' },
   );
 
-  class Page extends BasePage<DescriptionComponent> {
+  class Page extends BasePage<PermitCalculationDescriptionComponent> {
     get approachDescription() {
       return this.getInputValue('#approachDescription');
     }
@@ -54,7 +52,7 @@ describe('DescriptionComponent', () => {
   }
 
   const createComponent = () => {
-    fixture = TestBed.createComponent(DescriptionComponent);
+    fixture = TestBed.createComponent(PermitCalculationDescriptionComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
     router = TestBed.inject(Router);
@@ -64,7 +62,7 @@ describe('DescriptionComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CalculationModule, RouterTestingModule],
+      imports: [PermitCalculationDescriptionComponent],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
@@ -123,10 +121,11 @@ describe('DescriptionComponent', () => {
           },
           {
             calculationDescription: [true],
+            CALCULATION_CO2: [false],
           },
         ),
       );
-      expect(navigateSpy).toHaveBeenCalledWith(['summary'], {
+      expect(navigateSpy).toHaveBeenCalledWith(['../'], {
         relativeTo: route,
         state: { notification: true },
       });
@@ -146,7 +145,8 @@ describe('DescriptionComponent', () => {
 
     it('should fill the form from the store', () => {
       expect(page.approachDescription).toEqual(
-        store.getState().permit.monitoringApproaches.CALCULATION_CO2['approachDescription'],
+        (store.getState().permit.monitoringApproaches.CALCULATION_CO2 as CalculationOfCO2MonitoringApproach)
+          .approachDescription,
       );
     });
 
@@ -186,11 +186,12 @@ describe('DescriptionComponent', () => {
           {
             ...mockPermitApplyPayload.permitSectionsCompleted,
             calculationDescription: [true],
+            CALCULATION_CO2: [false],
           },
         ),
       );
 
-      expect(navigateSpy).toHaveBeenCalledWith(['summary'], {
+      expect(navigateSpy).toHaveBeenCalledWith(['../'], {
         relativeTo: route,
         state: { notification: true },
       });

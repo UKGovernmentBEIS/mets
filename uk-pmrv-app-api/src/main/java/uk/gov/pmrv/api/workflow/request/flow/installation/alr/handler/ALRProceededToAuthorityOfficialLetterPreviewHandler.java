@@ -21,10 +21,12 @@ import uk.gov.pmrv.api.workflow.request.flow.installation.common.service.notific
 import uk.gov.pmrv.api.workflow.request.flow.installation.doal.utils.DoalTotalAllocationsUtils;
 
 import java.time.Year;
-import java.util.Map;
-import java.util.List;
-import java.util.Set;
 import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 @Service
@@ -64,7 +66,7 @@ public class ALRProceededToAuthorityOfficialLetterPreviewHandler extends Preview
 
     @Override
     protected List<RequestTaskType> getTaskTypes() {
-        return List.of(RequestTaskType.ALR_APPLICATION_REGULATOR_REVIEW_SUBMIT);
+        return List.of(RequestTaskType.ALR_APPLICATION_REGULATOR_REVIEW_SUBMIT,RequestTaskType.ALR_APPLICATION_PEER_REVIEW);
     }
 
     public Map<String, Object> constructParams(ALRApplicationRegulatorReviewSubmitRequestTaskPayload requestTaskPayload) {
@@ -73,9 +75,9 @@ public class ALRProceededToAuthorityOfficialLetterPreviewHandler extends Preview
                 .thenComparing(ActivityLevel::getSubInstallationName));
 
         Set<ALRPreliminaryAllocation> alrPreliminaryAllocations = requestTaskPayload.getRegulatorReviewOutcome().getAllocations();
-        Set<PreliminaryAllocation> preliminaryAllocations = alrPreliminaryAllocations.stream()
-                .map(pa -> (PreliminaryAllocation) pa)
-                .collect(Collectors.toSet());
+        SortedSet<PreliminaryAllocation> preliminaryAllocations = alrPreliminaryAllocations.stream()
+                .map(PreliminaryAllocation.class::cast)
+                .collect(Collectors.toCollection(TreeSet::new));
         Map<Year, Integer> totalAllocationsPerYear = DoalTotalAllocationsUtils.generateTotalAllocationsPerYear(preliminaryAllocations);
 
         return Map.of(

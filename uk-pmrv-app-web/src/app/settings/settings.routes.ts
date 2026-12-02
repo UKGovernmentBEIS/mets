@@ -13,7 +13,7 @@ export const SETTINGS_ROUTES: Routes = [
   {
     path: 'emission-factors',
     canMatch: [canViewSettingsEmissionFactors()],
-    data: { pageTitle: 'Settings', breadcrumb: 'Emission factors' },
+    data: { pageTitle: 'Settings', breadcrumb: 'Calculation factors' },
     loadChildren: () => import('./emission-factors/emission-factors.routes').then((m) => m.EMISSION_FACTORS_ROUTES),
   },
   {

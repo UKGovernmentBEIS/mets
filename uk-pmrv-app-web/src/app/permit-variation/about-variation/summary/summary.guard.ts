@@ -16,20 +16,18 @@ export class SummaryGuard {
 
   canActivate(route: ActivatedRouteSnapshot): true | Observable<true | UrlTree> {
     return (
-      this.router.getCurrentNavigation().extras?.state?.changing ||
+      this.router.currentNavigation().extras?.state?.changing ||
       this.store.pipe(
         map((permitState) => {
           const taskId = route.paramMap.get('taskId');
-          const wizardBaseUrl = `/permit-variation/${taskId}/about`;
+          const wizardBaseUrl = `/permit-variation/${taskId}/about-variation`;
 
           const permitVariationDetails = permitState?.permitVariationDetails;
 
           return (
             permitState.permitVariationDetailsCompleted ||
             !permitState.isEditable ||
-            (permitVariationDetails?.reason &&
-              permitVariationDetails?.modifications &&
-              this.router.parseUrl(wizardBaseUrl.concat('/answers'))) ||
+            (permitVariationDetails?.reason && permitVariationDetails?.modifications) ||
             this.router.parseUrl(wizardBaseUrl)
           );
         }),

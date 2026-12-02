@@ -1,92 +1,207 @@
-<ng-container
-  *ngIf="
-    ('CALCULATION_CO2' | monitoringApproachTask | async).sourceStreamCategoryAppliedTiers[index$ | async]
-      .activityData as activityData
-  ">
-  <app-summary-header
-    *ngIf="isChangeLinkAvailable"
-    (changeClick)="changeClick('')"
-    [changeRoute]="(store.isEditable$ | async) === true ? '..' : undefined"
-    class="govuk-heading-m">
-    <span class="govuk-visually-hidden">Activity Data</span>
-  </app-summary-header>
+@let isEditable = this.isEditable();
+@let data = this.data();
+@let originalData = this.originalData();
+
+<dl govuk-summary-list class="noMarginBottom" [class.summary-list--edge-border]="activityDataSectionHasBottomBorder()">
+  <div govukSummaryListRow>
+    <ng-container *ngIf="!validMeasurementDevicesOrMethodsError(); else invalidMeasurementDevice">
+      <dt govukSummaryListRowKey>Measurement devices or methods used</dt>
+      <dd govukSummaryListRowValue class="pre-line">
+        @let measurementDevices = (measurementDevices$ | async) ?? [];
+        @let originalMeasurementDevices = (originalMeasurementDevices$ | async) ?? [];
+
+        <ng-container *ngFor="let deviceId of combinedMeasurementDevicesOrMethods(); let isLast = last">
+          @let device = measurementDevices | measurementDeviceOrMethod: deviceId?.current;
+
+          @if (device) {
+            <span
+              govukSummaryListRowValue
+              htmlDiff
+              [current]="device | measurementDeviceOrMethodName"
+              [previous]="
+                deviceId?.previous
+                  ? (originalMeasurementDevices
+                    | measurementDeviceOrMethod: deviceId?.previous
+                    | measurementDeviceOrMethodName)
+                  : ''
+              "
+              [isSingleToken]="true"></span>
+          }
+          {{ !isLast ? '\n' : '' }}
+        </ng-container>
+      </dd>
+      @if (isEditable) {
+        <dd govukSummaryListRowActions>
+          <a
+            govukLink
+            [routerLink]="['./activity-data']"
+            [state]="{ changing: true }"
+            hidden-text="measurement devices or methods used">
+            Change
+          </a>
+        </dd>
+      }
+    </ng-container>
+    <ng-template #invalidMeasurementDevice>
+      <dt class="missing-row-key"><span>Measurement devices</span></dt>
+      <dd govukSummaryListRowValue>
+        <span class="error">{{ validMeasurementDevicesOrMethodsError() }}</span>
+      </dd>
+      @if (isEditable) {
+        <dd govukSummaryListRowActions>
+          <a
+            govukLink
+            [routerLink]="['./activity-data']"
+            [state]="{ changing: true }"
+            hidden-text="measurement devices">
+            Change
+          </a>
+        </dd>
+      }
+    </ng-template>
+  </div>
+  <div govukSummaryListRow *ngIf="data?.uncertainty || originalData?.uncertainty">
+    <dt govukSummaryListRowKey>Overall metering uncertainty</dt>
+    <dd
+      govukSummaryListRowValue
+      htmlDiff
+      [current]="data?.uncertainty | meteringUncertaintyName"
+      [previous]="originalData?.uncertainty | meteringUncertaintyName"
+      [isSingleToken]="true"></dd>
+    @if (isEditable) {
+      <dd govukSummaryListRowActions>
+        <a
+          govukLink
+          [routerLink]="['./activity-data']"
+          [state]="{ changing: true }"
+          hidden-text="overall metering uncertainty">
+          Change
+        </a>
+      </dd>
+    }
+  </div>
+  <div govukSummaryListRow>
+    <dt govukSummaryListRowKey>Tier applied</dt>
+    <dd
+      govukSummaryListRowValue
+      htmlDiff
+      [current]="$any(data?.tier | appliedTier)"
+      [previous]="$any(originalData?.tier | appliedTier)"
+      [isSingleToken]="true"></dd>
+    @if (isEditable) {
+      <dd govukSummaryListRowActions>
+        <a govukLink [routerLink]="['./activity-data']" [state]="{ changing: true }" hidden-text="tier applied">
+          Change
+        </a>
+      </dd>
+    }
+  </div>
+  @let isHighestRequiredTier = data?.isHighestRequiredTier ?? null;
+  @let originalIsHighestRequiredTier = originalData?.isHighestRequiredTier ?? null;
+
+  <ng-container
+    *ngIf="
+      (isHighestRequiredTier !== null && !isHighestRequiredTier) ||
+      (originalIsHighestRequiredTier !== null && !originalIsHighestRequiredTier) ||
+      isHighestRequiredTier !== originalIsHighestRequiredTier
+    ">
+    <div govukSummaryListRow>
+      <dt govukSummaryListRowKey>Applying the highest required tier?</dt>
+      <dd
+        govukSummaryListRowValue
+        htmlDiff
+        [current]="isHighestRequiredTier ? 'Yes' : isHighestRequiredTier !== null ? 'No' : ''"
+        [previous]="originalIsHighestRequiredTier ? 'Yes' : originalIsHighestRequiredTier !== null ? 'No' : ''"
+        [isSingleToken]="true"></dd>
+      @if (isEditable) {
+        <dd govukSummaryListRowActions>
+          <a
+            govukLink
+            [routerLink]="['./activity-data']"
+            [state]="{ changing: true }"
+            hidden-text="applying the highest required tier?">
+            Change
+          </a>
+        </dd>
+      }
+    </div>
+  </ng-container>
+</dl>
+
+<ng-container *ngIf="isHighestRequiredTier === false || originalIsHighestRequiredTier === false">
   <dl
     govuk-summary-list
-    class="govuk-summary-list--no-border"
-    [class.govuk-!-margin-bottom-0]="!isChangeLinkAvailable"
-    [class.summary-list--edge-border]="activityDataSectionHasBottomBorder">
+    [class.govuk-!-margin-bottom-0]="!isEditable"
+    [class.summary-list--edge-border]="justificationSectionHasBottomBorder()">
     <div govukSummaryListRow>
-      <ng-container *ngIf="!validMeasurementDevicesOrMethodsError; else invalidMeasurementDevice">
-        <dt govukSummaryListRowKey>Measurement Devices Or Methods</dt>
-        <dd govukSummaryListRowValue class="pre-line">
-          <ng-container *ngFor="let deviceId of activityData.measurementDevicesOrMethods; let isLast = last">
-            <ng-container
-              *ngIf="'measurementDevicesOrMethods' | task | async | measurementDeviceOrMethod: deviceId as device">
-              {{ device | measurementDeviceOrMethodName }} {{ !isLast ? '\n' : '' }}
-            </ng-container>
-          </ng-container>
+      <dt govukSummaryListRowKey>Reasons for not applying the highest required tier</dt>
+      <dd govukSummaryListRowValue>
+        <ng-container
+          *ngIf="
+            data?.noHighestRequiredTierJustification?.isCostUnreasonable ||
+            originalData?.noHighestRequiredTierJustification?.isCostUnreasonable
+          ">
+          <span
+            htmlDiff
+            [current]="data?.noHighestRequiredTierJustification?.isCostUnreasonable !== null ? 'Unreasonable cost' : ''"
+            [previous]="
+              originalData?.noHighestRequiredTierJustification?.isCostUnreasonable !== null ? 'Unreasonable cost' : ''
+            "
+            [isSingleToken]="true"></span>
+          <br />
+        </ng-container>
+        <ng-container
+          *ngIf="
+            data?.noHighestRequiredTierJustification?.isTechnicallyInfeasible ||
+            originalData?.noHighestRequiredTierJustification?.isTechnicallyInfeasible
+          ">
+          <span
+            htmlDiff
+            [current]="
+              data?.noHighestRequiredTierJustification?.isTechnicallyInfeasible !== null
+                ? 'Technical infeasibility:'
+                : ''
+            "
+            [previous]="
+              originalData?.noHighestRequiredTierJustification?.isTechnicallyInfeasible !== null
+                ? 'Technical infeasibility:'
+                : ''
+            "
+            [isSingleToken]="true"></span>
+          &nbsp;
+          <span
+            class="pre-wrap"
+            htmlDiff
+            [current]="data?.noHighestRequiredTierJustification?.technicalInfeasibilityExplanation"
+            [previous]="originalData?.noHighestRequiredTierJustification?.technicalInfeasibilityExplanation"></span>
+        </ng-container>
+      </dd>
+      @if (isEditable) {
+        <dd govukSummaryListRowActions>
+          <a
+            govukLink
+            [routerLink]="['./activity-data']"
+            [state]="{ changing: true }"
+            hidden-text="reasons for not applying the highest required tier">
+            Change
+          </a>
         </dd>
-      </ng-container>
-      <ng-template #invalidMeasurementDevice>
-        <dt class="missing-row-key"><span>Measurement devices</span></dt>
-        <dd govukSummaryListRowValue>
-          <span class="error">{{ validMeasurementDevicesOrMethodsError }}</span>
-        </dd>
-      </ng-template>
-    </div>
-    <div govukSummaryListRow *ngIf="activityData.uncertainty">
-      <dt govukSummaryListRowKey>Overall metering uncertainty</dt>
-      <dd govukSummaryListRowValue>{{ activityData.uncertainty | meteringUncertaintyName }}</dd>
+      }
     </div>
     <div govukSummaryListRow>
-      <dt govukSummaryListRowKey>Tier</dt>
-      <dd govukSummaryListRowValue>{{ activityData.tier | appliedTier }}</dd>
+      <dt govukSummaryListRowKey>Supporting files</dt>
+      <dd govukSummaryListRowValue>
+        <app-summary-download-files
+          [files]="store.getDownloadUrlFiles(files$ | async)"
+          [originalFiles]="store.getDownloadUrlFiles(originalFiles$ | async)"></app-summary-download-files>
+      </dd>
+      @if (isEditable) {
+        <dd govukSummaryListRowActions>
+          <a govukLink [routerLink]="['./activity-data']" [state]="{ changing: true }" hidden-text="supporting files">
+            Change
+          </a>
+        </dd>
+      }
     </div>
-    <ng-container *ngIf="activityData.isHighestRequiredTier !== undefined">
-      <div govukSummaryListRow>
-        <dt govukSummaryListRowKey>Highest required tier</dt>
-        <dd govukSummaryListRowValue>{{ activityData.isHighestRequiredTier ? 'Yes' : 'No' }}</dd>
-      </div>
-    </ng-container>
   </dl>
-
-  <ng-container *ngIf="activityData.isHighestRequiredTier === false">
-    <app-summary-header
-      *ngIf="isChangeLinkAvailable"
-      (changeClick)="changeClick('justification')"
-      [changeRoute]="(store.isEditable$ | async) === true ? '..' : undefined"
-      class="govuk-heading-m">
-      <span class="govuk-visually-hidden">Activity Data Justification</span>
-    </app-summary-header>
-    <dl
-      govuk-summary-list
-      class="govuk-summary-list--no-border"
-      [class.govuk-!-margin-bottom-0]="!isChangeLinkAvailable"
-      [class.summary-list--edge-border]="justificationSectionHasBottomBorder">
-      <div govukSummaryListRow>
-        <dt govukSummaryListRowKey>Reasons for not applying the highest required tier</dt>
-        <dd govukSummaryListRowValue>
-          <ng-container *ngIf="activityData?.noHighestRequiredTierJustification?.isCostUnreasonable">
-            Unreasonable cost
-            <br />
-          </ng-container>
-          <ng-container *ngIf="activityData?.noHighestRequiredTierJustification?.isTechnicallyInfeasible">
-            Technical infeasibility
-          </ng-container>
-        </dd>
-      </div>
-      <div govukSummaryListRow *ngIf="activityData?.noHighestRequiredTierJustification?.isTechnicallyInfeasible">
-        <dt govukSummaryListRowKey>Explanation of technical infeasibility</dt>
-        <dd govukSummaryListRowValue class="pre-wrap">
-          {{ activityData.noHighestRequiredTierJustification.technicalInfeasibilityExplanation }}
-        </dd>
-      </div>
-      <div govukSummaryListRow *ngIf="(files$ | async)?.length">
-        <dt govukSummaryListRowKey>Supporting files</dt>
-        <dd govukSummaryListRowValue>
-          <app-summary-download-files [files]="store.getDownloadUrlFiles(files$ | async)"></app-summary-download-files>
-        </dd>
-      </div>
-    </dl>
-  </ng-container>
 </ng-container>

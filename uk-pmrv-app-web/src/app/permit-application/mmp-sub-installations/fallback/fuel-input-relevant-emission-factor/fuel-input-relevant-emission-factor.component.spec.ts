@@ -133,7 +133,6 @@ describe('FuelInputRelevantEmissionFactorFAComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [FuelInputRelevantEmissionFactorFAComponent],
       imports: [RouterTestingModule, SharedModule, SharedPermitModule, PermitApplicationModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },

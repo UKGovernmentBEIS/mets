@@ -1,20 +1,21 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { first, map, switchMap, withLatestFrom } from 'rxjs';
 
 import { PendingRequestService } from '@core/guards/pending-request.service';
 import { PendingRequest } from '@core/interfaces/pending-request.interface';
+import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
+import { SharedModule } from '@shared/shared.module';
 
 import { FallbackMonitoringApproach } from 'pmrv-api';
 
 import { PermitApplicationState } from '../../../../store/permit-application.state';
 import { PermitApplicationStore } from '../../../../store/permit-application.store';
-import { deleteReturnUrl } from '../../../approaches';
 
 @Component({
   selector: 'app-category-tier-delete',
-  standalone: false,
+  imports: [SharedModule, SharedPermitModule, RouterLink],
   templateUrl: './delete.component.html',
   styles: `
     .nowrap {
@@ -68,6 +69,6 @@ export class DeleteComponent implements PendingRequest {
         first(),
         this.pendingRequest.trackRequest(),
       )
-      .subscribe((state) => this.router.navigate([deleteReturnUrl(state, 'fall-back')], { relativeTo: this.route }));
+      .subscribe(() => this.router.navigate(['../../../'], { relativeTo: this.route, state: { notification: true } }));
   }
 }

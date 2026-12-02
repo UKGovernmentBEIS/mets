@@ -1,19 +1,4 @@
-<app-permit-task
-  [breadcrumb]="
-    (requestTaskType$ | async)
-      ? [
-          {
-            text: 'Monitoring methodology',
-            link: ['monitoring-methodology-plan'],
-          },
-        ]
-      : [
-          {
-            text: 'Connections to other ETS installations or non-ETS entities',
-            link: ['mmp-installation-description', 'connections'],
-          },
-        ]
-  ">
+<app-permit-task returnLink="../../../">
   <app-wizard-step
     (formSubmit)="onSubmit()"
     [formGroup]="form"
@@ -32,22 +17,19 @@
       [isLabelHidden]="true"></div>
 
     <div formControlName="entityType" govuk-radio legend="Type of entity">
-      <govuk-radio-option
-        *ngFor="let option of entityTypeOptions"
-        [label]="option | entityType"
-        [value]="option"></govuk-radio-option>
+      @for (option of entityTypeOptions; track $index) {
+        <govuk-radio-option [label]="option | entityType" [value]="option"></govuk-radio-option>
+      }
     </div>
     <div formControlName="connectionType" govuk-radio legend="Type of connection">
-      <govuk-radio-option
-        *ngFor="let option of connectionTypeOptions"
-        [label]="option | connectionType"
-        [value]="option"></govuk-radio-option>
+      @for (option of connectionTypeOptions; track $index) {
+        <govuk-radio-option [label]="option | connectionType" [value]="option"></govuk-radio-option>
+      }
     </div>
     <div formControlName="flowDirection" govuk-radio legend="Flow direction">
-      <govuk-radio-option
-        *ngFor="let option of flowDirectionOptions"
-        [label]="option | flowDirectionType"
-        [value]="option"></govuk-radio-option>
+      @for (option of flowDirectionOptions; track $index) {
+        <govuk-radio-option [label]="option | flowDirectionType" [value]="option"></govuk-radio-option>
+      }
     </div>
 
     <h2 class="govuk-heading-s">Installation ID used in the registry</h2>
@@ -76,5 +58,4 @@
       label="Enter the phone number"
       [isLabelHidden]="true"></div>
   </app-wizard-step>
-  <a govukLink routerLink="../">Return to: Connections</a>
 </app-permit-task>

@@ -1,150 +1,271 @@
-<ng-container
-  *ngIf="
-    ('CALCULATION_CO2' | monitoringApproachTask | async).sourceStreamCategoryAppliedTiers[index$ | async]
-      ?.[subtaskName] as subtaskData
-  "
->
-  <dl
-    govuk-summary-list
-    class="govuk-summary-list--no-border"
-    [class.summary-list--edge-border]="!isPreview"
-    [class.govuk-!-margin-bottom-0]="isPreview"
-  >
-    <div govukSummaryListRow>
-      <dt govukSummaryListRowKey>Details</dt>
-      <dd govukSummaryListRowValue></dd>
-      <dd govukSummaryListRowActions></dd>
-    </div>
+@let data = this.data();
+@let originalData = this.originalData();
 
-    <div govukSummaryListRow>
-      <dt govukSummaryListRowKey>Using {{ statusKey | subtaskName | lowercase }} as part of your calculation?</dt>
-      <dd govukSummaryListRowValue>{{ subtaskData?.exist ? 'Yes' : 'No' }}</dd>
-      <dd govukSummaryListRowActions *ngIf="allowChange">
-        <a govukLink [routerLink]="['..']" [state]="{ changing: true }">Change</a>
-      </dd>
-    </div>
+<dl govuk-summary-list>
+  <div govukSummaryListRow>
+    <dt govukSummaryListRowKey>Using {{ statusKey() | subtaskName | lowercase }} as part of your calculation?</dt>
+    <dd
+      govukSummaryListRowValue
+      htmlDiff
+      [current]="data?.exist ? 'Yes' : 'No'"
+      [previous]="originalData?.exist ? 'Yes' : 'No'"
+      [isSingleToken]="true"></dd>
+    <dd govukSummaryListRowActions *ngIf="isEditable()">
+      <a
+        govukLink
+        [routerLink]="getChangeLink()"
+        [state]="{ changing: true }"
+        hidden-text="using {{ statusKey() | subtaskName | lowercase }} as part of your calculation?">
+        Change
+      </a>
+    </dd>
+  </div>
 
-    <div govukSummaryListRow *ngIf="subtaskData?.tier">
+  @if (data?.tier || originalData?.tier) {
+    <div govukSummaryListRow>
       <dt govukSummaryListRowKey>Tier applied</dt>
-      <dd govukSummaryListRowValue>{{ subtaskData.tier | appliedTier }}</dd>
-      <dd govukSummaryListRowActions *ngIf="allowChange">
-        <a govukLink [routerLink]="['..', 'tier']" [state]="{ changing: true }">Change</a>
+      <dd
+        govukSummaryListRowValue
+        htmlDiff
+        [current]="$any(data?.tier | appliedTier)"
+        [previous]="$any(originalData?.tier | appliedTier)"
+        [isSingleToken]="true"></dd>
+      <dd govukSummaryListRowActions *ngIf="isEditable() && data?.exist">
+        <a govukLink [routerLink]="getChangeLink()" [state]="{ changing: true }" hidden-text="tier applied">Change</a>
       </dd>
     </div>
+  }
 
-    <div govukSummaryListRow *ngIf="subtaskData.isHighestRequiredTier !== undefined">
+  @let isHighestRequiredTier = $any(data?.isHighestRequiredTier ?? null);
+  @let originalIsHighestRequiredTier = $any(originalData?.isHighestRequiredTier ?? null);
+  @let oneThirdRule = data?.oneThirdRule ?? null;
+  @let originalOneThirdRule = originalData?.oneThirdRule ?? null;
+
+  @if (isHighestRequiredTier !== null || originalIsHighestRequiredTier !== null) {
+    <div govukSummaryListRow>
       <dt govukSummaryListRowKey>Applying the highest required tier?</dt>
-      <dd govukSummaryListRowValue>{{ subtaskData?.isHighestRequiredTier ? 'Yes' : 'No' }}</dd>
-      <dd govukSummaryListRowActions *ngIf="allowChange">
-        <a govukLink [routerLink]="['..', 'tier']" [state]="{ changing: true }">Change</a>
+      <dd
+        govukSummaryListRowValue
+        htmlDiff
+        [current]="isHighestRequiredTier ? 'Yes' : isHighestRequiredTier !== null ? 'No' : null"
+        [previous]="originalIsHighestRequiredTier ? 'Yes' : originalIsHighestRequiredTier !== null ? 'No' : null"
+        [isSingleToken]="true"></dd>
+      <dd govukSummaryListRowActions *ngIf="isEditable() && data?.exist">
+        <a
+          govukLink
+          [routerLink]="getChangeLink()"
+          [state]="{ changing: true }"
+          hidden-text="applying the highest required tier?">
+          Change
+        </a>
       </dd>
     </div>
+  }
 
-    <div govukSummaryListRow *ngIf="subtaskData?.oneThirdRule !== undefined">
+  @if (
+    ($any(data?.tier) === maxTier().value || $any(originalData?.tier) === maxTier().value) &&
+    (oneThirdRule !== null || originalOneThirdRule !== null)
+  ) {
+    <div govukSummaryListRow>
       <dt govukSummaryListRowKey>Applying the 1/3 rule to reduce your sampled emissions to once a year?</dt>
-      <dd govukSummaryListRowValue>{{ subtaskData?.oneThirdRule ? 'Yes' : 'No' }}</dd>
-      <dd govukSummaryListRowActions *ngIf="allowChange">
-        <a govukLink [routerLink]="['..', 'one-third']" [state]="{ changing: true }">Change</a>
+      <dd
+        govukSummaryListRowValue
+        htmlDiff
+        [current]="data?.oneThirdRule ? 'Yes' : data?.oneThirdRule !== null ? 'No' : null"
+        [previous]="originalData?.oneThirdRule ? 'Yes' : originalData?.oneThirdRule !== null ? 'No' : null"
+        [isSingleToken]="true"></dd>
+      <dd govukSummaryListRowActions *ngIf="isEditable() && data?.exist">
+        <a
+          govukLink
+          [routerLink]="getChangeLink()"
+          [state]="{ changing: true }"
+          hidden-text="applying the 1/3 rule to reduce your sampled emissions to once a year?">
+          Change
+        </a>
       </dd>
     </div>
 
-    <div govukSummaryListRow *ngIf="subtaskData?.oneThirdRuleFiles?.length">
+    <div govukSummaryListRow>
       <dt govukSummaryListRowKey>1/3 rule files</dt>
       <dd govukSummaryListRowValue>
-        <app-summary-download-files [files]="store.getDownloadUrlFiles(subtaskData?.oneThirdRuleFiles)">
-        </app-summary-download-files>
+        <app-summary-download-files
+          [files]="store.getDownloadUrlFiles(data?.oneThirdRuleFiles)"
+          [originalFiles]="store.getDownloadUrlFiles(originalData?.oneThirdRuleFiles)"></app-summary-download-files>
       </dd>
-      <dd govukSummaryListRowActions *ngIf="allowChange">
-        <a govukLink [routerLink]="['..', 'one-third']" [state]="{ changing: true }">Change</a>
+      <dd govukSummaryListRowActions *ngIf="isEditable() && data?.exist">
+        <a govukLink [routerLink]="getChangeLink()" [state]="{ changing: true }" hidden-text="1/3 rule files">Change</a>
       </dd>
     </div>
+  }
 
-    <div govukSummaryListRow *ngIf="subtaskData?.noHighestRequiredTierJustification">
+  @if (data?.noHighestRequiredTierJustification || originalData?.noHighestRequiredTierJustification) {
+    <div govukSummaryListRow>
       <dt govukSummaryListRowKey>Reasons for not applying the highest required tier</dt>
       <dd govukSummaryListRowValue>
-        <ng-container *ngIf="subtaskData?.noHighestRequiredTierJustification?.isCostUnreasonable"
-          >Unreasonable cost<br
-        /></ng-container>
-        <ng-container *ngIf="subtaskData?.noHighestRequiredTierJustification?.isTechnicallyInfeasible"
-          >Technical infeasibility</ng-container
-        >
+        @if (
+          data?.noHighestRequiredTierJustification?.isCostUnreasonable ||
+          originalData?.noHighestRequiredTierJustification?.isCostUnreasonable
+        ) {
+          <div
+            htmlDiff
+            [current]="data?.noHighestRequiredTierJustification?.isCostUnreasonable ? 'Unreasonable cost' : null"
+            [previous]="
+              originalData?.noHighestRequiredTierJustification?.isCostUnreasonable ? 'Unreasonable cost' : null
+            "
+            [isSingleToken]="true"></div>
+        }
+
+        @if (
+          data?.noHighestRequiredTierJustification?.isTechnicallyInfeasible ||
+          originalData?.noHighestRequiredTierJustification?.isTechnicallyInfeasible
+        ) {
+          <span
+            htmlDiff
+            [current]="
+              data?.noHighestRequiredTierJustification?.isTechnicallyInfeasible ? 'Technical infeasibility:' : null
+            "
+            [previous]="
+              originalData?.noHighestRequiredTierJustification?.isTechnicallyInfeasible
+                ? 'Technical infeasibility:'
+                : null
+            "
+            [isSingleToken]="true"></span>
+          &nbsp;
+          <span
+            class="pre-wrap"
+            htmlDiff
+            [current]="data?.noHighestRequiredTierJustification?.technicalInfeasibilityExplanation"
+            [previous]="originalData?.noHighestRequiredTierJustification?.technicalInfeasibilityExplanation"></span>
+        }
       </dd>
-      <dd govukSummaryListRowActions *ngIf="allowChange">
-        <a govukLink [routerLink]="['..', 'tier-justification']" [state]="{ changing: true }">Change</a>
+      <dd govukSummaryListRowActions *ngIf="isEditable() && data?.exist">
+        <a
+          govukLink
+          [routerLink]="getChangeLink()"
+          [state]="{ changing: true }"
+          hidden-text="reasons for not applying the highest required tier">
+          Change
+        </a>
       </dd>
     </div>
+  }
 
-    <div govukSummaryListRow *ngIf="subtaskData?.noHighestRequiredTierJustification?.isTechnicallyInfeasible">
-      <dt govukSummaryListRowKey>Explanation of technical infeasibility</dt>
-      <dd govukSummaryListRowValue class="pre-wrap">
-        {{ subtaskData.noHighestRequiredTierJustification.technicalInfeasibilityExplanation }}
-      </dd>
-      <dd govukSummaryListRowActions *ngIf="allowChange">
-        <a govukLink [routerLink]="['..', 'tier-justification']" [state]="{ changing: true }">Change</a>
-      </dd>
-    </div>
-
-    <div govukSummaryListRow *ngIf="subtaskData?.noHighestRequiredTierJustification?.files?.length">
+  @if (
+    ($any(data?.tier) !== maxTier().value || $any(originalData?.tier) !== maxTier().value) &&
+    (isHighestRequiredTier === false || originalIsHighestRequiredTier === false)
+  ) {
+    <div govukSummaryListRow>
       <dt govukSummaryListRowKey>Supporting files</dt>
       <dd govukSummaryListRowValue>
         <app-summary-download-files
-          [files]="store.getDownloadUrlFiles(subtaskData.noHighestRequiredTierJustification.files)"
-        >
-        </app-summary-download-files>
+          [files]="store.getDownloadUrlFiles(data?.noHighestRequiredTierJustification?.files)"
+          [originalFiles]="
+            store.getDownloadUrlFiles(originalData?.noHighestRequiredTierJustification?.files)
+          "></app-summary-download-files>
       </dd>
-      <dd govukSummaryListRowActions *ngIf="allowChange">
-        <a govukLink [routerLink]="['..', 'tier-justification']" [state]="{ changing: true }">Change</a>
+      <dd govukSummaryListRowActions *ngIf="isEditable() && data?.exist">
+        <a govukLink [routerLink]="getChangeLink()" [state]="{ changing: true }" hidden-text="supporting files">
+          Change
+        </a>
       </dd>
     </div>
+  }
 
-    <div govukSummaryListRow *ngIf="subtaskData?.defaultValueApplied !== undefined">
+  @let defaultValueApplied = $any(data?.defaultValueApplied ?? null);
+  @let originalDefaultValueApplied = $any(originalData?.defaultValueApplied ?? null);
+
+  @if (defaultValueApplied !== null || originalDefaultValueApplied !== null) {
+    <div govukSummaryListRow>
       <dt govukSummaryListRowKey>Applying a default value</dt>
-      <dd govukSummaryListRowValue>
-        {{ subtaskData?.defaultValueApplied ? 'Yes' : 'No' }}
-      </dd>
-      <dd govukSummaryListRowActions *ngIf="allowChange">
-        <a govukLink [routerLink]="['..', 'default-value']" [state]="{ changing: true }">Change</a>
+      <dd
+        govukSummaryListRowValue
+        htmlDiff
+        [current]="defaultValueApplied ? 'Yes' : defaultValueApplied !== null ? 'No' : null"
+        [previous]="originalDefaultValueApplied ? 'Yes' : originalDefaultValueApplied !== null ? 'No' : null"
+        [isSingleToken]="true"></dd>
+      <dd govukSummaryListRowActions *ngIf="isEditable() && data?.exist">
+        <a
+          govukLink
+          [routerLink]="getChangeLink('default-value')"
+          [state]="{ changing: true }"
+          hidden-text="applying a default value">
+          Change
+        </a>
       </dd>
     </div>
+  }
 
-    <div govukSummaryListRow *ngIf="subtaskData?.standardReferenceSource">
+  @if (data?.standardReferenceSource || originalData?.standardReferenceSource) {
+    <div govukSummaryListRow>
       <dt govukSummaryListRowKey>Standard reference source</dt>
-      <dd govukSummaryListRowValue>
-        {{ subtaskData?.standardReferenceSource?.type | i18nSelect: referenceMap?.[statusKey] }}
-      </dd>
-      <dd govukSummaryListRowActions *ngIf="allowChange">
-        <a govukLink [routerLink]="['..', 'reference']" [state]="{ changing: true }">Change</a>
+      <dd
+        govukSummaryListRowValue
+        htmlDiff
+        [current]="
+          data?.standardReferenceSource?.type !== 'OTHER'
+            ? (data?.standardReferenceSource?.type | i18nSelect: referenceMap?.[statusKey()])
+            : data?.standardReferenceSource?.otherTypeDetails
+        "
+        [previous]="
+          originalData?.standardReferenceSource?.type === 'OTHER'
+            ? (originalData?.standardReferenceSource?.type | i18nSelect: referenceMap?.[statusKey()])
+            : originalData?.standardReferenceSource?.otherTypeDetails
+        "
+        [isSingleToken]="true"></dd>
+      <dd govukSummaryListRowActions *ngIf="isEditable() && data?.exist">
+        <a
+          govukLink
+          [routerLink]="getChangeLink('default-value')"
+          [state]="{ changing: true }"
+          hidden-text="standard reference source">
+          Change
+        </a>
       </dd>
     </div>
+  }
 
-    <div govukSummaryListRow *ngIf="subtaskData?.standardReferenceSource?.type === 'OTHER'">
-      <dt govukSummaryListRowKey>Details</dt>
-      <dd govukSummaryListRowValue class="pre-wrap">
-        {{ subtaskData.standardReferenceSource.otherTypeDetails }}
-      </dd>
-      <dd govukSummaryListRowActions *ngIf="allowChange">
-        <a govukLink [routerLink]="['..', 'reference']" [state]="{ changing: true }">Change</a>
-      </dd>
-    </div>
-
-    <div govukSummaryListRow *ngIf="subtaskData?.standardReferenceSource?.defaultValue">
+  @if (data?.standardReferenceSource?.defaultValue || originalData?.standardReferenceSource?.defaultValue) {
+    <div govukSummaryListRow>
       <dt govukSummaryListRowKey>Default value</dt>
-      <dd govukSummaryListRowValue class="pre-wrap">
-        {{ subtaskData.standardReferenceSource.defaultValue }}
-      </dd>
-      <dd govukSummaryListRowActions *ngIf="allowChange">
-        <a govukLink [routerLink]="['..', 'reference']" [state]="{ changing: true }">Change</a>
+      <dd
+        govukSummaryListRowValue
+        class="pre-wrap"
+        htmlDiff
+        [current]="data?.standardReferenceSource?.defaultValue"
+        [previous]="originalData?.standardReferenceSource?.defaultValue"></dd>
+      <dd govukSummaryListRowActions *ngIf="isEditable() && data?.exist">
+        <a
+          govukLink
+          [routerLink]="getChangeLink('default-value')"
+          [state]="{ changing: true }"
+          hidden-text="default value">
+          Change
+        </a>
       </dd>
     </div>
+  }
 
-    <div govukSummaryListRow *ngIf="subtaskData?.analysisMethodUsed !== undefined">
+  @let analysisMethodUsed = $any(data?.analysisMethodUsed ?? null);
+  @let originalAnalysisMethodUsed = $any(originalData?.analysisMethodUsed ?? null);
+
+  @if (analysisMethodUsed !== null || originalAnalysisMethodUsed !== null) {
+    <div govukSummaryListRow>
       <dt govukSummaryListRowKey>Using an analysis method?</dt>
-      <dd govukSummaryListRowValue>{{ subtaskData?.analysisMethodUsed ? 'Yes' : 'No' }}</dd>
-      <dd govukSummaryListRowActions *ngIf="allowChange">
-        <a govukLink [routerLink]="['..', 'analysis-method-used']" [state]="{ changing: true }">Change</a>
+      <dd
+        govukSummaryListRowValue
+        htmlDiff
+        [current]="analysisMethodUsed ? 'Yes' : analysisMethodUsed !== null ? 'No' : null"
+        [previous]="originalAnalysisMethodUsed ? 'Yes' : originalAnalysisMethodUsed !== null ? 'No' : null"
+        [isSingleToken]="true"></dd>
+      <dd govukSummaryListRowActions *ngIf="isEditable() && data?.exist">
+        <a
+          govukLink
+          [routerLink]="getChangeLink('analysis-method-used')"
+          [state]="{ changing: true }"
+          hidden-text="using an analysis method?">
+          Change
+        </a>
       </dd>
     </div>
-  </dl>
-
-  <app-analysis-method-list-template [isPreview]="isPreview"></app-analysis-method-list-template>
-</ng-container>
+  }
+</dl>

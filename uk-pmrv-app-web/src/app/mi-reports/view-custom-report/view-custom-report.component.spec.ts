@@ -233,7 +233,7 @@ describe('ViewCustomReportComponent', () => {
 
     page.submitExport();
 
-    expect(miReportsService.generateCustomReport).toHaveBeenCalledWith({ sqlQuery: 'SELECT 1' });
+    expect(miReportsService.generateCustomReport).toHaveBeenCalledWith({ sqlQuery: 'SELECT 1' }, 7);
     expect(manipulateResultsAndExportToExcel).toHaveBeenCalledWith(generatedResult, report.reportName);
   });
 
@@ -243,7 +243,7 @@ describe('ViewCustomReportComponent', () => {
 
     page.submitExport();
 
-    expect(miReportsService.generateCustomReport).toHaveBeenCalledWith({ sqlQuery: 'SELECT 1' });
+    expect(miReportsService.generateCustomReport).toHaveBeenCalledWith({ sqlQuery: 'SELECT 1' }, 7);
   });
 
   it('should show the error summary and not export when the query is empty', () => {
@@ -308,7 +308,10 @@ describe('ViewCustomReportComponent', () => {
 
     page.clickPreview();
 
-    expect(miReportsService.previewCustomReport).toHaveBeenCalledWith({ sqlQuery: 'SELECT account_id FROM accounts' });
+    expect(miReportsService.previewCustomReport).toHaveBeenCalledWith(
+      { sqlQuery: 'SELECT account_id FROM accounts' },
+      7,
+    );
     expect(page.previewHeaders).toEqual(['account_id']);
     expect(page.previewCells).toEqual(['UK-E-IN-00001']);
   });
@@ -319,7 +322,7 @@ describe('ViewCustomReportComponent', () => {
 
     page.clickPreview();
 
-    expect(miReportsService.previewCustomReport).toHaveBeenCalledWith({ sqlQuery: 'SELECT 1' });
+    expect(miReportsService.previewCustomReport).toHaveBeenCalledWith({ sqlQuery: 'SELECT 1' }, 7);
   });
 
   it('should show the error summary and not preview when the query is empty', () => {

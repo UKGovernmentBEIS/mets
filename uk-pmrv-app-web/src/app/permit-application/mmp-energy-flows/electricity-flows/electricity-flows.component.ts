@@ -102,7 +102,7 @@ export class ElectricityFlowsComponent implements PendingRequest {
                   },
                 },
               },
-              false,
+              true,
               'mmpEnergyFlows',
             )
             .pipe(this.pendingRequest.trackRequest());
@@ -121,7 +121,7 @@ export class ElectricityFlowsComponent implements PendingRequest {
           },
         });
 
-        this.router.navigate(['../summary'], { relativeTo: this.route });
+        this.router.navigate(['../summary'], { relativeTo: this.route, state: { notification: true } });
       });
   }
 }

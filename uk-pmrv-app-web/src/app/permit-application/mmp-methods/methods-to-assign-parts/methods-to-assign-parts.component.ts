@@ -14,6 +14,7 @@ import { SharedModule } from '@shared/shared.module';
 
 import { DigitizedPlan } from 'pmrv-api';
 
+import { hasTwoOrMoreSubInstallationsCompleted } from '../mmp-methods';
 import { MethodsToAssignPartsFormProvider } from './methods-to-assign-parts-form.provider';
 
 @Component({
@@ -26,6 +27,7 @@ import { MethodsToAssignPartsFormProvider } from './methods-to-assign-parts-form
 export class MethodsToAssignPartsComponent {
   permitTask = toSignal(this.route.data.pipe(map((x) => x?.permitTask)));
   state = toSignal(this.store.pipe());
+  private readonly changing: boolean = this.router.currentNavigation()?.extras?.state?.changing;
 
   constructor(
     @Inject(PERMIT_TASK_FORM) readonly form: UntypedFormGroup,
@@ -40,17 +42,27 @@ export class MethodsToAssignPartsComponent {
     const monitoringMethodologyPlans = this.state().permit.monitoringMethodologyPlans;
 
     this.store
-      .patchTask(permitTask, {
-        ...monitoringMethodologyPlans,
-        digitizedPlan: {
-          ...monitoringMethodologyPlans?.digitizedPlan,
-          methodTask: {
-            ...monitoringMethodologyPlans?.digitizedPlan.methodTask,
-            assignParts: this.form.value.assignParts,
-          },
-        } as DigitizedPlan,
-      })
+      .patchTask(
+        permitTask,
+        {
+          ...monitoringMethodologyPlans,
+          digitizedPlan: {
+            ...monitoringMethodologyPlans?.digitizedPlan,
+            methodTask: {
+              ...monitoringMethodologyPlans?.digitizedPlan.methodTask,
+              assignParts: this.form.value.assignParts,
+            },
+          } as DigitizedPlan,
+        },
+        hasTwoOrMoreSubInstallationsCompleted(this.state()) &&
+          monitoringMethodologyPlans?.digitizedPlan.methodTask?.avoidDoubleCountToggle
+          ? true
+          : !!this.changing,
+        'mmpMethods',
+      )
       .pipe(this.pendingRequest.trackRequest())
-      .subscribe(() => this.router.navigate(['../avoid-double-count'], { relativeTo: this.route }));
+      .subscribe(() =>
+        this.router.navigate(['../avoid-double-count'], { relativeTo: this.route, state: { notification: true } }),
+      );
   }
 }

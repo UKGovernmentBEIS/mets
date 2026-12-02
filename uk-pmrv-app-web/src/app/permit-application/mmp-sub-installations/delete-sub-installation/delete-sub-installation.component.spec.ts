@@ -44,7 +44,6 @@ describe('DeleteSubInstallationComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DeleteSubInstallationComponent],
       imports: [RouterTestingModule, SharedModule, SharedPermitModule, PermitApplicationModule],
 
       providers: [

@@ -1,0 +1,36 @@
+<div formControlName="isHighestRequiredTier" govuk-radio legend="Are you applying the highest required tier?">
+  <govuk-radio-option [value]="true" label="Yes"></govuk-radio-option>
+  <govuk-radio-option [value]="false" label="No"></govuk-radio-option>
+</div>
+
+@if (isHighestRequiredTier() !== null && !isHighestRequiredTier()) {
+  <div
+    formControlName="justification"
+    govuk-checkboxes
+    label="Why are you not applying the highest required tier?"
+    hint="Select all that apply.">
+    <ng-container govukLegend>
+      <span class="govuk-visually-hidden">Unreasonable cost</span>
+    </ng-container>
+    <govuk-checkbox value="isCostUnreasonable" label="Unreasonable cost"></govuk-checkbox>
+
+    <ng-container govukLegend>
+      <span class="govuk-visually-hidden">Technical infeasibility</span>
+    </ng-container>
+    <govuk-checkbox value="isTechnicallyInfeasible" label="Technical infeasibility">
+      <ng-container govukConditionalContent>
+        <div
+          formControlName="technicalInfeasibilityExplanation"
+          govuk-textarea
+          [maxLength]="10000"
+          label="Explain why it is not technically feasible to meet the highest tier, as set out in Article 17 of the Monitoring and Reporting Regulations (MRR)"></div>
+      </ng-container>
+    </govuk-checkbox>
+  </div>
+
+  <app-multiple-file-input
+    [baseDownloadUrl]="downloadUrl()"
+    [label]="fileLabel()"
+    formControlName="files"
+    listTitle="Files added"></app-multiple-file-input>
+}

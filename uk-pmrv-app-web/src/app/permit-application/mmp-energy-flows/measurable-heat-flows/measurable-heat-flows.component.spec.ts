@@ -183,6 +183,7 @@ describe('MeasurableHeatFlowsComponent', () => {
             ...mockState.permitSectionsCompleted,
             monitoringMethodologyPlans: [true],
             mmpEnergyFlows: [false],
+            MMP_ENERGY_FLOWS: [false],
           },
         ),
       );
@@ -190,6 +191,7 @@ describe('MeasurableHeatFlowsComponent', () => {
       expect(navigateSpy).toHaveBeenCalledTimes(1);
       expect(navigateSpy).toHaveBeenCalledWith(['../waste-gas-flows'], {
         relativeTo: activatedRoute,
+        state: { notification: true },
       });
     });
   });

@@ -1,7 +1,10 @@
-<ng-container
-  *ngIf="(isEditable$ | async) && canEdit && (isOnEditState || (isOnEditByDefaultState$ | async)); else viewDecision">
+@let isEditable = isEditable$ | async;
+
+@if (isEditable && canEdit() && (isOnEditState() || (isOnEditByDefaultState$ | async))) {
   <form (ngSubmit)="onSubmit()" [formGroup]="form">
-    <govuk-error-summary *ngIf="isErrorSummaryDisplayed$ | async" [form]="form"></govuk-error-summary>
+    @if (isErrorSummaryDisplayed$ | async) {
+      <govuk-error-summary [form]="form"></govuk-error-summary>
+    }
 
     <div>
       <h3 #conditionalHeaderAccepted class="govuk-heading-s">List changes to include in the variation schedule</h3>
@@ -9,39 +12,34 @@
     </div>
 
     <div formArrayName="variationScheduleItems">
-      <fieldset
-        *ngFor="let variationScheduleItem of variationScheduleItems.controls; index as i"
-        [formGroupName]="i"
-        [disabled]="(store.isEditable$ | async) === false"
-        govukFieldset
-        id="variation-schedule-items-{{ i }}">
-        <legend class="govuk-heading-s">Item {{ i + 1 }}</legend>
-        <button
-          (click)="variationScheduleItems.removeAt(i)"
-          *ngIf="variationScheduleItems.length > 0"
-          [disabled]="(store.isEditable$ | async) === false"
-          [heading]="conditionalHeaderAccepted"
-          appAddAnother
-          govukSecondaryButton
-          type="button"
-          #removeButton>
-          Remove
-        </button>
-        <div
-          govuk-textarea
-          [maxLength]="10000"
-          formControlName="item"
-          [isLabelHidden]="true"
-          [label]="`Item ${i + 1}`"></div>
-      </fieldset>
+      @for (variationScheduleItem of variationScheduleItems.controls; track $index) {
+        <fieldset
+          [formGroupName]="$index"
+          [disabled]="!isEditable"
+          govukFieldset
+          id="variation-schedule-items-{{ $index }}">
+          <legend class="govuk-heading-s">Item {{ $index + 1 }}</legend>
+          @if ($count > 0) {
+            <button
+              (click)="variationScheduleItems.removeAt($index)"
+              [disabled]="!isEditable"
+              [heading]="conditionalHeaderAccepted"
+              appAddAnother
+              govukSecondaryButton
+              type="button"
+              #removeButton>
+              Remove
+            </button>
+          }
+          <div govuk-textarea [maxLength]="10000" formControlName="item"></div>
+        </fieldset>
+      }
 
-      <button
-        (click)="addOtherVariationScheduleItem()"
-        [disabled]="(store.isEditable$ | async) === false"
-        govukSecondaryButton
-        type="button">
+      <button (click)="addOtherVariationScheduleItem()" [disabled]="!isEditable" govukSecondaryButton type="button">
         Add
-        <ng-container *ngIf="variationScheduleItems.length > 0"><span>another</span></ng-container>
+        @if (variationScheduleItems.length > 0) {
+          <span>another</span>
+        }
         item
       </button>
     </div>
@@ -54,42 +52,59 @@
       hint="The operator cannot view this"></div>
     <button appPendingButton govukButton type="submit">Confirm</button>
   </form>
-</ng-container>
+} @else {
+  <h2 app-summary-header class="govuk-heading-m">Decision Summary</h2>
 
-<ng-template #viewDecision>
-  <app-summary-header
-    class="govuk-heading-m"
-    (changeClick)="isOnEditState = true"
-    [changeRoute]="(isEditable$ | async) && canEdit ? '.' : null">
-    Decision Summary
-  </app-summary-header>
-  <dl
-    govuk-summary-list
-    class="govuk-summary-list--no-border summary-list--edge-border"
-    *ngIf="groupKey | reviewGroupVariation | async as reviewDecision">
-    <ng-container *ngIf="$any(reviewDecision)?.variationScheduleItems?.length > 0">
-      <div govukSummaryListRow>
-        <dt govukSummaryListRowKey>Items added to the variation schedule</dt>
-        <dd class="pre-wrap" govukSummaryListRowValue>
-          <ng-container
-            *ngFor="
-              let variationScheduleItem of $any(reviewDecision).variationScheduleItems;
-              let i = index;
-              let isLast = last
-            ">
-            <div>
-              {{ i + 1 }}. {{ variationScheduleItem }}
-              <br />
-            </div>
-            <br *ngIf="!isLast" />
-          </ng-container>
-        </dd>
-      </div>
-    </ng-container>
+  @if (groupKey() | reviewGroupVariation | async; as reviewDecision) {
+    <dl govuk-summary-list class="govuk-summary-list--no-border summary-list--edge-border">
+      @if ($any(reviewDecision)?.variationScheduleItems?.length > 0) {
+        <div govukSummaryListRow>
+          <dt govukSummaryListRowKey>Items added to the variation schedule</dt>
+          <dd class="pre-wrap" govukSummaryListRowValue>
+            @for (variationScheduleItem of $any(reviewDecision).variationScheduleItems; track $index) {
+              <div>
+                {{ $index + 1 }}. {{ variationScheduleItem }}
+                <br />
+              </div>
 
-    <div govukSummaryListRow *ngIf="reviewDecision?.notes">
-      <dt govukSummaryListRowKey>Notes</dt>
-      <dd class="pre-wrap" govukSummaryListRowValue>{{ reviewDecision.notes }}</dd>
-    </div>
-  </dl>
-</ng-template>
+              @if (!$last) {
+                <br />
+              }
+            }
+          </dd>
+          <dd govukSummaryListRowActions>
+            @if (isEditable && canEdit()) {
+              <a
+                govukLink
+                (click)="changeEditState()"
+                hidden-text="items added to the variation schedule"
+                tabindex="0"
+                (keydown)="changeEditState($event)">
+                Change
+              </a>
+            }
+          </dd>
+        </div>
+      }
+
+      @if (reviewDecision?.notes) {
+        <div govukSummaryListRow>
+          <dt govukSummaryListRowKey>Notes</dt>
+          <dd class="pre-wrap" govukSummaryListRowValue>{{ reviewDecision.notes }}</dd>
+          <dd govukSummaryListRowActions>
+            @if (isEditable && canEdit()) {
+              <a
+                govukLink
+                (click)="changeEditState()"
+                hidden-text="notes"
+                tabindex="0"
+                (keydown)="changeEditState($event)">
+                Change
+              </a>
+            }
+          </dd>
+        </div>
+      }
+    </dl>
+  }
+}

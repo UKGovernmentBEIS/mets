@@ -14,7 +14,6 @@ import { PermitTransferActionGuard } from './permit-transfer-action.guard';
 import { PermitTransferTaskGuard } from './permit-transfer-task.guard';
 import { TransferDecisionSummaryComponent } from './review/decision-summary/decision-summary.component';
 import { ReviewSectionsContainerComponent } from './review/sections-container/review-sections-container.component';
-import { TransferDetailsReviewComponent } from './review/transfer-details/transfer-details.component';
 import { SectionsContainerComponent } from './sections-container/sections-container.component';
 import { PermitTransferSummaryComponent } from './summary/summary.component';
 import { TransferDetailsConfirmationSummaryComponent } from './transfer-details/summary/summary.component';
@@ -42,13 +41,35 @@ const routes: Routes = [
               import('../change-task-assignee/change-task-assignee.module').then((m) => m.ChangeTaskAssigneeModule),
           },
           {
-            path: 'transfer-details',
-            data: { pageTitle: 'Transfer details', groupKey: 'CONFIRM_TRANSFER_DETAILS', breadcrumb: true },
-            component: TransferDetailsReviewComponent,
+            path: 'confirm-transfer-details',
+            data: { groupKey: 'CONFIRM_TRANSFER_DETAILS' },
+            children: [
+              {
+                path: '',
+                data: {
+                  pageTitle: 'Transfer details',
+                  backlink: '../',
+                  hideBreadcrumb: true,
+                },
+                component: TransferDetailsComponent,
+                canActivate: [TransferDetailsGuard],
+                canDeactivate: [PendingRequestGuard],
+              },
+              {
+                path: 'summary',
+                component: TransferDetailsConfirmationSummaryComponent,
+                data: {
+                  pageTitle: 'Transfer details confirm your answers',
+                  backlink: '../../',
+                  hideBreadcrumb: true,
+                },
+                canActivate: [TransferDetailsGuard],
+              },
+            ],
           },
           {
             path: 'determination',
-            data: { pageTitle: 'Overall decision' },
+            data: { pageTitle: 'Overall decision', backlink: '../', hideBreadcrumb: true },
             component: DeterminationComponent,
             canActivate: [DeterminationGuard],
             canDeactivate: [PendingRequestGuard],
@@ -72,11 +93,11 @@ const routes: Routes = [
               import('../change-task-assignee/change-task-assignee.module').then((m) => m.ChangeTaskAssigneeModule),
           },
           {
-            path: 'transfer-details',
+            path: 'confirm-transfer-details',
             children: [
               {
                 path: '',
-                data: { pageTitle: 'Transfer details' },
+                data: { pageTitle: 'Transfer details', backlink: '../', hideBreadcrumb: true },
                 component: TransferDetailsComponent,
                 canActivate: [TransferDetailsGuard],
                 canDeactivate: [PendingRequestGuard],
@@ -84,7 +105,7 @@ const routes: Routes = [
               {
                 path: 'summary',
                 component: TransferDetailsConfirmationSummaryComponent,
-                data: { pageTitle: 'Transfer details confirm your answers', breadcrumb: 'Transfer details' },
+                data: { pageTitle: 'Transfer details confirm your answers', backlink: '../../', hideBreadcrumb: true },
                 canActivate: [TransferDetailsGuard],
               },
             ],
@@ -112,7 +133,7 @@ const routes: Routes = [
         component: SectionsContainerComponent,
       },
       {
-        path: 'transfer-details',
+        path: 'confirm-transfer-details',
         children: [
           {
             path: 'summary',
@@ -130,9 +151,9 @@ const routes: Routes = [
             component: ReviewSectionsContainerComponent,
           },
           {
-            path: 'transfer-details',
-            data: { pageTitle: 'Transfer details', groupKey: 'CONFIRM_TRANSFER_DETAILS' },
-            component: TransferDetailsReviewComponent,
+            path: 'confirm-transfer-details',
+            data: { pageTitle: 'Transfer details' },
+            component: TransferDetailsConfirmationSummaryComponent,
           },
           {
             path: 'decision-summary',

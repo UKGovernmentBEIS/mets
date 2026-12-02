@@ -1,9 +1,9 @@
 export const mmpStatuses = [
-  'mmpInstallationDescription',
+  'MMP_INSTALLATION_DESCRIPTION',
   'MMP_SUB_INSTALLATION',
-  'mmpMethods',
-  'mmpProcedures',
-  'mmpEnergyFlows',
+  'MMP_METHODS',
+  'MMP_PROCEDURES',
+  'MMP_ENERGY_FLOWS',
 ];
 
 export type MmpStatuses = (typeof mmpStatuses)[number];

@@ -1,17 +1,14 @@
-import { HttpClientModule } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom, of } from 'rxjs';
 
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 import { CategoryTypeNamePipe } from '@shared/pipes/category-type-name.pipe';
 import { mockClass } from '@testing';
 
 import { MeasurementOfN2OMonitoringApproach } from 'pmrv-api';
 
 import { PermitIssuanceStore } from '../../../permit-issuance/store/permit-issuance.store';
-import { PermitApplicationState } from '../../store/permit-application.state';
-import { PermitApplicationStore } from '../../store/permit-application.store';
 import { mockState, mockStateBuild } from '../../testing/mock-state';
 import { EmissionPointCategoryNamePipe } from './emission-point-category-name.pipe';
 import { FindEmissionPointPipe } from './find-emission-point.pipe';
@@ -25,8 +22,7 @@ describe('EmissionPointCategoryNamePipe', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [EmissionPointCategoryNamePipe],
-      imports: [HttpClientModule, RouterTestingModule],
+      imports: [EmissionPointCategoryNamePipe],
       providers: [
         { provide: FindEmissionPointPipe, useValue: findEmissionPointPipe },
         { provide: CategoryTypeNamePipe, useValue: categoryTypeNamePipe },

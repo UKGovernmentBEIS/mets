@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
 
-import { combineLatest, first, map } from 'rxjs';
+import { combineLatest, first, map, tap } from 'rxjs';
 
 import { selectFeatures } from '@core/config/config.selectors';
 import { ConfigStore } from '@core/config/config.store';
@@ -76,12 +76,6 @@ export class PermitVariationTaskGuard extends PermitApplicationTaskGuard {
               ? initializePermitSectionsCompleted(requestTaskItem.requestTask.payload?.permit, features)
               : requestTaskItem.requestTask.payload?.permitSectionsCompleted),
           },
-          reviewSectionsCompleted: {
-            ...(Object.keys(requestTaskItem.requestTask.payload?.reviewSectionsCompleted ?? {})?.length === 0 &&
-            ['PERMIT_VARIATION_APPLICATION_SUBMIT'].some((type) => requestTaskItem.requestTask.type.includes(type))
-              ? initializeReviewSectionsCompleted(requestTaskItem.requestTask.payload?.permit)
-              : requestTaskItem.requestTask.payload?.reviewSectionsCompleted),
-          },
           features: features,
         });
 
@@ -89,6 +83,20 @@ export class PermitVariationTaskGuard extends PermitApplicationTaskGuard {
         this.incorporateHeaderStore.setState({
           ...this.incorporateHeaderStore.getState(),
           accountId: requestTaskItem.requestInfo.accountId,
+        });
+
+        return { state: this.store.getState(), features };
+      }),
+      tap(({ state, features }) => {
+        return this.store.setState({
+          ...state,
+          reviewSectionsCompleted: {
+            ...(['PERMIT_VARIATION_APPLICATION_SUBMIT', 'PERMIT_VARIATION_REGULATOR_LED_APPLICATION_SUBMIT'].some(
+              (type) => state.requestTaskType.includes(type),
+            )
+              ? initializeReviewSectionsCompleted(state, features)
+              : state?.reviewSectionsCompleted),
+          },
         });
       }),
       map(() => true),

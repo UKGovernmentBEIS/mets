@@ -2,8 +2,22 @@
 import { distinctUntilChanged, first, map, Observable, switchMap, tap } from 'rxjs';
 
 import { Store } from '@core/store/store';
+import { CALCULATIONStatus } from '@permit-application/approaches/calculation/calculation-status';
+import { FALLBACKStatus } from '@permit-application/approaches/fallback/fallback-status';
+import { MEASUREMENTStatus } from '@permit-application/approaches/measurement/measurement-status';
+import { MmpStatuses } from '@permit-application/monitoring-methodology-plan/mmp-status';
+import {
+  reviewGroupsTasks,
+  statusKeysThatDontSave,
+  statusKeysThatSaveInTheirOwnGroups,
+} from '@permit-application/review/utils/review.permit';
+import {
+  getPermitSectionsCompletedGroupStatusForReview,
+  reviewRequestTaskTypes,
+} from '@permit-application/shared/utils';
 import { requestTaskReassignedError, taskNotFoundError } from '@shared/errors/request-task-error';
 import { UrlRequestType } from '@shared/types/url-request-type';
+import { isArray } from 'lodash-es';
 
 import {
   InstallationAccountDTO,
@@ -19,7 +33,7 @@ import { BusinessErrorService } from '../../error/business-error/business-error.
 import { catchTaskReassignedBadRequest } from '../../error/business-errors';
 import { catchNotFoundRequest, ErrorCode } from '../../error/not-found-error';
 import { ReviewDeterminationStatus } from '../review/types/review.permit.type';
-import { findReviewGroupByTaskKey } from '../review/utils/review';
+import { addNewMmpSectionsForReview, findReviewGroupByTaskKey } from '../review/utils/review';
 import { AmendGroup, GroupKeyAndAmendDecision } from '../shared/types/amend.global.type';
 import { PERMIT_AMEND_STATUS_PREFIX, permitAmendGroupReviewGroupsMap } from '../shared/types/amend.permit.type';
 import { Path, StatusKey, TaskKey } from '../shared/types/permit-task.type';
@@ -190,8 +204,30 @@ export abstract class PermitApplicationStore<T extends PermitApplicationState> e
     return this.updateTask(taskKey, value, 'PATCH', statusValue, statusKey);
   }
 
-  postTask(taskKey: TaskKey, value: any, statusValue?: boolean | boolean[], statusKey?: StatusKey) {
-    return this.updateTask(taskKey, value, 'POST', statusValue, statusKey);
+  postTask(
+    taskKey: TaskKey,
+    value: any,
+    statusValue?: boolean | boolean[],
+    statusKey?: StatusKey,
+    approachSectionsCompletedStatuses?: Partial<
+      Record<
+        'MEASUREMENT_CO2_Category_Tier' | 'CALCULATION_CO2_Category_Tier' | 'CALCULATION_CO2' | 'MEASUREMENT_CO2',
+        boolean | boolean[]
+      >
+    >,
+    mmpPermitSectionsCompleted?: Partial<Record<MmpStatuses, boolean | boolean[]>>,
+    mmpReviewSectionsCompleted?: Partial<Record<MmpStatuses, boolean | boolean[]>>,
+  ) {
+    return this.updateTask(
+      taskKey,
+      value,
+      'POST',
+      statusValue,
+      statusKey,
+      approachSectionsCompletedStatuses,
+      mmpPermitSectionsCompleted,
+      mmpReviewSectionsCompleted,
+    );
   }
 
   abstract postAmendStatus(section: AmendGroup);
@@ -259,6 +295,13 @@ export abstract class PermitApplicationStore<T extends PermitApplicationState> e
           reviewSectionsCompleted: {
             ...state.reviewSectionsCompleted,
             determination: status,
+            // for new mmp sections
+            MMP_ENERGY_FLOWS: addNewMmpSectionsForReview(state, 'MMP_ENERGY_FLOWS').reviewSectionsCompleted,
+            MMP_INSTALLATION_DESCRIPTION: addNewMmpSectionsForReview(state, 'MMP_INSTALLATION_DESCRIPTION')
+              .reviewSectionsCompleted,
+            MMP_SUB_INSTALLATION: addNewMmpSectionsForReview(state, 'MMP_SUB_INSTALLATION').reviewSectionsCompleted,
+            MMP_METHODS: addNewMmpSectionsForReview(state, 'MMP_METHODS').reviewSectionsCompleted,
+            MMP_PROCEDURES: addNewMmpSectionsForReview(state, 'MMP_PROCEDURES').reviewSectionsCompleted,
           },
         } as RequestTaskActionPayload,
       })
@@ -333,50 +376,116 @@ export abstract class PermitApplicationStore<T extends PermitApplicationState> e
     updateType: 'PATCH' | 'POST',
     statusValue?: boolean | boolean[],
     statusKey?: StatusKey,
+    approachSectionsCompletedStatuses?: Partial<
+      Record<
+        'MEASUREMENT_CO2_Category_Tier' | 'CALCULATION_CO2_Category_Tier' | 'CALCULATION_CO2' | 'MEASUREMENT_CO2',
+        boolean | boolean[]
+      >
+    >,
+    mmpPermitSectionsCompleted?: Partial<Record<MmpStatuses, boolean | boolean[]>>,
+    mmpReviewSectionsCompleted?: Partial<Record<MmpStatuses, boolean | boolean[]>>,
   ) {
+    const isMmp = statusKeysThatSaveInTheirOwnGroups.includes(statusKey);
+    const isMMPSubinstallation = statusKeysThatDontSave.includes(statusKey);
+    const reviewGroupByTaskKey = findReviewGroupByTaskKey(taskKey);
+    const saveReviewGroupByTaskKey = isMmp
+      ? findReviewGroupByTaskKey(statusKey as TaskKey)
+      : isMMPSubinstallation
+        ? false
+        : findReviewGroupByTaskKey(taskKey);
+
     return this.pipe(
       first(),
-      switchMap((state) =>
-        this.postState({
+      switchMap((state) => {
+        const isReviewTask = reviewRequestTaskTypes.includes(state.requestTaskType);
+        const approachStatusKeyMap: { [key: string]: string } = {
+          CALCULATION_CO2_Category_Tier: 'CALCULATION_CO2',
+          MEASUREMENT_CO2_Category_Tier: 'MEASUREMENT_CO2',
+        };
+
+        const permitSectionsCompleted = {
+          ...state.permitSectionsCompleted,
+          ...(statusKey
+            ? { [statusKey]: Array.isArray(statusValue) ? statusValue : [statusValue] }
+            : statusValue !== undefined
+              ? { [taskKey]: Array.isArray(statusValue) ? statusValue : [statusValue] }
+              : null),
+          ...(approachSectionsCompletedStatuses ? approachSectionsCompletedStatuses : undefined),
+        };
+
+        return this.postState({
           ...state,
-          permit: {
-            ...state.permit,
-            ...taskKey
-              .split('.')
-              .reverse()
-              .reduce(
-                (taskTree, taskTreeKey, index, array) => ({
-                  [taskTreeKey]:
-                    updateType === 'POST' && index === 0
-                      ? taskTree
-                      : {
-                          ...taskKey
-                            .split('.')
-                            .slice(0, array.length - index)
-                            .reduce((target, targetKey) => (target = target[targetKey]), state.permit),
-                          ...taskTree,
-                        },
-                }),
-                value,
-              ),
-          },
+          permit: reviewGroupByTaskKey
+            ? {
+                ...state.permit,
+                ...taskKey
+                  .split('.')
+                  .reverse()
+                  .reduce(
+                    (taskTree, taskTreeKey, index, array) => ({
+                      [taskTreeKey]:
+                        updateType === 'POST' && index === 0
+                          ? taskTree
+                          : {
+                              ...taskKey
+                                .split('.')
+                                .slice(0, array.length - index)
+                                .reduce((target, targetKey) => (target = target[targetKey]), state.permit),
+                              ...taskTree,
+                            },
+                    }),
+                    value,
+                  ),
+              }
+            : { ...state.permit },
           permitSectionsCompleted: {
-            ...state.permitSectionsCompleted,
-            ...(statusKey
-              ? { [statusKey]: Array.isArray(statusValue) ? statusValue : [statusValue] }
-              : statusValue !== undefined
-                ? { [taskKey]: Array.isArray(statusValue) ? statusValue : [statusValue] }
+            ...(mmpPermitSectionsCompleted ? { ...mmpPermitSectionsCompleted } : { ...permitSectionsCompleted }),
+            ...(saveReviewGroupByTaskKey
+              ? {
+                  [saveReviewGroupByTaskKey]: [
+                    isReviewTask
+                      ? getPermitSectionsCompletedGroupStatusForReview(saveReviewGroupByTaskKey, {
+                          ...state,
+                          permitSectionsCompleted,
+                        })
+                      : saveReviewGroupByTaskKey === taskKey
+                        ? isArray(statusValue)
+                          ? false
+                          : statusValue
+                        : false,
+                  ],
+                }
+              : isReviewTask
+                ? {
+                    [approachStatusKeyMap?.[taskKey]]: [
+                      getPermitSectionsCompletedGroupStatusForReview(taskKey, {
+                        ...state,
+                        permitSectionsCompleted,
+                      }),
+                    ],
+                  }
                 : null),
           },
-          reviewSectionsCompleted: {
-            ...state.reviewSectionsCompleted,
-            ...(this.shouldResetReviewSectionsCompletedStatus(state, taskKey)
-              ? { [findReviewGroupByTaskKey(taskKey)]: false }
-              : {}),
-            ...(this.shouldResetDetermination(state) ? { determination: false } : null),
-          },
-        }),
-      ),
+          reviewSectionsCompleted: saveReviewGroupByTaskKey
+            ? {
+                ...(mmpPermitSectionsCompleted
+                  ? { ...mmpReviewSectionsCompleted }
+                  : { ...state.reviewSectionsCompleted }),
+                ...(this.shouldResetReviewSectionsCompletedStatus(state, taskKey)
+                  ? { [saveReviewGroupByTaskKey]: false }
+                  : {}),
+                ...(this.shouldResetDetermination(state) ? { determination: false } : null),
+              }
+            : isMMPSubinstallation
+              ? {
+                  ...state.reviewSectionsCompleted,
+                  ...(this.shouldResetReviewSectionsCompletedStatus(state, taskKey)
+                    ? { MMP_SUB_INSTALLATION: false }
+                    : {}),
+                }
+              : { ...state.reviewSectionsCompleted },
+        });
+      }),
     );
   }
 
@@ -385,4 +494,36 @@ export abstract class PermitApplicationStore<T extends PermitApplicationState> e
   protected abstract shouldResetReviewSectionsCompletedStatus(state: T, taskKey: TaskKey): boolean;
 
   protected abstract postState(state: T);
+
+  isWizardCompleted(subtask: string, index = 0): boolean {
+    const { permitType, permitSectionsCompleted } = this.getState();
+
+    switch (subtask) {
+      case 'PERMIT_TYPE':
+        return !!permitType;
+      case 'CALCULATION_CO2':
+        return CALCULATIONStatus(this.getState()) === 'complete';
+      case 'MEASUREMENT_CO2':
+        return MEASUREMENTStatus(this.getState()) === 'complete';
+      case 'CALCULATION_CO2_Calorific':
+      case 'CALCULATION_CO2_Emission_Factor':
+      case 'CALCULATION_CO2_Oxidation_Factor':
+      case 'CALCULATION_CO2_Carbon_Content':
+      case 'CALCULATION_CO2_Conversion_Factor':
+      case 'CALCULATION_CO2_Biomass_Fraction':
+      case 'CALCULATION_CO2_Plan':
+      case 'MEASUREMENT_CO2_Biomass_Fraction':
+      case 'MEASUREMENT_CO2_Category_Tier':
+        return !!permitSectionsCompleted[subtask]?.[index];
+      case 'FALLBACK':
+        return FALLBACKStatus(this.getState()) === 'complete';
+
+      default:
+        return !reviewGroupsTasks[subtask]?.find((task) => {
+          const value = permitSectionsCompleted[task]?.[0];
+
+          return !(Array.isArray(value) ? value.every(Boolean) : value);
+        });
+    }
+  }
 }

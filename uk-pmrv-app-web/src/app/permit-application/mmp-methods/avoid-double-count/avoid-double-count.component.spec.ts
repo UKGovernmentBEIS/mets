@@ -111,7 +111,8 @@ describe('AvoidDoubleCountComponent', () => {
           },
         },
         {
-          mmpMethods: [false],
+          mmpMethods: [true],
+          MMP_METHODS: [false],
         },
       ),
     );
@@ -119,6 +120,7 @@ describe('AvoidDoubleCountComponent', () => {
     expect(navigateSpy).toHaveBeenCalledTimes(1);
     expect(navigateSpy).toHaveBeenCalledWith(['../summary'], {
       relativeTo: activatedRoute,
+      state: { notification: true },
     });
   });
 });

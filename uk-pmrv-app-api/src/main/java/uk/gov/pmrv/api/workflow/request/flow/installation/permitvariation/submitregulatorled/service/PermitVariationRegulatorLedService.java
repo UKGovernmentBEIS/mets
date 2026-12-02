@@ -29,6 +29,8 @@ public class PermitVariationRegulatorLedService {
     	
         Map<PermitReviewGroup, PermitAcceptedVariationDecisionDetails> reviewGroupDecisions = requestTaskPayload.getReviewGroupDecisions();
         reviewGroupDecisions.put(requestTaskActionPayload.getGroup(), requestTaskActionPayload.getDecision());
+
+        requestTaskPayload.setReviewSectionsCompleted(requestTaskActionPayload.getReviewSectionsCompleted());
     }
 
     @Transactional

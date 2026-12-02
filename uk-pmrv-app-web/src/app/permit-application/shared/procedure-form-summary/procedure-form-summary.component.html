@@ -1,40 +1,147 @@
-<dl
-  *ngIf="details"
-  govuk-summary-list
-  [class]="cssClass"
-  [hasBorders]="false"
-  [class.summary-list--edge-border]="hasBottomBorder"
->
+@let details = this.details();
+@let originalDetails = this.originalDetails();
+
+<dl govuk-summary-list [class]="cssClass()" [hasBorders]="true" [class.summary-list--edge-border]="hasBottomBorder()">
   <div govukSummaryListRow>
     <dt govukSummaryListRowKey>Procedure description</dt>
-    <dd class="pre-wrap" govukSummaryListRowValue>{{ details.procedureDescription }}</dd>
+    <dd
+      class="pre-wrap"
+      govukSummaryListRowValue
+      htmlDiff
+      [current]="details?.procedureDescription"
+      [previous]="originalDetails?.procedureDescription"></dd>
+    @if (isEditable() && details) {
+      <dd govukSummaryListRowActions>
+        <a govukLink [routerLink]="[changeLink()]" [state]="{ changing: true }" hidden-text="procedure description">
+          Change
+        </a>
+      </dd>
+    }
   </div>
   <div govukSummaryListRow>
     <dt govukSummaryListRowKey>Procedure document</dt>
-    <dd govukSummaryListRowValue>{{ details.procedureDocumentName }}</dd>
+    <dd
+      govukSummaryListRowValue
+      htmlDiff
+      [current]="details?.procedureDocumentName"
+      [previous]="originalDetails?.procedureDocumentName"
+      [isSingleToken]="true"></dd>
+    @if (isEditable() && details) {
+      <dd govukSummaryListRowActions>
+        <a govukLink [routerLink]="[changeLink()]" [state]="{ changing: true }" hidden-text="rocedure document">
+          Change
+        </a>
+      </dd>
+    }
   </div>
   <div govukSummaryListRow>
     <dt govukSummaryListRowKey>Procedure reference</dt>
-    <dd govukSummaryListRowValue>{{ details.procedureReference }}</dd>
+    <dd
+      govukSummaryListRowValue
+      htmlDiff
+      [current]="details?.procedureReference"
+      [previous]="originalDetails?.procedureReference"
+      [isSingleToken]="true"></dd>
+    @if (isEditable() && details) {
+      <dd govukSummaryListRowActions>
+        <a govukLink [routerLink]="[changeLink()]" [state]="{ changing: true }" hidden-text="procedure reference">
+          Change
+        </a>
+      </dd>
+    }
   </div>
-  <div *ngIf="details.diagramReference" govukSummaryListRow>
-    <dt govukSummaryListRowKey>Diagram reference</dt>
-    <dd govukSummaryListRowValue>{{ details.diagramReference }}</dd>
-  </div>
+  @if (details?.diagramReference || originalDetails?.diagramReference) {
+    <div govukSummaryListRow>
+      <dt govukSummaryListRowKey>Diagram reference</dt>
+      <dd
+        govukSummaryListRowValue
+        htmlDiff
+        [current]="details?.diagramReference"
+        [previous]="originalDetails?.diagramReference"
+        [isSingleToken]="true"></dd>
+      @if (isEditable() && details) {
+        <dd govukSummaryListRowActions>
+          <a govukLink [routerLink]="[changeLink()]" [state]="{ changing: true }" hidden-text="diagram reference">
+            Change
+          </a>
+        </dd>
+      }
+    </div>
+  }
   <div govukSummaryListRow>
-    <dt govukSummaryListRowKey>Department or role that’s responsible</dt>
-    <dd govukSummaryListRowValue>{{ details.responsibleDepartmentOrRole }}</dd>
+    <dt govukSummaryListRowKey>Department or role responsible for the procedure and the generated data</dt>
+    <dd
+      govukSummaryListRowValue
+      htmlDiff
+      [current]="details?.responsibleDepartmentOrRole"
+      [previous]="originalDetails?.responsibleDepartmentOrRole"
+      [isSingleToken]="true"></dd>
+    @if (isEditable() && details) {
+      <dd govukSummaryListRowActions>
+        <a
+          govukLink
+          [routerLink]="[changeLink()]"
+          [state]="{ changing: true }"
+          hidden-text="department or role responsible for the procedure and the generated data">
+          Change
+        </a>
+      </dd>
+    }
   </div>
   <div govukSummaryListRow>
     <dt govukSummaryListRowKey>Location of records</dt>
-    <dd govukSummaryListRowValue>{{ details.locationOfRecords }}</dd>
+    <dd
+      govukSummaryListRowValue
+      htmlDiff
+      [current]="details?.locationOfRecords"
+      [previous]="originalDetails?.locationOfRecords"
+      [isSingleToken]="true"></dd>
+    @if (isEditable() && details) {
+      <dd govukSummaryListRowActions>
+        <a govukLink [routerLink]="[changeLink()]" [state]="{ changing: true }" hidden-text="location of records">
+          Change
+        </a>
+      </dd>
+    }
   </div>
-  <div *ngIf="details.itSystemUsed" govukSummaryListRow>
-    <dt govukSummaryListRowKey>IT system used</dt>
-    <dd govukSummaryListRowValue>{{ details.itSystemUsed }}</dd>
-  </div>
-  <div *ngIf="details.appliedStandards" govukSummaryListRow>
-    <dt govukSummaryListRowKey>European or other standards applied</dt>
-    <dd govukSummaryListRowValue>{{ details.appliedStandards }}</dd>
-  </div>
+  @if (details?.itSystemUsed || originalDetails?.itSystemUsed) {
+    <div govukSummaryListRow>
+      <dt govukSummaryListRowKey>IT system used</dt>
+      <dd
+        govukSummaryListRowValue
+        htmlDiff
+        [current]="details?.itSystemUsed"
+        [previous]="originalDetails?.itSystemUsed"
+        [isSingleToken]="true"></dd>
+      @if (isEditable() && details) {
+        <dd govukSummaryListRowActions>
+          <a govukLink [routerLink]="[changeLink()]" [state]="{ changing: true }" hidden-text="it system used">
+            Change
+          </a>
+        </dd>
+      }
+    </div>
+  }
+  @if (details?.appliedStandards || originalDetails?.appliedStandards) {
+    <div govukSummaryListRow>
+      <dt govukSummaryListRowKey>European or other standards applied</dt>
+      <dd
+        govukSummaryListRowValue
+        htmlDiff
+        [current]="details?.appliedStandards"
+        [previous]="originalDetails?.appliedStandards"
+        [isSingleToken]="true"></dd>
+      @if (isEditable() && details) {
+        <dd govukSummaryListRowActions>
+          <a
+            govukLink
+            [routerLink]="[changeLink()]"
+            [state]="{ changing: true }"
+            hidden-text="european or other standards applied">
+            Change
+          </a>
+        </dd>
+      }
+    </div>
+  }
 </dl>

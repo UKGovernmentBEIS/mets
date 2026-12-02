@@ -1,0 +1,191 @@
+@let notUsed = 'Not used';
+
+<div class="overflow-auto">
+  <govuk-table [columns]="columns" [data]="combinedData()">
+    <ng-template let-column="column" let-row="row" let-index="index">
+      @let sourceStream = row?.current?.sourceStreamCategory?.sourceStream | findSourceStream | async;
+      @let sourceStreamCategoryText =
+        sourceStream ? (sourceStream | tierSourceStreamName: row?.current?.sourceStreamCategory) : null;
+      @let originalSourceStream = row?.previous?.sourceStreamCategory?.sourceStream | findSourceStream | async;
+      @let originalSourceStreamCategoryText =
+        originalSourceStream
+          ? (originalSourceStream | tierSourceStreamName: row?.previous?.sourceStreamCategory)
+          : null;
+
+      @switch (column.field) {
+        @case ('category') {
+          <a govukLink [routerLink]="['./category-tier', index]">
+            @if (sourceStream || originalSourceStream) {
+              <span
+                htmlDiff
+                [isSingleToken]="true"
+                [current]="sourceStreamCategoryText"
+                [previous]="originalSourceStreamCategoryText"></span>
+            } @else {
+              <ng-container *ngTemplateOutlet="noSourceStream"></ng-container>
+            }
+          </a>
+          <ng-template #noSourceStream>
+            @let categoryType = row?.current?.sourceStreamCategory?.categoryType | categoryTypeName;
+            @let originalCategoryType = row?.previous?.sourceStreamCategory?.categoryType | categoryTypeName;
+            <span
+              htmlDiff
+              [isSingleToken]="true"
+              [current]="categoryType ? `UNDEFINED: ${categoryType}` : null"
+              [previous]="originalCategoryType ? `UNDEFINED: ${originalCategoryType}` : null"></span>
+          </ng-template>
+        }
+        @case ('emissions') {
+          @let currentSourceStream = row?.current?.sourceStreamCategory;
+          @let previousSourceStream = row?.previous?.sourceStreamCategory;
+
+          @if (
+            (currentSourceStream?.transfer?.entryAccountingForTransfer ||
+              previousSourceStream?.transfer?.entryAccountingForTransfer) &&
+            (currentSourceStream?.transfer?.transferDirection !== 'RECEIVED_FROM_ANOTHER_INSTALLATION' ||
+              previousSourceStream?.transfer?.transferDirection !== 'RECEIVED_FROM_ANOTHER_INSTALLATION')
+          ) {
+            @let currentTonnes =
+              currentSourceStream?.transfer?.entryAccountingForTransfer &&
+              currentSourceStream?.transfer?.transferDirection !== 'RECEIVED_FROM_ANOTHER_INSTALLATION'
+                ? (currentSourceStream?.annualEmittedCO2Tonnes | negativeNumber | number)
+                : (currentSourceStream?.annualEmittedCO2Tonnes | number);
+            @let previousTonnes =
+              previousSourceStream?.transfer?.entryAccountingForTransfer &&
+              previousSourceStream?.transfer?.transferDirection !== 'RECEIVED_FROM_ANOTHER_INSTALLATION'
+                ? (previousSourceStream?.annualEmittedCO2Tonnes | negativeNumber | number)
+                : (previousSourceStream?.annualEmittedCO2Tonnes | number);
+
+            <span
+              htmlDiff
+              [isSingleToken]="true"
+              [current]="currentSourceStream ? `${currentTonnes} t` : null"
+              [previous]="previousSourceStream ? `${previousTonnes} t` : null"></span>
+          } @else {
+            @let currentTonnesText =
+              currentSourceStream
+                ? `${(currentSourceStream?.annualEmittedCO2Tonnes | number)} t (${((currentSourceStream?.annualEmittedCO2Tonnes ?? 0) / sumOfAnnualEmitted() | percent)})`
+                : null;
+            @let previousTonnesText =
+              previousSourceStream
+                ? `${(previousSourceStream?.annualEmittedCO2Tonnes | number)} t (${((previousSourceStream?.annualEmittedCO2Tonnes ?? 0) / originalSumOfAnnualEmitted() | percent)})`
+                : null;
+
+            <span htmlDiff [isSingleToken]="true" [current]="currentTonnesText" [previous]="previousTonnesText"></span>
+          }
+        }
+        @case ('activityData') {
+          <span
+            htmlDiff
+            [isSingleToken]="true"
+            [current]="
+              row?.current?.activityData?.exist !== null
+                ? ($any(row?.current?.activityData?.tier | appliedTier) ?? notUsed)
+                : null
+            "
+            [previous]="
+              row?.previous?.activityData?.exist !== null
+                ? ($any(row?.previous?.activityData?.tier | appliedTier) ?? notUsed)
+                : null
+            "></span>
+        }
+        @case ('netCalorificValue') {
+          <span
+            htmlDiff
+            [isSingleToken]="true"
+            [current]="
+              row?.current?.netCalorificValue?.exist !== null
+                ? ($any(row?.current?.netCalorificValue?.tier | appliedTier) ?? notUsed)
+                : null
+            "
+            [previous]="
+              row?.previous?.netCalorificValue?.exist !== null
+                ? ($any(row?.previous?.netCalorificValue?.tier | appliedTier) ?? notUsed)
+                : null
+            "></span>
+        }
+        @case ('emissionFactor') {
+          <span
+            htmlDiff
+            [isSingleToken]="true"
+            [current]="
+              row?.current?.emissionFactor?.exist !== null
+                ? ($any(row?.current?.emissionFactor?.tier | appliedTier) ?? notUsed)
+                : null
+            "
+            [previous]="
+              row?.previous?.emissionFactor?.exist !== null
+                ? ($any(row?.previous?.emissionFactor?.tier | appliedTier) ?? notUsed)
+                : null
+            "></span>
+        }
+        @case ('oxidationFactor') {
+          <span
+            htmlDiff
+            [isSingleToken]="true"
+            [current]="
+              row?.current?.oxidationFactor?.exist !== null
+                ? ($any(row?.current?.oxidationFactor?.tier | appliedTier) ?? notUsed)
+                : null
+            "
+            [previous]="
+              row?.previous?.oxidationFactor?.exist !== null
+                ? ($any(row?.previous?.oxidationFactor?.tier | appliedTier) ?? notUsed)
+                : null
+            "></span>
+        }
+        @case ('carbonContent') {
+          <span
+            htmlDiff
+            [isSingleToken]="true"
+            [current]="
+              row?.current?.carbonContent?.exist !== null
+                ? ($any(row?.current?.carbonContent?.tier | appliedTier) ?? notUsed)
+                : null
+            "
+            [previous]="
+              row?.previous?.carbonContent?.exist !== null
+                ? ($any(row?.previous?.carbonContent?.tier | appliedTier) ?? notUsed)
+                : null
+            "></span>
+        }
+        @case ('conversionFactor') {
+          <span
+            htmlDiff
+            [isSingleToken]="true"
+            [current]="
+              row?.current?.conversionFactor?.exist !== null
+                ? ($any(row?.current?.conversionFactor?.tier | appliedTier) ?? notUsed)
+                : null
+            "
+            [previous]="
+              row?.previous?.conversionFactor?.exist !== null
+                ? ($any(row?.previous?.conversionFactor?.tier | appliedTier) ?? notUsed)
+                : null
+            "></span>
+        }
+        @case ('biomassFraction') {
+          <span
+            htmlDiff
+            [isSingleToken]="true"
+            [current]="
+              row?.current?.biomassFraction?.exist !== null
+                ? ($any(row?.current?.biomassFraction?.tier | appliedTier) ?? notUsed)
+                : null
+            "
+            [previous]="
+              row?.previous?.biomassFraction?.exist !== null
+                ? ($any(row?.previous?.biomassFraction?.tier | appliedTier) ?? notUsed)
+                : null
+            "></span>
+        }
+        @case ('status') {
+          @if (row?.current) {
+            <app-task-status-tag
+              [status]="'CALCULATION_CO2_Category_Tier' | taskStatus: index | async"></app-task-status-tag>
+          }
+        }
+      }
+    </ng-template>
+  </govuk-table>
+</div>

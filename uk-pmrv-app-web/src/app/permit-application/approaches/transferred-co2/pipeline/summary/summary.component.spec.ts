@@ -75,7 +75,7 @@ describe('SummaryComponent', () => {
       ['Procedure document', mockPipeline.procedureForLeakageEvents.procedureForm.procedureDocumentName],
       ['Procedure reference', mockPipeline.procedureForLeakageEvents.procedureForm.procedureReference],
       [
-        'Department or role that’s responsible',
+        'Department or role responsible for the procedure and the generated data',
         mockPipeline.procedureForLeakageEvents.procedureForm.responsibleDepartmentOrRole,
       ],
       ['Location of records', mockPipeline.procedureForLeakageEvents.procedureForm.locationOfRecords],
@@ -83,7 +83,7 @@ describe('SummaryComponent', () => {
       ['Procedure document', mockPipeline.proceduresForTransferredCO2AndN2O.procedureDocumentName],
       ['Procedure reference', mockPipeline.proceduresForTransferredCO2AndN2O.procedureReference],
       [
-        'Department or role that’s responsible',
+        'Department or role responsible for the procedure and the generated data',
         mockPipeline.proceduresForTransferredCO2AndN2O.responsibleDepartmentOrRole,
       ],
       ['Location of records', mockPipeline.proceduresForTransferredCO2AndN2O.locationOfRecords],

@@ -1,4 +1,4 @@
-<app-permit-task [breadcrumb]="breadcrumb$ | async">
+<app-permit-task returnLink="../../../../">
   <app-wizard-step
     (formSubmit)="onSubmit()"
     [formGroup]="form"
@@ -209,6 +209,4 @@ Do not include measurable heat from sub-installations producing pulp."></govuk-c
       }
     </div>
   </app-wizard-step>
-
-  <a govukLink routerLink="../../../">Return to: Sub-installations</a>
 </app-permit-task>

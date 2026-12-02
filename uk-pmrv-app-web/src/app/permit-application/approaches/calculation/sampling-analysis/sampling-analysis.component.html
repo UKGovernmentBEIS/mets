@@ -1,0 +1,29 @@
+<app-permit-task returnLink="../../">
+  <app-wizard-step
+    (formSubmit)="onContinue()"
+    [formGroup]="form"
+    submitText="Continue"
+    [caption]="'CALCULATION_CO2' | monitoringApproachDescription"
+    heading="Sampling analysis"
+    [hideSubmit]="(store.isEditable$ | async) === false">
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-three-quarters">
+        <app-boolean-radio-group
+          controlName="exist"
+          legend="Do you undertake sampling and analysis of any of the parameters used in the calculation of your CO2 emissions?"
+          [isInline]="false">
+          <div govukConditionalContent>
+            <app-permit-procedure-form formGroupName="analysis">
+              <div class="govuk-body">
+                <p>
+                  Provide details about the methods to be used for analysing fuels and materials for the determination
+                  of all relevant calculation factors where applicable to the selected tier.
+                </p>
+              </div>
+            </app-permit-procedure-form>
+          </div>
+        </app-boolean-radio-group>
+      </div>
+    </div>
+  </app-wizard-step>
+</app-permit-task>

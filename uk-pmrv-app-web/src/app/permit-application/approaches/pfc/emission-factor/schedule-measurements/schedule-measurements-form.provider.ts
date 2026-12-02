@@ -3,7 +3,7 @@ import { UntypedFormBuilder } from '@angular/forms';
 import { CalculationOfPFCMonitoringApproach } from 'pmrv-api';
 
 import { PERMIT_TASK_FORM } from '../../../../shared/permit-task-form.token';
-import { ProcedureFormComponent } from '../../../../shared/procedure-form/procedure-form.component';
+import { PermitProcedureFormComponent } from '../../../../shared/procedure-form/procedure-form.component';
 import { PermitApplicationState } from '../../../../store/permit-application.state';
 import { PermitApplicationStore } from '../../../../store/permit-application.store';
 
@@ -14,7 +14,7 @@ export const scheduleMeasurementsFormProvider = {
     const state = store.getValue();
 
     return fb.group(
-      ProcedureFormComponent.controlsFactory(
+      PermitProcedureFormComponent.controlsFactory(
         (state.permit.monitoringApproaches?.CALCULATION_PFC as CalculationOfPFCMonitoringApproach).tier2EmissionFactor
           .scheduleMeasurements,
         !state.isEditable,

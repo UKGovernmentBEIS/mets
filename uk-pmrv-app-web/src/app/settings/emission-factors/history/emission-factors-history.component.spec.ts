@@ -73,7 +73,7 @@ describe('EmissionFactorsHistoryComponent', () => {
 
   it('renders the Emission factors history heading', () => {
     createComponent({ records: [], total: 0 });
-    expect(page.heading.textContent.trim()).toEqual('Emission factors history');
+    expect(page.heading.textContent.trim()).toEqual('Calculation factors history');
   });
 
   it('requests page 1 with a page size of 30 on load', () => {
@@ -84,7 +84,7 @@ describe('EmissionFactorsHistoryComponent', () => {
   it('shows a message when there is no history', () => {
     createComponent({ records: [], total: 0 });
 
-    expect(fixture.nativeElement.textContent).toContain('No emission factors history available yet.');
+    expect(fixture.nativeElement.textContent).toContain('No calculation factors history available yet.');
     expect(page.recordHeadings).toEqual([]);
   });
 
@@ -102,12 +102,12 @@ describe('EmissionFactorsHistoryComponent', () => {
       [
         ['Changed by', 'Jane Smith'],
         ['Reference year', '2026'],
-        ['Emission factors data', 'View emission factors data'],
+        ['Calculation factors data', 'View calculation factors data'],
       ],
       [
         ['Changed by', 'John Brown'],
         ['Reference year', '2025'],
-        ['Emission factors data', 'View emission factors data'],
+        ['Calculation factors data', 'View calculation factors data'],
       ],
     ]);
   });
@@ -125,7 +125,7 @@ describe('EmissionFactorsHistoryComponent', () => {
 
     const harness = await RouterTestingHarness.create('/settings/emission-factors/history');
     const link = Array.from(harness.routeNativeElement.querySelectorAll<HTMLAnchorElement>('a')).find(
-      (anchor) => anchor.textContent.trim() === 'View emission factors data',
+      (anchor) => anchor.textContent.trim() === 'View calculation factors data',
     );
 
     expect(link.getAttribute('href')).toEqual('/settings/emission-factors/2025');

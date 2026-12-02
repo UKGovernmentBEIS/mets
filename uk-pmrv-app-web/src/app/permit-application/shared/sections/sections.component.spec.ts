@@ -1,3 +1,4 @@
+import { inputBinding, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
@@ -22,17 +23,16 @@ describe('SectionsComponent', () => {
   let store: PermitIssuanceStore;
 
   const createComponent = () => {
-    fixture = TestBed.createComponent(SectionsComponent);
+    fixture = TestBed.createComponent(SectionsComponent, { bindings: [inputBinding('hideSubmit', signal(true))] });
     component = fixture.componentInstance;
-    component.hideSubmit = true;
     hostElement = fixture.nativeElement;
     fixture.detectChanges();
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SectionsComponent, TaskStatusPipe, TaskPipe],
-      imports: [SharedModule],
+      declarations: [SectionsComponent],
+      imports: [SharedModule, TaskPipe, TaskStatusPipe],
       providers: [
         { provide: TaskStatusPipe },
         { provide: TaskPipe },
@@ -72,18 +72,8 @@ describe('SectionsComponent', () => {
         ),
       ).toEqual([
         'Define permit type',
-        'Installation and operator details',
-        'Other environmental permits or licenses',
-        'Description of the installation',
-        'Regulated activities carried out at the installation',
-        'Estimated annual CO2e',
-        'Source streams (fuels and materials)',
-        'Emission sources',
-        'Emission points',
-        'Emissions summaries and regulated activities',
-        'Measurement devices or methods',
-        'Site diagram',
-        'Preparing to define monitoring approaches',
+        'Installation details',
+        'Fuels and equipment inventory',
         'Define monitoring approaches',
         'Measurement of CO2',
         'Fallback approach',
@@ -92,21 +82,9 @@ describe('SectionsComponent', () => {
         'Inherent CO2 emissions',
         'Procedures for transferred CO2 or N2O',
         'Uncertainty analysis',
-        'Monitoring and reporting roles',
-        'Assignment of responsibilities',
-        'Monitoring plan appropriateness',
-        'Data flow activities',
-        'Quality assurance of IT used for data flow activities',
-        'Review and validation of data',
-        'Assessing and controlling risks',
-        'Quality assurance of metering and measuring equipment',
-        'Corrections and corrective actions',
-        'Control of outsourced activities',
-        'Record keeping and documentation',
-        'Environmental management system',
-        'Provide a monitoring methodology plan',
-        'Abbreviations, acronyms and definitions',
-        'Additional documents and information',
+        'Management procedures',
+        'Confirm whether free allocation status applies',
+        'Abbreviations and additional documents',
         'Confidentiality statement',
       ]);
 
@@ -115,28 +93,6 @@ describe('SectionsComponent', () => {
           section.textContent.trim(),
         ),
       ).toEqual([
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
-        'Completed',
         'Completed',
         'Completed',
         'Completed',

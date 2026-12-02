@@ -1,8 +1,7 @@
 import { HttpResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { of } from 'rxjs';
 
@@ -27,6 +26,7 @@ describe('ReviewGroupDecisionComponent', () => {
   let component: TestComponent;
   let fixture: ComponentFixture<TestComponent>;
   let store: PermitApplicationStore<PermitApplicationState>;
+  let router: Router;
 
   const attachmentService = mockClass(RequestTaskAttachmentsHandlingService);
   const tasksService = mockClass(TasksService);
@@ -41,20 +41,12 @@ describe('ReviewGroupDecisionComponent', () => {
   @Component({
     standalone: false,
     template: `
-      <app-review-group-decision
-        [canEdit]="canEdit"
-        [groupKey]="groupKey"
-        (notification)="reviewDecisionSubmitted($event)"></app-review-group-decision>
+      <app-review-group-decision [canEdit]="canEdit" [groupKey]="groupKey"></app-review-group-decision>
     `,
   })
   class TestComponent {
     canEdit = true;
     groupKey: PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group'] = 'MONITORING_METHODOLOGY_PLAN';
-    notification = false;
-
-    reviewDecisionSubmitted(_: any): void {
-      this.notification = _;
-    }
   }
 
   class Page extends BasePage<TestComponent> {
@@ -107,7 +99,7 @@ describe('ReviewGroupDecisionComponent', () => {
         .map((pair) => pair.map((element) => element.textContent.trim()));
     }
     get changeDecisionLink() {
-      return this.query<HTMLAnchorElement>('app-summary-header a');
+      return this.query<HTMLAnchorElement>('dd a');
     }
   }
 
@@ -115,6 +107,7 @@ describe('ReviewGroupDecisionComponent', () => {
     fixture = TestBed.createComponent(TestComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
+    router = TestBed.inject(Router);
     fixture.detectChanges();
     jest.clearAllMocks();
   };
@@ -122,7 +115,7 @@ describe('ReviewGroupDecisionComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [TestComponent, ReviewGroupDecisionComponent],
-      imports: [SharedModule, SharedPermitModule, RouterTestingModule],
+      imports: [SharedModule, SharedPermitModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
@@ -153,7 +146,8 @@ describe('ReviewGroupDecisionComponent', () => {
     });
 
     it('should submit a valid form and emit the decision', () => {
-      const reviewDecisionSubmittedSpy = jest.spyOn(component, 'reviewDecisionSubmitted');
+      const navigateSpy = jest.spyOn(router, 'navigate');
+
       tasksService.processRequestTaskAction.mockReturnValueOnce(of({}));
 
       expect(page.errorSummary).toBeFalsy();
@@ -164,7 +158,6 @@ describe('ReviewGroupDecisionComponent', () => {
       page.submitFormButton.click();
       fixture.detectChanges();
 
-      expect(reviewDecisionSubmittedSpy).toHaveBeenCalledTimes(0);
       expect(page.errorSummary).toBeTruthy();
       expect(page.errorSummaryErrorList).toEqual(['Select a decision for this review group']);
 
@@ -172,7 +165,6 @@ describe('ReviewGroupDecisionComponent', () => {
       page.submitFormButton.click();
       fixture.detectChanges();
 
-      expect(reviewDecisionSubmittedSpy).toHaveBeenCalledTimes(0);
       expect(page.errorSummary).toBeTruthy();
       expect(page.errorSummaryErrorList).toEqual(['Enter the change required by the operator']);
 
@@ -200,12 +192,12 @@ describe('ReviewGroupDecisionComponent', () => {
         },
       });
       expect(page.summaryPairText).toEqual([['Decision status', 'Accepted']]);
-      expect(reviewDecisionSubmittedSpy).toHaveBeenCalledTimes(1);
-      expect(reviewDecisionSubmittedSpy).toHaveBeenCalledWith(true);
+      expect(navigateSpy).toHaveBeenCalledWith(['../../'], { relativeTo: route });
     });
 
     it('should submit a valid form with file and emit the decision', async () => {
-      const reviewDecisionSubmittedSpy = jest.spyOn(component, 'reviewDecisionSubmitted');
+      const navigateSpy = jest.spyOn(router, 'navigate');
+
       tasksService.processRequestTaskAction.mockReturnValueOnce(of({}));
       attachmentService.uploadRequestTaskAttachment.mockReturnValue(
         asyncData<any>(new HttpResponse({ body: { uuid: 'xzy' } })),
@@ -266,11 +258,10 @@ describe('ReviewGroupDecisionComponent', () => {
 
       expect(page.summaryPairText).toEqual([
         ['Decision status', 'Operator amends needed'],
-        ['Changes required by operator', '1. Changes Required  new-file.txt'],
+        ['Changes required by operator', '1. Changes Required new-file.txt'],
         ['Notes', 'Review notes'],
       ]);
-      expect(reviewDecisionSubmittedSpy).toHaveBeenCalledTimes(1);
-      expect(reviewDecisionSubmittedSpy).toHaveBeenCalledWith(true);
+      expect(navigateSpy).toHaveBeenCalledWith(['../../'], { relativeTo: route });
     });
   });
 
@@ -307,7 +298,8 @@ describe('ReviewGroupDecisionComponent', () => {
     });
 
     it('should change and submit new decision', () => {
-      const reviewDecisionSubmittedSpy = jest.spyOn(component, 'reviewDecisionSubmitted');
+      const navigateSpy = jest.spyOn(router, 'navigate');
+
       tasksService.processRequestTaskAction.mockReturnValueOnce(of({}));
 
       expect(page.errorSummary).toBeFalsy();
@@ -338,13 +330,7 @@ describe('ReviewGroupDecisionComponent', () => {
           },
         },
       });
-
-      expect(page.summaryPairText).toEqual([
-        ['Decision status', 'Rejected'],
-        ['Notes', 'Review notes'],
-      ]);
-      expect(reviewDecisionSubmittedSpy).toHaveBeenCalledTimes(1);
-      expect(reviewDecisionSubmittedSpy).toHaveBeenCalledWith(true);
+      expect(navigateSpy).toHaveBeenCalledWith(['../../'], { relativeTo: route });
     });
 
     it('should show decision summary list', () => {
@@ -389,47 +375,6 @@ describe('ReviewGroupDecisionComponent', () => {
       component.canEdit = false;
       fixture.detectChanges();
       expect(page.changeDecisionLink).toBeNull();
-    });
-  });
-
-  describe('for submitted review decision group with tasks not completed', () => {
-    beforeEach(() => {
-      store = TestBed.inject(PermitApplicationStore);
-      store.setState({
-        ...mockReviewState,
-        reviewGroupDecisions: {
-          MONITORING_METHODOLOGY_PLAN: {
-            type: 'ACCEPTED',
-            details: { notes: 'Review notes' },
-          },
-        },
-        reviewSectionsCompleted: {
-          MONITORING_METHODOLOGY_PLAN: true,
-        },
-        permitSectionsCompleted: {
-          monitoringMethodologyPlans: [false],
-        },
-      });
-    });
-
-    beforeEach(createComponent);
-
-    it('should create', () => {
-      expect(component).toBeTruthy();
-    });
-
-    it('should display error message', () => {
-      expect(page.errorSummary).toBeFalsy();
-
-      page.changeLink.click();
-      fixture.detectChanges();
-
-      page.rejectDecisionOption.click();
-      page.submitFormButton.click();
-      fixture.detectChanges();
-
-      expect(page.errorSummary).toBeTruthy();
-      expect(page.errorSummaryErrorList).toEqual(['All sections must be completed']);
     });
   });
 });

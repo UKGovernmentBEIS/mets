@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideRouter } from '@angular/router';
 
 import { PipesModule } from '@shared/pipes/pipes.module';
 import { BasePage } from '@testing';
@@ -81,14 +81,8 @@ describe('MeasurementDevicesTableComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [TestComponent],
-      imports: [
-        CommonModule,
-        GovukComponentsModule,
-        PipesModule,
-        SharedPermitModule,
-        RouterTestingModule,
-        MeasurementDevicesTableComponent,
-      ],
+      imports: [CommonModule, GovukComponentsModule, PipesModule, SharedPermitModule, MeasurementDevicesTableComponent],
+      providers: [provideRouter([])],
     }).compileComponents();
   });
 
@@ -110,8 +104,7 @@ describe('MeasurementDevicesTableComponent', () => {
         'Id rem sed sit cumq',
         'None',
         'Qui voluptate sed il',
-        'Change',
-        'Delete',
+        'ChangeDelete',
       ],
       [
         'Quia voluptate conse',
@@ -120,8 +113,7 @@ describe('MeasurementDevicesTableComponent', () => {
         'Beatae aut et aperia',
         '± 1 %',
         'Qui voluptatem delec',
-        'Change',
-        'Delete',
+        'ChangeDelete',
       ],
     ]);
 

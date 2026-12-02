@@ -60,7 +60,7 @@ describe('DetailsSummaryTemplateComponent', () => {
       'HSETI.png',
       'Change uploaded HSE target increase file',
       'Uploaded supporting files',
-      '100.png  200.png',
+      '100.png200.png',
       'Change uploaded supporting files',
       'Notes',
       'Notes text',

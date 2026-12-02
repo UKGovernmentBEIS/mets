@@ -21,7 +21,6 @@ import { PermitApplicationStore } from '../../store/permit-application.store';
 })
 export class PfcComponent {
   showDiff$ = this.store.showDiff$;
-  notification = this.router.getCurrentNavigation()?.extras.state?.notification;
   groupKey$ = this.route.data.pipe(map((x) => x?.groupKey));
 
   sourceStreamCategoryAppliedTiers$ = this.store.findTask<PFCSourceStreamCategoryAppliedTier[]>(

@@ -1,20 +1,26 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { AsyncPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { first, map, switchMap, withLatestFrom } from 'rxjs';
 
 import { PendingRequestService } from '@core/guards/pending-request.service';
 import { PendingRequest } from '@core/interfaces/pending-request.interface';
+import { SourceStreamCategoryNamePipe } from '@permit-application/shared/pipes/source-stream-category-name.pipe';
+import {
+  getPermitSectionsCompletedGroupStatusForReview,
+  reviewRequestTaskTypes,
+} from '@permit-application/shared/utils';
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
+import { PageHeadingComponent } from '@shared/page-heading/page-heading.component';
+
+import { ButtonDirective, LinkDirective } from 'govuk-components';
 
 import { CalculationOfCO2MonitoringApproach } from 'pmrv-api';
 
-import { PermitApplicationState } from '../../../../store/permit-application.state';
-import { PermitApplicationStore } from '../../../../store/permit-application.store';
-import { deleteReturnUrl } from '../../../approaches';
-
 @Component({
-  selector: 'app-category-tier-delete',
-  standalone: false,
+  selector: 'app-permit-calculation-category-tier-delete',
+  imports: [AsyncPipe, ButtonDirective, LinkDirective, PageHeadingComponent, RouterLink, SourceStreamCategoryNamePipe],
   template: `
     <app-page-heading size="xl">
       Are you sure you want to delete
@@ -35,15 +41,13 @@ import { deleteReturnUrl } from '../../../approaches';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DeleteComponent implements PendingRequest {
-  index$ = this.route.paramMap.pipe(map((paramMap) => Number(paramMap.get('index'))));
+export class PermitCalculationCategoryTierDeleteComponent implements PendingRequest {
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly store = inject(PermitApplicationStore<PermitApplicationState>);
+  readonly pendingRequest = inject(PendingRequestService);
 
-  constructor(
-    readonly pendingRequest: PendingRequestService,
-    private readonly store: PermitApplicationStore<PermitApplicationState>,
-    private readonly route: ActivatedRoute,
-    private readonly router: Router,
-  ) {}
+  index$ = this.route.paramMap.pipe(map((paramMap) => Number(paramMap.get('index'))));
 
   delete(): void {
     this.route.paramMap
@@ -51,8 +55,40 @@ export class DeleteComponent implements PendingRequest {
         first(),
         map((paramMap) => Number(paramMap.get('index'))),
         withLatestFrom(this.store, this.route.data),
-        switchMap(([index, state, data]) =>
-          this.store.postCategoryTask(data.taskKey, {
+        switchMap(([index, state, data]) => {
+          const isReviewTask = reviewRequestTaskTypes.includes(state.requestTaskType);
+          const permitSectionsCompleted = {
+            ...state.permitSectionsCompleted,
+            CALCULATION_CO2_Category: state.permitSectionsCompleted.CALCULATION_CO2_Category?.filter(
+              (_, i) => i !== index,
+            ),
+            CALCULATION_CO2_Emission_Factor: state.permitSectionsCompleted.CALCULATION_CO2_Emission_Factor?.filter(
+              (_, i) => i !== index,
+            ),
+            CALCULATION_CO2_Biomass_Fraction: state.permitSectionsCompleted.CALCULATION_CO2_Biomass_Fraction?.filter(
+              (_, i) => i !== index,
+            ),
+            CALCULATION_CO2_Carbon_Content: state.permitSectionsCompleted.CALCULATION_CO2_Carbon_Content?.filter(
+              (_, i) => i !== index,
+            ),
+            CALCULATION_CO2_Oxidation_Factor: state.permitSectionsCompleted.CALCULATION_CO2_Oxidation_Factor?.filter(
+              (_, i) => i !== index,
+            ),
+            CALCULATION_CO2_Calorific: state.permitSectionsCompleted.CALCULATION_CO2_Calorific?.filter(
+              (_, i) => i !== index,
+            ),
+            CALCULATION_CO2_Conversion_Factor: state.permitSectionsCompleted.CALCULATION_CO2_Conversion_Factor?.filter(
+              (_, i) => i !== index,
+            ),
+            CALCULATION_CO2_Activity_Data: state.permitSectionsCompleted.CALCULATION_CO2_Activity_Data?.filter(
+              (_, i) => i !== index,
+            ),
+            CALCULATION_CO2_Category_Tier: state.permitSectionsCompleted.CALCULATION_CO2_Category_Tier?.filter(
+              (_, i) => i !== index,
+            ),
+          };
+
+          return this.store.postCategoryTask(data.taskKey, {
             ...state,
             permit: {
               ...state.permit,
@@ -71,37 +107,19 @@ export class DeleteComponent implements PendingRequest {
               },
             },
             permitSectionsCompleted: {
-              ...state.permitSectionsCompleted,
-              CALCULATION_CO2_Category: state.permitSectionsCompleted.CALCULATION_CO2_Category?.filter(
-                (_, i) => i !== index,
-              ),
-              CALCULATION_CO2_Emission_Factor: state.permitSectionsCompleted.CALCULATION_CO2_Emission_Factor?.filter(
-                (_, i) => i !== index,
-              ),
-              CALCULATION_CO2_Biomass_Fraction: state.permitSectionsCompleted.CALCULATION_CO2_Biomass_Fraction?.filter(
-                (_, i) => i !== index,
-              ),
-              CALCULATION_CO2_Carbon_Content: state.permitSectionsCompleted.CALCULATION_CO2_Carbon_Content?.filter(
-                (_, i) => i !== index,
-              ),
-              CALCULATION_CO2_Oxidation_Factor: state.permitSectionsCompleted.CALCULATION_CO2_Oxidation_Factor?.filter(
-                (_, i) => i !== index,
-              ),
-              CALCULATION_CO2_Calorific: state.permitSectionsCompleted.CALCULATION_CO2_Calorific?.filter(
-                (_, i) => i !== index,
-              ),
-              CALCULATION_CO2_Conversion_Factor:
-                state.permitSectionsCompleted.CALCULATION_CO2_Conversion_Factor?.filter((_, i) => i !== index),
-              CALCULATION_CO2_Activity_Data: state.permitSectionsCompleted.CALCULATION_CO2_Activity_Data?.filter(
-                (_, i) => i !== index,
-              ),
+              ...permitSectionsCompleted,
+              ...(isReviewTask
+                ? {
+                    CALCULATION_CO2: [getPermitSectionsCompletedGroupStatusForReview('CALCULATION_CO2', state)],
+                  }
+                : null),
             },
-          }),
-        ),
+          });
+        }),
         switchMap(() => this.store),
         first(),
         this.pendingRequest.trackRequest(),
       )
-      .subscribe((state) => this.router.navigate([deleteReturnUrl(state, 'calculation')], { relativeTo: this.route }));
+      .subscribe(() => this.router.navigate(['../../../'], { relativeTo: this.route }));
   }
 }

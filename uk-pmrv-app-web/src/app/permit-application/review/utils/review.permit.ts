@@ -1,6 +1,8 @@
 import { PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload } from 'pmrv-api';
 
-export const mandatoryReviewGroups: Array<PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']> = [
+export const mandatoryReviewGroups: Array<
+  PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group'] //| MmpGroupKeys
+> = [
   'PERMIT_TYPE',
   'CONFIDENTIALITY_STATEMENT',
   'FUELS_AND_EQUIPMENT',
@@ -15,7 +17,7 @@ export const mandatoryReviewGroups: Array<PermitIssuanceSaveReviewGroupDecisionR
 export const reviewGroupsTasks: {
   [key in PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']]: string[];
 } = {
-  PERMIT_TYPE: ['permitType'],
+  PERMIT_TYPE: ['PERMIT_TYPE'],
   INSTALLATION_DETAILS: [
     'environmentalPermitsAndLicences',
     'installationDescription',
@@ -30,7 +32,7 @@ export const reviewGroupsTasks: {
     'measurementDevicesOrMethods',
     'siteDiagrams',
   ],
-  DEFINE_MONITORING_APPROACHES: ['monitoringApproachesPrepare', 'monitoringApproaches'],
+  DEFINE_MONITORING_APPROACHES: ['monitoringApproaches'],
   CALCULATION_CO2: ['CALCULATION_CO2'],
   MEASUREMENT_CO2: ['MEASUREMENT_CO2'],
   FALLBACK: ['FALLBACK'],
@@ -53,10 +55,29 @@ export const reviewGroupsTasks: {
     'environmentalManagementSystem',
   ],
   MONITORING_METHODOLOGY_PLAN: ['monitoringMethodologyPlans'],
+  MMP_INSTALLATION_DESCRIPTION: ['mmpInstallationDescription'],
+  MMP_SUB_INSTALLATION: ['MMP_SUB_INSTALLATION'],
+  MMP_METHODS: ['mmpMethods'],
+  MMP_PROCEDURES: ['mmpProcedures'],
+  MMP_ENERGY_FLOWS: ['mmpEnergyFlows'],
   ADDITIONAL_INFORMATION: ['abbreviations', 'additionalDocuments'],
   CONFIDENTIALITY_STATEMENT: ['confidentialityStatement'],
   UNCERTAINTY_ANALYSIS: ['uncertaintyAnalysis'],
 };
+
+export const statusKeysThatSaveInTheirOwnGroups = [
+  'monitoringMethodologyPlans',
+  'mmpInstallationDescription',
+  'mmpMethods',
+  'mmpProcedures',
+  'mmpEnergyFlows',
+  'MMP_SUB_INSTALLATION',
+];
+
+export const statusKeysThatDontSave = [
+  'MMP_SUB_INSTALLATION_Product_Benchmark',
+  'MMP_SUB_INSTALLATION_Fallback_Approach',
+];
 
 export const mandatoryReviewGroupsTasks = (({
   PERMIT_TYPE,
@@ -80,8 +101,22 @@ export const mandatoryReviewGroupsTasks = (({
   UNCERTAINTY_ANALYSIS,
 }))(reviewGroupsTasks);
 
+export const mmpReviewGroupsTasks = (({
+  MMP_INSTALLATION_DESCRIPTION,
+  MMP_SUB_INSTALLATION,
+  MMP_METHODS,
+  MMP_PROCEDURES,
+  MMP_ENERGY_FLOWS,
+}) => ({
+  MMP_INSTALLATION_DESCRIPTION,
+  MMP_SUB_INSTALLATION,
+  MMP_METHODS,
+  MMP_PROCEDURES,
+  MMP_ENERGY_FLOWS,
+}))(reviewGroupsTasks);
+
 export const reviewGroupHeading: Record<
-  PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group'],
+  PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group'], //| MmpGroupKeys,
   string
 > = {
   PERMIT_TYPE: 'Permit type',
@@ -98,6 +133,11 @@ export const reviewGroupHeading: Record<
   UNCERTAINTY_ANALYSIS: 'Uncertainty analysis',
   MANAGEMENT_PROCEDURES: 'Management procedures',
   MONITORING_METHODOLOGY_PLAN: 'Monitoring methodology',
+  MMP_INSTALLATION_DESCRIPTION: 'Installation description',
+  MMP_SUB_INSTALLATION: 'Sub-installations',
+  MMP_METHODS: 'Methods at installation level',
+  MMP_PROCEDURES: 'Procedures',
+  MMP_ENERGY_FLOWS: 'Energy flows',
   ADDITIONAL_INFORMATION: 'Additional information',
   CONFIDENTIALITY_STATEMENT: 'Confidentiality',
 };

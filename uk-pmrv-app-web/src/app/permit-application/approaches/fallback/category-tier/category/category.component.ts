@@ -7,6 +7,8 @@ import { combineLatest, first, map, switchMap } from 'rxjs';
 import { PendingRequestService } from '@core/guards/pending-request.service';
 import { PendingRequest } from '@core/interfaces/pending-request.interface';
 import { ApproachTaskPipe } from '@permit-application/approaches/approach-task.pipe';
+import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
+import { SharedModule } from '@shared/shared.module';
 
 import {
   FallbackMonitoringApproach,
@@ -21,12 +23,14 @@ import { categoryFormProvider } from './category-form.provider';
 
 @Component({
   selector: 'app-category',
-  standalone: false,
+  imports: [SharedModule, SharedPermitModule],
   templateUrl: './category.component.html',
   providers: [categoryFormProvider],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CategoryComponent implements PendingRequest {
+  private readonly changing = this.router.currentNavigation()?.extras?.state?.changing;
+
   index$ = this.route.paramMap.pipe(map((paramMap) => Number(paramMap.get('index'))));
   sourceStream$ = this.index$.pipe(
     switchMap((index) =>
@@ -82,51 +86,66 @@ export class CategoryComponent implements PendingRequest {
     ])
       .pipe(
         first(),
-        switchMap(([index, tiers, state, data]) =>
-          this.store.postCategoryTask(data.taskKey, {
-            ...state,
-            permit: {
-              ...state.permit,
-              monitoringApproaches: {
-                ...state.permit.monitoringApproaches,
-                FALLBACK: {
-                  ...state.permit.monitoringApproaches.FALLBACK,
-                  sourceStreamCategoryAppliedTiers:
-                    tiers && tiers[index]
-                      ? tiers.map((tier, idx) =>
-                          index === idx
-                            ? {
-                                ...tier,
-                                sourceStreamCategory: {
-                                  ...this.form.value,
-                                  annualEmittedCO2Tonnes: this.form.controls.annualEmittedCO2Tonnes.value.toString(),
-                                },
-                              }
-                            : tier,
-                        )
-                      : [
-                          ...(tiers ?? []),
-                          {
-                            sourceStreamCategory: {
-                              ...this.form.value,
-                              annualEmittedCO2Tonnes: this.form.controls.annualEmittedCO2Tonnes.value.toString(),
+        switchMap(([index, tiers, state, data]) => {
+          return this.store
+            .postCategoryTask(data.taskKey, {
+              ...state,
+              permit: {
+                ...state.permit,
+                monitoringApproaches: {
+                  ...state.permit.monitoringApproaches,
+                  FALLBACK: {
+                    ...state.permit.monitoringApproaches.FALLBACK,
+                    sourceStreamCategoryAppliedTiers:
+                      tiers && tiers[index]
+                        ? tiers.map((tier, idx) =>
+                            index === idx
+                              ? {
+                                  ...tier,
+                                  sourceStreamCategory: {
+                                    ...this.form.value,
+                                    annualEmittedCO2Tonnes: this.form.controls.annualEmittedCO2Tonnes.value.toString(),
+                                  },
+                                }
+                              : tier,
+                          )
+                        : [
+                            ...(tiers ?? []),
+                            {
+                              sourceStreamCategory: {
+                                ...this.form.value,
+                                annualEmittedCO2Tonnes: this.form.controls.annualEmittedCO2Tonnes.value.toString(),
+                              },
                             },
-                          },
-                        ],
-                } as FallbackMonitoringApproach,
+                          ],
+                  } as FallbackMonitoringApproach,
+                },
               },
-            },
-            permitSectionsCompleted: {
-              ...state.permitSectionsCompleted,
-              FALLBACK_Category:
-                tiers && tiers[index]
-                  ? state.permitSectionsCompleted.FALLBACK_Category.map((item, idx) => (index === idx ? true : item))
-                  : [...(state.permitSectionsCompleted.FALLBACK_Category ?? []), true],
-            },
-          }),
-        ),
+              permitSectionsCompleted: {
+                ...state.permitSectionsCompleted,
+                FALLBACK_Category:
+                  tiers && tiers[index]
+                    ? state.permitSectionsCompleted.FALLBACK_Category.map((item, idx) => (index === idx ? false : item))
+                    : [...(state.permitSectionsCompleted.FALLBACK_Category ?? []), false],
+              },
+            })
+            .pipe(
+              switchMap(() =>
+                this.store.patchTask(
+                  'FALLBACK',
+                  null,
+                  tiers && tiers[index]
+                    ? state.permitSectionsCompleted.FALLBACK_Category.map((item, idx) => (index === idx ? false : item))
+                    : [...(state.permitSectionsCompleted.FALLBACK_Category ?? []), false],
+                  'FALLBACK_Category',
+                ),
+              ),
+            );
+        }),
         this.pendingRequest.trackRequest(),
       )
-      .subscribe(() => this.router.navigate(['summary'], { relativeTo: this.route, state: { notification: true } }));
+      .subscribe(() =>
+        this.router.navigate(['summary'], { relativeTo: this.route, state: { notification: !!this.changing } }),
+      );
   }
 }

@@ -32,6 +32,7 @@ export class MeasurableHeatFlowsComponent implements PendingRequest {
 
   isEditing$ = this.route.paramMap.pipe(map((paramMap) => paramMap.get('subInstallationNo') != null));
   permitTask$ = this.route.data.pipe(map((x) => x?.permitTask));
+  private readonly changing: boolean = this.router.currentNavigation()?.extras?.state?.changing;
 
   readonly isFileUploaded$: Observable<boolean> = this.form.get('supportingFiles')?.valueChanges?.pipe(
     startWith(this.form.get('supportingFiles')?.value),
@@ -119,7 +120,7 @@ export class MeasurableHeatFlowsComponent implements PendingRequest {
                   },
                 },
               },
-              false,
+              !!this.changing,
               'mmpEnergyFlows',
             )
             .pipe(this.pendingRequest.trackRequest());
@@ -138,7 +139,7 @@ export class MeasurableHeatFlowsComponent implements PendingRequest {
           },
         });
 
-        this.router.navigate(['../waste-gas-flows'], { relativeTo: this.route });
+        this.router.navigate(['../waste-gas-flows'], { relativeTo: this.route, state: { notification: true } });
       });
   }
 }

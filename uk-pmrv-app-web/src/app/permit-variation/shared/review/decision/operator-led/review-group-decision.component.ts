@@ -2,14 +2,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  EventEmitter,
   Inject,
   Input,
   OnInit,
-  Output,
+  signal,
   ViewChild,
 } from '@angular/core';
 import { FormArray, UntypedFormGroup } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { BehaviorSubject, map, Observable, startWith } from 'rxjs';
 
@@ -31,13 +31,19 @@ import { REVIEW_GROUP_DECISION_FORM, reviewGroupDecisionFormProvider } from './r
   selector: 'app-variation-operator-led-review-group-decision',
   standalone: false,
   templateUrl: './review-group-decision.component.html',
+  styles: `
+    a {
+      color: var(--govuk-link-colour, #1a65a6);
+      cursor: pointer;
+    }
+  `,
   providers: [DestroySubject, reviewGroupDecisionFormProvider],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReviewGroupDecisionComponent implements OnInit, PendingRequest {
   @Input() groupKey: PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group'] | AboutVariationGroupKey;
   @Input() canEdit = true;
-  @Output() readonly notification = new EventEmitter<boolean>();
+  @Input() navigatePath = '../../';
   @ViewChild('conditionalHeader') header: ElementRef;
 
   get requiredChanges(): FormArray {
@@ -52,7 +58,7 @@ export class ReviewGroupDecisionComponent implements OnInit, PendingRequest {
   uploadedFiles = [];
 
   isEditable$ = this.store.pipe(map((state) => state.isEditable));
-  isOnEditState = false;
+  isOnEditState = signal(false);
   isOnEditByDefaultState$: Observable<boolean>;
 
   constructor(
@@ -60,6 +66,8 @@ export class ReviewGroupDecisionComponent implements OnInit, PendingRequest {
     readonly pendingRequest: PendingRequestService,
     readonly store: PermitVariationStore,
     readonly requestTaskFileService: RequestTaskFileService,
+    private readonly router: Router,
+    private readonly route: ActivatedRoute,
   ) {}
 
   ngOnInit(): void {
@@ -84,18 +92,12 @@ export class ReviewGroupDecisionComponent implements OnInit, PendingRequest {
         this.store
           .postVariationDetailsReviewDecision(decision, files)
           .pipe(this.pendingRequest.trackRequest())
-          .subscribe(() => {
-            this.isOnEditState = false;
-            this.notification.emit(true);
-          });
+          .subscribe(() => this.router.navigate([this.navigatePath], { relativeTo: this.route }));
       } else {
         this.store
           .postReview(decision, this.groupKey, files)
           .pipe(this.pendingRequest.trackRequest())
-          .subscribe(() => {
-            this.isOnEditState = false;
-            this.notification.emit(true);
-          });
+          .subscribe(() => this.router.navigate([this.navigatePath], { relativeTo: this.route }));
       }
     } else {
       this.isSummaryDisplayed$.next(true);
@@ -147,5 +149,11 @@ export class ReviewGroupDecisionComponent implements OnInit, PendingRequest {
 
   addOtherVariationScheduleItem(): void {
     this.variationScheduleItems.push(createAnotherVariationScheduleItem(null));
+  }
+
+  changeEditState(event?: KeyboardEvent) {
+    if (!event || event?.key === 'Enter') {
+      this.isOnEditState.set(true);
+    }
   }
 }

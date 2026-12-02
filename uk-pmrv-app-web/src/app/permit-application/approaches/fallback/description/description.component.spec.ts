@@ -13,7 +13,6 @@ import { PermitApplicationState } from '../../../store/permit-application.state'
 import { PermitApplicationStore } from '../../../store/permit-application.store';
 import { mockPermitApplyPayload } from '../../../testing/mock-permit-apply-action';
 import { mockPostBuild, mockState } from '../../../testing/mock-state';
-import { FallbackModule } from '../fallback.module';
 import { DescriptionComponent } from './description.component';
 
 describe('DescriptionComponent', () => {
@@ -73,7 +72,7 @@ describe('DescriptionComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FallbackModule, RouterTestingModule],
+      imports: [RouterTestingModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
@@ -144,11 +143,11 @@ describe('DescriptionComponent', () => {
               } as FallbackMonitoringApproach,
             },
           },
-          { ...mockPermitApplyPayload.permitSectionsCompleted, fallbackDescription: [true] },
+          { ...mockPermitApplyPayload.permitSectionsCompleted, fallbackDescription: [true], FALLBACK: [false] },
         ),
       );
 
-      expect(navigateSpy).toHaveBeenCalledWith(['summary'], {
+      expect(navigateSpy).toHaveBeenCalledWith(['../'], {
         relativeTo: route,
         state: { notification: true },
       });
@@ -207,11 +206,11 @@ describe('DescriptionComponent', () => {
               } as FallbackMonitoringApproach,
             },
           },
-          { ...mockPermitApplyPayload.permitSectionsCompleted, fallbackDescription: [true] },
+          { ...mockPermitApplyPayload.permitSectionsCompleted, fallbackDescription: [true], FALLBACK: [false] },
         ),
       );
 
-      expect(navigateSpy).toHaveBeenCalledWith(['summary'], {
+      expect(navigateSpy).toHaveBeenCalledWith(['../'], {
         relativeTo: route,
         state: { notification: true },
       });

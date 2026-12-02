@@ -69,7 +69,7 @@ describe('ActivitySummaryTemplateComponent', () => {
       'ALR.png',
       'Change',
       'Uploaded supporting files',
-      '100.png  200.png',
+      '100.png200.png',
       'Change',
     ]);
   });

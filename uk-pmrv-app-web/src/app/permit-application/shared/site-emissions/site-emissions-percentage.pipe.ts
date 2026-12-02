@@ -4,7 +4,6 @@ import { SiteEmissionItem } from './site-emission-item';
 
 @Pipe({
   name: 'siteEmissionPercentage',
-  standalone: false,
 })
 export class SiteEmissionsPercentagePipe implements PipeTransform {
   transform(value: number, total: SiteEmissionItem): number {

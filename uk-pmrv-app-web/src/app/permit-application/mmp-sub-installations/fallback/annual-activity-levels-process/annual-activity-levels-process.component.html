@@ -1,4 +1,4 @@
-<app-permit-task [breadcrumb]="breadcrumb$ | async">
+<app-permit-task returnLink="../../../../">
   <app-wizard-step
     (formSubmit)="onSubmit()"
     [formGroup]="form"
@@ -43,6 +43,4 @@
         listTitle="Uploaded files"></app-multiple-file-input>
     </div>
   </app-wizard-step>
-
-  <a govukLink routerLink="../../../">Return to: Sub-installations</a>
 </app-permit-task>

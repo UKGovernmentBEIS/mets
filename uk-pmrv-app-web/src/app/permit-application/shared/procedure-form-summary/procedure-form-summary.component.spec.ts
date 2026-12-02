@@ -3,18 +3,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
 import { BasePage } from '../../../../testing';
-import { SharedModule } from '../../../shared/shared.module';
-import { ProcedureFormSummaryComponent } from './procedure-form-summary.component';
+import { PermitProcedureFormSummaryComponent } from './procedure-form-summary.component';
 
 describe('ProcedureFormSummaryComponent', () => {
-  let component: ProcedureFormSummaryComponent;
+  let component: PermitProcedureFormSummaryComponent;
   let fixture: ComponentFixture<TestComponent>;
   let page: Page;
 
   @Component({
     standalone: false,
     template: `
-      <app-procedure-form-summary [details]="details"></app-procedure-form-summary>
+      <app-permit-procedure-form-summary [details]="details"></app-permit-procedure-form-summary>
     `,
   })
   class TestComponent {
@@ -40,14 +39,14 @@ describe('ProcedureFormSummaryComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedModule],
-      declarations: [TestComponent, ProcedureFormSummaryComponent],
+      imports: [PermitProcedureFormSummaryComponent],
+      declarations: [TestComponent],
     }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TestComponent);
-    component = fixture.debugElement.query(By.directive(ProcedureFormSummaryComponent)).componentInstance;
+    component = fixture.debugElement.query(By.directive(PermitProcedureFormSummaryComponent)).componentInstance;
     page = new Page(fixture);
     fixture.detectChanges();
   });

@@ -73,7 +73,7 @@ describe('ReturnedForAmendsComponent', () => {
     expect(page.summaryListValues).toHaveLength(2);
     expect(page.summaryListValues).toEqual([
       ['Does the operator need to send the amendments to the verifier?', 'Yes'],
-      ['Changes required', '1. Reason 1  testFile.txt  2. Reason 2'],
+      ['Changes required', '1. Reason 1 testFile.txt 2. Reason 2'],
     ]);
   });
 });

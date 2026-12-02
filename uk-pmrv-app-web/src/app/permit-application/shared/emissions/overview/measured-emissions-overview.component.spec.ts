@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 
 import { GovukComponentsModule } from 'govuk-components';
 
@@ -64,14 +63,14 @@ describe('MeasuredEmissionsOverviewComponent', () => {
           taskKey: taskKey,
         });
         await TestBed.configureTestingModule({
-          imports: [GovukComponentsModule, SharedModule, RouterTestingModule],
-          declarations: [
-            TestComponent,
-            MeasuredEmissionsOverviewComponent,
+          imports: [
+            AppliedTierPipe,
+            GovukComponentsModule,
             MeasurementDevicesLabelPipe,
             SamplingFrequencyPipe,
-            AppliedTierPipe,
+            SharedModule,
           ],
+          declarations: [TestComponent, MeasuredEmissionsOverviewComponent],
           providers: [
             { provide: ActivatedRoute, useValue: route },
             {

@@ -106,8 +106,7 @@ describe('MmpProceduresSummaryComponent', () => {
         },
         {
           ...mockState.permitSectionsCompleted,
-          monitoringMethodologyPlans: [true],
-          mmpProcedures: [false],
+          MMP_PROCEDURES: [false],
         },
       ),
     );
@@ -185,8 +184,7 @@ describe('MmpProceduresSummaryComponent', () => {
         },
         {
           ...mockState.permitSectionsCompleted,
-          monitoringMethodologyPlans: [true],
-          mmpProcedures: [true],
+          MMP_PROCEDURES: [true],
         },
       ),
     );

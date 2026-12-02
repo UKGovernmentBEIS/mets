@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom } from 'rxjs';
+
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 
 import {
   CalculationOfCO2MonitoringApproach,
@@ -12,8 +13,6 @@ import {
 
 import { mockClass } from '../../../testing';
 import { PermitIssuanceStore } from '../../permit-issuance/store/permit-issuance.store';
-import { PermitApplicationState } from '../store/permit-application.state';
-import { PermitApplicationStore } from '../store/permit-application.store';
 import { mockStateBuild } from '../testing/mock-state';
 import { ApproachTaskPipe } from './approach-task.pipe';
 
@@ -23,8 +22,7 @@ describe('ApproachTaskPipe', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      declarations: [ApproachTaskPipe],
+      imports: [ApproachTaskPipe],
       providers: [
         { provide: TasksService, useValue: mockClass(TasksService) },
         {

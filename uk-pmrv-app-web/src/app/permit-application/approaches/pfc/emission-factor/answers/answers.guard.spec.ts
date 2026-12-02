@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { Router, UrlSegment } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom } from 'rxjs';
@@ -16,6 +16,13 @@ import { AnswersGuard } from './answers.guard';
 describe('EmissionFactorAnswersGuard', () => {
   let guard: AnswersGuard;
   let store: PermitApplicationStore<PermitApplicationState>;
+
+  const route0 = new ActivatedRouteSnapshotStub({
+    taskId: '237',
+  });
+  Object.defineProperty(route0, 'pathFromRoot', {
+    value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('237', {})] }],
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -50,15 +57,11 @@ describe('EmissionFactorAnswersGuard', () => {
       }),
     );
 
-    await expect(firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237' })))).resolves.toEqual(
-      true,
-    );
+    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(true);
 
     store.setState(mockState);
 
-    await expect(firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237' })))).resolves.toEqual(
-      true,
-    );
+    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(true);
   });
 
   it('should redirect to tier2 emission factor summary view', async () => {
@@ -68,7 +71,7 @@ describe('EmissionFactorAnswersGuard', () => {
       }),
     );
 
-    await expect(firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237' })))).resolves.toEqual(
+    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(
       TestBed.inject(Router).parseUrl('/permit-issuance/237/pfc/emission-factor/summary'),
     );
   });
@@ -85,7 +88,7 @@ describe('EmissionFactorAnswersGuard', () => {
         },
       }),
     });
-    await expect(firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237' })))).resolves.toEqual(
+    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(
       TestBed.inject(Router).parseUrl('/permit-issuance/237/pfc/emission-factor'),
     );
 
@@ -110,7 +113,7 @@ describe('EmissionFactorAnswersGuard', () => {
         },
       }),
     });
-    await expect(firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237' })))).resolves.toEqual(
+    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(
       TestBed.inject(Router).parseUrl('/permit-issuance/237/pfc/emission-factor'),
     );
 
@@ -135,7 +138,7 @@ describe('EmissionFactorAnswersGuard', () => {
         },
       }),
     });
-    await expect(firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237' })))).resolves.toEqual(
+    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(
       TestBed.inject(Router).parseUrl('/permit-issuance/237/pfc/emission-factor'),
     );
 
@@ -148,7 +151,7 @@ describe('EmissionFactorAnswersGuard', () => {
         },
       }),
     });
-    await expect(firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237' })))).resolves.toEqual(
+    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(
       TestBed.inject(Router).parseUrl('/permit-issuance/237/pfc/emission-factor'),
     );
 
@@ -159,7 +162,7 @@ describe('EmissionFactorAnswersGuard', () => {
         },
       }),
     });
-    await expect(firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237' })))).resolves.toEqual(
+    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(
       TestBed.inject(Router).parseUrl('/permit-issuance/237/pfc/emission-factor'),
     );
   });

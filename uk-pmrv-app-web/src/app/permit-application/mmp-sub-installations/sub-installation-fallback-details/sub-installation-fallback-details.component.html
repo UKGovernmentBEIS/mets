@@ -1,5 +1,5 @@
 <ng-container *ngIf="vm$ | async as vm">
-  <app-permit-task [breadcrumb]="breadcrumb$ | async">
+  <app-permit-task returnLink="../../../">
     <app-wizard-step
       (formSubmit)="onSubmit()"
       [formGroup]="form"
@@ -116,7 +116,5 @@
           hint="In complex cases a detailed flow diagram can be uploaded for this sub-installation."></app-multiple-file-input>
       </div>
     </app-wizard-step>
-
-    <a govukLink [routerLink]="(isEditing$ | async) ? '../../' : '../'">Return to: Sub-installations</a>
   </app-permit-task>
 </ng-container>

@@ -107,6 +107,7 @@ describe('MonitoringMethodologyPlanComponent', () => {
           {
             ...mockState.permitSectionsCompleted,
             monitoringMethodologyPlans: [false],
+            MONITORING_METHODOLOGY_PLAN: [false],
           },
         ),
       );

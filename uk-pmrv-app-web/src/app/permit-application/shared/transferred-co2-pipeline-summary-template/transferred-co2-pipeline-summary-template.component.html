@@ -15,10 +15,9 @@
   </dl>
 
   <ng-template #procedureForm>
-    <app-procedure-form-summary
+    <app-permit-procedure-form-summary
       [details]="pipelineSystems.procedureForLeakageEvents.procedureForm"
-      cssClass="summary-list--edge-border"
-    ></app-procedure-form-summary>
+      cssClass="summary-list--edge-border"></app-permit-procedure-form-summary>
   </ng-template>
 
   <dl *ngIf="pipelineSystems?.temperaturePressure?.exist === false; else measurementDevices" govuk-summary-list>
@@ -34,8 +33,7 @@
     <dl
       *ngFor="let detail of pipelineSystems?.temperaturePressure?.measurementDevices"
       govuk-summary-list
-      [hasBorders]="false"
-    >
+      [hasBorders]="false">
       <div govukSummaryListRow>
         <dt govukSummaryListRowKey>Reference</dt>
         <dd class="pre-wrap" govukSummaryListRowValue>{{ detail.reference }}</dd>
@@ -52,8 +50,7 @@
       </div>
     </dl>
   </ng-template>
-  <app-procedure-form-summary
+  <app-permit-procedure-form-summary
     [details]="pipelineSystems?.proceduresForTransferredCO2AndN2O"
-    cssClass="summary-list--edge-border"
-  ></app-procedure-form-summary>
+    cssClass="summary-list--edge-border"></app-permit-procedure-form-summary>
 </ng-container>

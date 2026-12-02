@@ -165,6 +165,7 @@ describe('AddPhysicalPartComponent', () => {
             ...mockState.permitSectionsCompleted,
             monitoringMethodologyPlans: [true],
             mmpMethods: [false],
+            MMP_METHODS: [false],
             MMP_SUB_INSTALLATION_Product_Benchmark: [true, true],
           },
         ),
@@ -173,6 +174,7 @@ describe('AddPhysicalPartComponent', () => {
       expect(navigateSpy).toHaveBeenCalledTimes(1);
       expect(navigateSpy).toHaveBeenCalledWith(['../'], {
         relativeTo: activatedRoute,
+        state: { notification: true },
       });
     });
   });

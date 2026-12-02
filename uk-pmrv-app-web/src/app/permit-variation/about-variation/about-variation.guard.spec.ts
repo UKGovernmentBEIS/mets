@@ -1,7 +1,6 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom, Observable } from 'rxjs';
 
@@ -18,7 +17,7 @@ describe('AboutVariationGuard', () => {
   activatedRouteSnapshot.params = { taskId: 276 };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [RouterTestingModule, HttpClientTestingModule] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient()] });
 
     guard = TestBed.inject(AboutVariationGuard);
     router = TestBed.inject(Router);
@@ -29,21 +28,8 @@ describe('AboutVariationGuard', () => {
     expect(guard).toBeTruthy();
   });
 
-  it('should redirect to summary if status is completed', async () => {
-    jest.spyOn(router, 'getCurrentNavigation').mockReturnValue({ extras: { state: { changing: false } } } as any);
-    store.setState({
-      ...mockPermitVariationReviewOperatorLedPayload,
-      permitVariationDetails: null,
-      permitVariationDetailsCompleted: true,
-    });
-
-    await expect(
-      firstValueFrom(guard.canActivate(activatedRouteSnapshot) as Observable<true | UrlTree>),
-    ).resolves.toEqual(router.parseUrl('/permit-variation/276/about/summary'));
-  });
-
-  it('should redirect to answers if wizard is completed', async () => {
-    jest.spyOn(router, 'getCurrentNavigation').mockReturnValue({ extras: { state: { changing: false } } } as any);
+  it('should redirect to summary if wizard is completed', async () => {
+    jest.spyOn(router, 'currentNavigation').mockReturnValue({ extras: { state: { changing: false } } } as any);
     store.setState({
       ...mockPermitVariationReviewOperatorLedPayload,
       permitVariationDetails: {
@@ -65,11 +51,11 @@ describe('AboutVariationGuard', () => {
 
     await expect(
       firstValueFrom(guard.canActivate(activatedRouteSnapshot) as Observable<true | UrlTree>),
-    ).resolves.toEqual(router.parseUrl('/permit-variation/276/about/answers'));
+    ).resolves.toEqual(router.parseUrl('/permit-variation/276/about-variation/summary'));
   });
 
   it('should activate if not started', async () => {
-    jest.spyOn(router, 'getCurrentNavigation').mockReturnValue({ extras: { state: { changing: false } } } as any);
+    jest.spyOn(router, 'currentNavigation').mockReturnValue({ extras: { state: { changing: false } } } as any);
     store.setState({
       ...mockPermitVariationReviewOperatorLedPayload,
       permitVariationDetails: null,

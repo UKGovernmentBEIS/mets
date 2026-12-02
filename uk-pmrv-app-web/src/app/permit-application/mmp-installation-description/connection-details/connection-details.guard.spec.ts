@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, UrlSegment } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { lastValueFrom } from 'rxjs';
 
 import { TasksService } from 'pmrv-api';
 
-import { ActivatedRouteSnapshotStub } from '../../../../testing';
+import { ActivatedRouteSnapshotStub, ActivatedRouteStub } from '../../../../testing';
 import { PermitIssuanceStore } from '../../../permit-issuance/store/permit-issuance.store';
 import { PermitApplicationState } from '../../store/permit-application.state';
 import { PermitApplicationStore } from '../../store/permit-application.store';
@@ -16,6 +16,7 @@ import { ConnectionDetailsGuard } from './connection-details.guard';
 describe('ConnectionDetailsGuard', () => {
   let guard: ConnectionDetailsGuard;
   let router: Router;
+  const route = new ActivatedRouteStub({});
   let store: PermitApplicationStore<PermitApplicationState>;
 
   beforeEach(() => {
@@ -28,6 +29,7 @@ describe('ConnectionDetailsGuard', () => {
           provide: PermitApplicationStore,
           useExisting: PermitIssuanceStore,
         },
+        { provide: ActivatedRoute, useValue: route },
       ],
     });
 
@@ -41,11 +43,16 @@ describe('ConnectionDetailsGuard', () => {
   });
 
   it('should not activate if no data available', async () => {
-    store.setState(mockState);
+    jest.spyOn(router, 'getCurrentNavigation').mockReturnValue({} as any);
 
-    await expect(lastValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: 1 })))).resolves.toEqual(
-      true,
-    );
+    store.setState(mockState);
+    const route0 = new ActivatedRouteSnapshotStub({
+      taskId: '1',
+    });
+    Object.defineProperty(route0, 'pathFromRoot', {
+      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('1', {})] }],
+    });
+    await expect(lastValueFrom(guard.canActivate(route0))).resolves.toEqual(true);
 
     await expect(
       lastValueFrom(
@@ -59,6 +66,8 @@ describe('ConnectionDetailsGuard', () => {
   });
 
   it('should activate if connections > 10', async () => {
+    jest.spyOn(router, 'getCurrentNavigation').mockReturnValue({} as any);
+
     store.setState(
       mockStateBuild({
         monitoringMethodologyPlans: {
@@ -186,18 +195,30 @@ describe('ConnectionDetailsGuard', () => {
       }),
     );
 
-    await expect(lastValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: 1 })))).resolves.toEqual(
+    const route0 = new ActivatedRouteSnapshotStub({
+      taskId: '1',
+    });
+    Object.defineProperty(route0, 'pathFromRoot', {
+      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('1', {})] }],
+    });
+    await expect(lastValueFrom(guard.canActivate(route0))).resolves.toEqual(
       router.parseUrl('/permit-issuance/1/mmp-installation-description/summary'),
     );
 
-    await expect(
-      lastValueFrom(
-        guard.canActivate(
-          new ActivatedRouteSnapshotStub({ taskId: 1 }, null, {
-            permitTask: 'monitoringMethodologyPlans',
-          }),
-        ),
-      ),
-    ).resolves.toEqual(router.parseUrl('/permit-issuance/1/mmp-installation-description/summary'));
+    const route1 = new ActivatedRouteSnapshotStub({
+      taskId: '1',
+    });
+    Object.defineProperty(route1, 'data', {
+      value: {
+        permitTask: 'monitoringMethodologyPlans',
+      },
+    });
+    Object.defineProperty(route1, 'pathFromRoot', {
+      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('1', {})] }],
+    });
+
+    await expect(lastValueFrom(guard.canActivate(route1))).resolves.toEqual(
+      router.parseUrl('/permit-issuance/1/mmp-installation-description/summary'),
+    );
   });
 });

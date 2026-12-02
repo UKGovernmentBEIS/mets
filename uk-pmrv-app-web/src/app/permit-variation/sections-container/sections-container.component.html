@@ -15,9 +15,9 @@
     </app-page-heading>
 
     <app-task-list [hideSubmit]="true">
-      <app-sections
+      <app-permit-sections
         [hideSubmit]="(store.select('isEditable') | async) === false || (permitType$ | async) === undefined"
-        [submitLink]="(isVariationSubmissionStatusCannotStartedYetOrComplete$ | async) ? '' : './summary'"
+        [submitLink]="(isVariationSubmissionStatusCannotStartedYetOrComplete$ | async) ? '' : './submit'"
         submitLinkText="Send to the regulator"
         [submitLinkStatus]="variationSubmissionStatus$ | async">
         <ng-container *ngIf="isOperatorLed">
@@ -31,13 +31,13 @@
                 [status]="aboutVariationAmendStatus$ | async"></li>
               <li
                 app-task-item
-                link="./about/summary"
+                link="./about-variation/summary"
                 linkText="About the variation"
                 [status]="aboutVariationStatus$ | async"></li>
             </ul>
           </li>
         </ng-container>
-      </app-sections>
+      </app-permit-sections>
     </app-task-list>
 
     <ng-container *ngIf="relatedTasks$ | async as relatedTasks">
@@ -65,6 +65,7 @@
       <app-preview-documents
         [taskId]="taskId$ | async"
         [previewDocuments]="previewDocuments$ | async"
+        [customDownloadFilename]="customDownloadFilename$ | async"
         linkFontSize="govuk-!-font-size-16"></app-preview-documents>
     </div>
   }

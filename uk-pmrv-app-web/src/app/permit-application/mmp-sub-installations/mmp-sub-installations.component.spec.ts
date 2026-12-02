@@ -60,7 +60,6 @@ describe('MmpSubInstallationsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [MmpSubInstallationsComponent],
       imports: [SharedModule, SharedPermitModule, RouterLink],
       providers: [
         provideRouter([]),

@@ -2,8 +2,8 @@ ins.diffmod,
 del.diffmod,
 ins.diffins,
 del.diffdel {
-  padding: 1px 5px 1px 4px;
-  border-radius: 5px;
+  padding: 1px 0 2px;
+  border-radius: 0;
 }
 
 del.diffmod + ins.diffmod,
@@ -14,10 +14,12 @@ del.diffdel + ins.diffins {
 ins.diffmod,
 ins.diffins {
   text-decoration: none;
-  background-color: #acf2bd;
+  color: #083d29;
+  background-color: #cfe4dc;
 }
 
 del.diffmod,
 del.diffdel {
-  background-color: #fdb9c0;
+  color: #651b1b;
+  background-color: #f4d7d7;
 }

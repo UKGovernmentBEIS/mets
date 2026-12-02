@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
@@ -66,8 +65,8 @@ describe('DescriptionComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedModule, RouterTestingModule],
-      declarations: [DescriptionComponent, PermitTaskComponent, ApproachReturnLinkComponent],
+      imports: [SharedModule, PermitTaskComponent],
+      declarations: [DescriptionComponent, ApproachReturnLinkComponent],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
@@ -136,6 +135,7 @@ describe('DescriptionComponent', () => {
           {
             ...mockPermitApplyPayload.permitSectionsCompleted,
             n2oDescription: [true],
+            MEASUREMENT_N2O: [false],
           },
         ),
       );
@@ -200,6 +200,7 @@ describe('DescriptionComponent', () => {
           {
             ...mockPermitApplyPayload.permitSectionsCompleted,
             n2oDescription: [true],
+            MEASUREMENT_N2O: [false],
           },
         ),
       );

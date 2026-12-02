@@ -13,7 +13,6 @@
     <ng-template #submissionNotAllowed>
       <p class="govuk-body">All tasks must be completed before you can submit your application.</p>
     </ng-template>
-    <a govukLink routerLink="../">Return to: Full transfer of permit</a>
   </app-permit-task>
 </ng-container>
 
@@ -21,8 +20,7 @@
   <app-confirmation-shared
     title="Permit transfer sent"
     titleContent="Your transfer reference is {{ requestId$ | async }}"
-    [whatHappensNextTemplate]="whatHappensNextTemplate"
-  ></app-confirmation-shared>
+    [whatHappensNextTemplate]="whatHappensNextTemplate"></app-confirmation-shared>
   <ng-template #notificationTemplate></ng-template>
   <ng-template #whatHappensNextTemplate>
     <p class="govuk-body">We’ve sent your application to {{ competentAuthority$ | async | competentAuthority }}</p>

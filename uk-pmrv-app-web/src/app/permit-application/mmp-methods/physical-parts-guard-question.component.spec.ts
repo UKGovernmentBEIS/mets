@@ -119,6 +119,7 @@ describe('PhysicalPartsGuardQuestionComponent', () => {
             ...mockState.permitSectionsCompleted,
             monitoringMethodologyPlans: [true],
             mmpMethods: [false],
+            MMP_METHODS: [false],
           },
         ),
       );
@@ -126,6 +127,7 @@ describe('PhysicalPartsGuardQuestionComponent', () => {
       expect(navigateSpy).toHaveBeenCalledTimes(1);
       expect(navigateSpy).toHaveBeenCalledWith(['./physical-parts-list/add-part'], {
         relativeTo: activatedRoute,
+        state: { notification: true },
       });
     });
   });

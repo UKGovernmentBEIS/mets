@@ -108,7 +108,7 @@ export class EmissionFactorsCheckYourAnswersComponent {
           this.router.navigate(['../..'], {
             relativeTo: this.route,
             state: {
-              notification: `Emission factors for ${referenceYear} have been ${isUpdate ? 'updated' : 'added'}.`,
+              notification: `Calculation factors for ${referenceYear} have been ${isUpdate ? 'updated' : 'added'}.`,
             },
           }),
         error: (res: unknown) => {
@@ -122,7 +122,7 @@ export class EmissionFactorsCheckYourAnswersComponent {
   private getSubmitErrorMessage(res: unknown): string {
     return (
       (isBadRequest(res) && res.error?.message) ||
-      'Sorry, there was a problem submitting the emission factors. Try again later.'
+      'Sorry, there was a problem submitting the calculation factors. Try again later.'
     );
   }
 }

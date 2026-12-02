@@ -46,7 +46,7 @@ describe('EmissionFactorsComponent', () => {
       return this.queryAll<HTMLAnchorElement>('a').find((a) => a.textContent.trim() === 'View history');
     }
     get addButton() {
-      return this.queryAll<HTMLAnchorElement>('a').find((a) => a.textContent.trim() === 'Add emission factors');
+      return this.queryAll<HTMLAnchorElement>('a').find((a) => a.textContent.trim() === 'Add calculation factors');
     }
 
     yearLink(row: HTMLTableRowElement) {
@@ -102,7 +102,7 @@ describe('EmissionFactorsComponent', () => {
   it('renders the Emission factors heading', async () => {
     await createComponent();
 
-    expect(page.heading.textContent.trim()).toEqual('Emission factors');
+    expect(page.heading.textContent.trim()).toEqual('Calculation factors');
   });
 
   it('does not show the success banner without a notification', async () => {
@@ -167,7 +167,7 @@ describe('EmissionFactorsComponent', () => {
   it('shows the empty state when there are no emission factor rows', async () => {
     await createComponent({ getEmissionFactors: () => of([]) });
 
-    expect(page.emptyTableText.textContent).toContain('No emission factor files have been uploaded yet.');
+    expect(page.emptyTableText.textContent).toContain('No calculation factor files have been uploaded yet.');
   });
 
   it('hides the Add emission factors button when the user cannot execute emission factors actions', async () => {

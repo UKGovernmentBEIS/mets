@@ -78,13 +78,12 @@
         <ul app-task-item-list>
           <li
             app-task-item
-            link="about"
+            link="./about-variation"
             linkText="About the variation"
             [status]="variationDetailsReviewStatus$ | async"></li>
         </ul>
 
-        <h2 class="govuk-heading-m">Permit details</h2>
-        <app-review-sections [statusResolverPipe]="statusResolverPipe"></app-review-sections>
+        <app-permit-sections [hideSubmit]="true" [isReview]="true"></app-permit-sections>
         <h2 class="govuk-heading-m">Decision</h2>
         <ul app-task-item-list>
           <li
@@ -126,6 +125,7 @@
       [previewDocuments]="vm.previewDocuments"
       [decisionNotification]="vm.decision"
       [hideDecision]="true"
+      [customDownloadFilename]="customDownloadFilename$ | async"
       linkFontSize="govuk-!-font-size-16"></app-preview-documents>
   </div>
 </div>

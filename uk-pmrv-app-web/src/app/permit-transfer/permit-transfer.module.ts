@@ -13,7 +13,6 @@ import { StoreContextResolver } from '@shared/store-resolver/store-context.resol
 import { PermitTransferRoutingModule } from './permit-transfer-routing.module';
 import { TransferDecisionSummaryComponent } from './review/decision-summary/decision-summary.component';
 import { ReviewSectionsContainerComponent } from './review/sections-container/review-sections-container.component';
-import { TransferDetailsReviewComponent } from './review/transfer-details/transfer-details.component';
 import { SectionsContainerComponent } from './sections-container/sections-container.component';
 import { PermitTransferSummaryComponent } from './summary/summary.component';
 import { TransferDetailsConfirmationSummaryComponent } from './transfer-details/summary/summary.component';
@@ -30,7 +29,6 @@ import { TransferDetailsComponent } from './transfer-details/transfer-details.co
     TransferDecisionSummaryComponent,
     TransferDetailsComponent,
     TransferDetailsConfirmationSummaryComponent,
-    TransferDetailsReviewComponent,
   ],
   providers: [
     {

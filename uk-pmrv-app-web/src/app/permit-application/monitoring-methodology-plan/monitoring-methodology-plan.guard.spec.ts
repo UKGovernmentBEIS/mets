@@ -96,7 +96,7 @@ describe('MonitoringMethodologyPlanGuard', () => {
 
     await expect(
       firstValueFrom(guard.canActivate(activatedRouteSnapshot, routerStateSnapshot) as Observable<true | UrlTree>),
-    ).resolves.toEqual(router.parseUrl('/permit-issuance/276/monitoring-methodology-plan/answers'));
+    ).resolves.toEqual(router.parseUrl('/permit-issuance/276/monitoring-methodology-plan/summary'));
   });
 
   it('should redirect to answers if status is in progress and selection is No', async () => {

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { Router, UrlSegment } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom } from 'rxjs';
@@ -47,9 +47,14 @@ describe('CategorySummaryGuard', () => {
       }),
     );
 
-    await expect(
-      firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237', index: '0' }))),
-    ).resolves.toEqual(true);
+    const route0 = new ActivatedRouteSnapshotStub({
+      taskId: '237',
+      index: '0',
+    });
+    Object.defineProperty(route0, 'pathFromRoot', {
+      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('237', {})] }],
+    });
+    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(true);
   });
 
   it('should activate source stream category summary', async () => {
@@ -61,10 +66,14 @@ describe('CategorySummaryGuard', () => {
         sourceStreams: [true],
       }),
     );
-
-    await expect(
-      firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237', index: '0' }))),
-    ).resolves.toEqual(true);
+    const route0 = new ActivatedRouteSnapshotStub({
+      taskId: '237',
+      index: '0',
+    });
+    Object.defineProperty(route0, 'pathFromRoot', {
+      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('237', {})] }],
+    });
+    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(true);
   });
 
   it('should activate source stream category summary', async () => {
@@ -77,9 +86,14 @@ describe('CategorySummaryGuard', () => {
       }),
     );
 
-    await expect(
-      firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237', index: '0' }))),
-    ).resolves.toEqual(true);
+    const route0 = new ActivatedRouteSnapshotStub({
+      taskId: '237',
+      index: '0',
+    });
+    Object.defineProperty(route0, 'pathFromRoot', {
+      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('237', {})] }],
+    });
+    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(true);
   });
 
   it('should activate source stream category summary', async () => {
@@ -92,16 +106,28 @@ describe('CategorySummaryGuard', () => {
       }),
     );
 
-    await expect(
-      firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237', index: '0' }))),
-    ).resolves.toEqual(true);
+    const route0 = new ActivatedRouteSnapshotStub({
+      taskId: '237',
+      index: '0',
+    });
+    Object.defineProperty(route0, 'pathFromRoot', {
+      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('237', {})] }],
+    });
+    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(true);
   });
 
   it('should redirect to MEASUREMENT_N2O source stream category view', async () => {
     store.setState(mockStateBuild(mockState));
+    const route0 = new ActivatedRouteSnapshotStub({
+      taskId: '237',
+      index: '0',
+    });
+    Object.defineProperty(route0, 'pathFromRoot', {
+      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('237', {})] }],
+    });
 
-    await expect(
-      firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237', index: '0' }))),
-    ).resolves.toEqual(TestBed.inject(Router).parseUrl('/permit-issuance/237/nitrous-oxide/category-tier/0/category'));
+    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(
+      TestBed.inject(Router).parseUrl('/permit-issuance/237/nitrous-oxide/category-tier/0/category'),
+    );
   });
 });

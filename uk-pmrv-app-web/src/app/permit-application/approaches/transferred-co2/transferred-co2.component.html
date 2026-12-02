@@ -8,26 +8,22 @@
       app-task-item
       link="./deductions/summary"
       linkText="Deductions to amount of transferred CO2"
-      [status]="'TRANSFERRED_CO2_N2O_Deductions' | taskStatus | async"
-    >
+      [status]="'TRANSFERRED_CO2_N2O_Deductions' | taskStatus | async">
       <ng-container *ngIf="('TRANSFERRED_CO2_N2O_Deductions' | taskStatus | async) === 'complete'">
         <dl
           *ngIf="task.deductionsToAmountOfTransferredCO2.exist === false; else procedureForm"
           govuk-summary-list
-          class="govuk-summary-list--no-border govuk-!-margin-bottom-0"
-        >
+          class="govuk-summary-list--no-border govuk-!-margin-bottom-0">
           <div govukSummaryListRow>
             <dt govukSummaryListRowKey>Is any part of the transferred CO2 generated from biomass?</dt>
             <dd govukSummaryListRowValue>No</dd>
           </div>
         </dl>
         <ng-template #procedureForm>
-          <app-procedure-form-summary
+          <app-permit-procedure-form-summary
             [details]="task.deductionsToAmountOfTransferredCO2.procedureForm"
             [hasBottomBorder]="false"
-            cssClass="govuk-!-margin-bottom-0"
-          >
-          </app-procedure-form-summary>
+            cssClass="govuk-!-margin-bottom-0"></app-permit-procedure-form-summary>
         </ng-template>
       </ng-container>
     </li>
@@ -35,8 +31,7 @@
       app-task-item
       link="./approach/summary"
       linkText="Monitoring approach for the transport network"
-      [status]="'TRANSFERRED_CO2_N2O_Transport_Network_Approach' | taskStatus | async"
-    >
+      [status]="'TRANSFERRED_CO2_N2O_Transport_Network_Approach' | taskStatus | async">
       <ng-container *ngIf="('TRANSFERRED_CO2_N2O_Transport_Network_Approach' | taskStatus | async) === 'complete'">
         <dl govuk-summary-list class="govuk-summary-list--no-border govuk-!-margin-bottom-0">
           <div govukSummaryListRow>
@@ -52,8 +47,7 @@
       app-task-item
       link="./pipeline/summary"
       linkText="Pipeline systems to transport CO2 or N2O"
-      [status]="'TRANSFERRED_CO2_N2O_Pipeline' | taskStatus | async"
-    >
+      [status]="'TRANSFERRED_CO2_N2O_Pipeline' | taskStatus | async">
       <ng-container *ngIf="('TRANSFERRED_CO2_N2O_Pipeline' | taskStatus | async) === 'complete'">
         <dl govuk-summary-list class="govuk-summary-list--no-border govuk-!-margin-bottom-0">
           <div govukSummaryListRow>
@@ -66,8 +60,7 @@
           <dl
             *ngIf="task.transportCO2AndN2OPipelineSystems.procedureForLeakageEvents.exist === false; else procedureForm"
             govuk-summary-list
-            class="govuk-summary-list--no-border govuk-!-margin-bottom-0"
-          >
+            class="govuk-summary-list--no-border govuk-!-margin-bottom-0">
             <div govukSummaryListRow>
               <dt govukSummaryListRowKey>
                 Is there a procedure for preventing, detecting and quantifying leakage events from the transport
@@ -77,20 +70,17 @@
             </div>
           </dl>
           <ng-template #procedureForm>
-            <app-procedure-form-summary
+            <app-permit-procedure-form-summary
               [details]="task.transportCO2AndN2OPipelineSystems.procedureForLeakageEvents.procedureForm"
               [hasBottomBorder]="false"
-              cssClass="govuk-!-margin-bottom-0"
-            >
-            </app-procedure-form-summary>
+              cssClass="govuk-!-margin-bottom-0"></app-permit-procedure-form-summary>
           </ng-template>
           <dl
             *ngIf="
               task.transportCO2AndN2OPipelineSystems?.temperaturePressure?.exist === false;
               else measurementDevices
             "
-            govuk-summary-list
-          >
+            govuk-summary-list>
             <div govukSummaryListRow>
               <dt govukSummaryListRowKey>
                 Is any equipment used for temperature and pressure measurement in the transport network?
@@ -103,8 +93,7 @@
             <dl
               *ngFor="let detail of task.transportCO2AndN2OPipelineSystems?.temperaturePressure?.measurementDevices"
               govuk-summary-list
-              [hasBorders]="false"
-            >
+              [hasBorders]="false">
               <div govukSummaryListRow>
                 <dt govukSummaryListRowKey>Reference</dt>
                 <dd class="pre-wrap" govukSummaryListRowValue>{{ detail.reference }}</dd>
@@ -122,12 +111,10 @@
             </dl>
           </ng-template>
 
-          <app-procedure-form-summary
+          <app-permit-procedure-form-summary
             [details]="task.transportCO2AndN2OPipelineSystems.proceduresForTransferredCO2AndN2O"
             [hasBottomBorder]="false"
-            cssClass="govuk-!-margin-bottom-0"
-          >
-          </app-procedure-form-summary>
+            cssClass="govuk-!-margin-bottom-0"></app-permit-procedure-form-summary>
         </ng-container>
       </ng-container>
     </li>
@@ -135,26 +122,22 @@
       app-task-item
       link="./storage/summary"
       linkText="Geological storage of CO2 or N2O"
-      [status]="'TRANSFERRED_CO2_N2O_Storage' | taskStatus | async"
-    >
+      [status]="'TRANSFERRED_CO2_N2O_Storage' | taskStatus | async">
       <ng-container *ngIf="('TRANSFERRED_CO2_N2O_Storage' | taskStatus | async) === 'complete'">
         <dl
           *ngIf="task.geologicalStorage.exist === false; else procedureForm"
           govuk-summary-list
-          class="govuk-summary-list--no-border govuk-!-margin-bottom-0"
-        >
+          class="govuk-summary-list--no-border govuk-!-margin-bottom-0">
           <div govukSummaryListRow>
             <dt govukSummaryListRowKey>Does your installation conduct any geological storage?</dt>
             <dd govukSummaryListRowValue>No</dd>
           </div>
         </dl>
         <ng-template #procedureForm>
-          <app-procedure-form-summary
+          <app-permit-procedure-form-summary
             [details]="task.geologicalStorage.procedureForm"
             [hasBottomBorder]="false"
-            cssClass="govuk-!-margin-bottom-0"
-          >
-          </app-procedure-form-summary>
+            cssClass="govuk-!-margin-bottom-0"></app-permit-procedure-form-summary>
         </ng-template>
       </ng-container>
     </li>

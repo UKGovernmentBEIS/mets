@@ -1,0 +1,119 @@
+@let vm = this.vm();
+
+<app-permit-task [notification]="vm.notification">
+  <app-page-heading>Fuels and equipment inventory</app-page-heading>
+
+  <app-summary-section-non-linear
+    heading="Source streams (fuels and materials)"
+    [status]="'sourceStreams' | taskStatus | async"
+    link="./source-streams"
+    [isEditable]="vm.isEditable">
+    <app-source-streams-table
+      [data]="'sourceStreams' | task | async"
+      [originalData]="originalSourceStreams()"
+      [isEditable]="vm.isEditable"
+      changeLinkParentPath="source-streams"></app-source-streams-table>
+
+    @if (vm.isEditable) {
+      <button govukSecondaryButton routerLink="source-streams/add" type="button" [state]="{ changing: true }">
+        Add a source stream
+      </button>
+    }
+  </app-summary-section-non-linear>
+
+  <app-summary-section-non-linear
+    heading="Emission sources"
+    [status]="'emissionSources' | taskStatus | async"
+    link="./emission-sources"
+    [isEditable]="vm.isEditable">
+    <app-emission-source-table
+      [data]="'emissionSources' | task | async"
+      [originalData]="originalEmissionSources()"
+      [isEditable]="vm.isEditable"
+      changeLinkParentPath="emission-sources"></app-emission-source-table>
+
+    @if (vm.isEditable) {
+      <button govukSecondaryButton routerLink="emission-sources/add" type="button" [state]="{ changing: true }">
+        Add an emission source
+      </button>
+    }
+  </app-summary-section-non-linear>
+
+  <app-summary-section-non-linear
+    heading="Emission points"
+    [status]="'emissionPoints' | taskStatus | async"
+    link="./emission-points"
+    [isEditable]="vm.isEditable">
+    <app-emission-points-table
+      [data]="'emissionPoints' | task | async"
+      [originalData]="originalEmissionPoints()"
+      [isEditable]="vm.isEditable"
+      changeLinkParentPath="emission-points"></app-emission-points-table>
+
+    @if (vm.isEditable) {
+      <button govukSecondaryButton routerLink="emission-points/add" type="button" [state]="{ changing: true }">
+        Add an emission point
+      </button>
+    }
+  </app-summary-section-non-linear>
+
+  <app-summary-section-non-linear
+    heading="Emissions summaries and regulated activities"
+    [status]="'emissionSummaries' | taskStatus | async"
+    link="./emission-summaries"
+    [isEditable]="vm.isEditable">
+    <app-permit-emission-summaries-table
+      [data]="'emissionSummaries' | task | async"
+      [originalData]="originalEmissionSummaries()"
+      [isEditable]="vm.isEditable"
+      changeLinkParentPath="emission-summaries"></app-permit-emission-summaries-table>
+
+    @if (vm.isEditable) {
+      <button govukSecondaryButton routerLink="emission-summaries/add" type="button" [state]="{ changing: true }">
+        Add an emission summary
+      </button>
+    }
+  </app-summary-section-non-linear>
+
+  <app-summary-section-non-linear
+    heading="Measurement devices or methods"
+    [status]="'measurementDevicesOrMethods' | taskStatus | async"
+    link="./measurement-devices"
+    [isEditable]="vm.isEditable">
+    <app-measurement-devices-table
+      [data]="'measurementDevicesOrMethods' | task | async"
+      [originalData]="originalMeasurementDevicesOrMethods()"
+      [isEditable]="vm.isEditable"
+      [noBottomBorder]="false"
+      changeLinkParentPath="measurement-devices"></app-measurement-devices-table>
+
+    @if (vm.isEditable) {
+      <button govukSecondaryButton routerLink="measurement-devices/add" type="button" [state]="{ changing: true }">
+        Add a measurement device
+      </button>
+    }
+  </app-summary-section-non-linear>
+
+  <app-summary-section-non-linear
+    heading="Site diagram"
+    [status]="'siteDiagrams' | taskStatus | async"
+    link="./site-diagram"
+    [isEditable]="vm.isEditable">
+    <app-permit-site-diagram-summary-template
+      [isEditable]="vm.isEditable"
+      changeLinkParentPath="site-diagram"></app-permit-site-diagram-summary-template>
+  </app-summary-section-non-linear>
+
+  @if (vm.isReviewTask) {
+    <app-review-group-decision-container
+      [canEdit]="vm.isEditable"
+      [groupKey]="vm.groupKey"
+      navigatePath="../"></app-review-group-decision-container>
+  } @else {
+    @if (vm.isEditable && vm.displayConfirmBtn) {
+      <div class="govuk-button-group">
+        <button govukButton type="button" (click)="onSubmit()">Confirm and complete</button>
+      </div>
+    }
+  }
+</app-permit-task>

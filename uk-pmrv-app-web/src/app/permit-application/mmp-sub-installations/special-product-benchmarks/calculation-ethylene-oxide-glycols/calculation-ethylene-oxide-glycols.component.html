@@ -1,4 +1,4 @@
-<app-permit-task [breadcrumb]="breadcrumb$ | async">
+<app-permit-task returnLink="../../../">
   <app-product-benchmark-form
     [form]="form"
     heading="Calculation of historical activity levels for ethylene oxide and ethylene glycols"
@@ -23,5 +23,4 @@
     (submitForm)="onSubmit()"
     (addDataSource)="addDataSource()"
     (removeDataSource)="removeDataSource($event)"></app-product-benchmark-form>
-  <a govukLink routerLink="../../">Return to: Sub-installations</a>
 </app-permit-task>

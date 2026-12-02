@@ -1,0 +1,31 @@
+<app-permit-task returnLink="../../">
+  <app-wizard-step
+    [showBackLink]="true"
+    (formSubmit)="onContinue()"
+    [formGroup]="form"
+    submitText="Continue"
+    [caption]="'CALCULATION_CO2' | monitoringApproachDescription"
+    heading="Year end reconciliation"
+    [hideSubmit]="(store.isEditable$ | async) === false">
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-three-quarters">
+        <app-boolean-radio-group
+          controlName="exist"
+          legend="Are stock estimates carried out as part of the emission calculations?"
+          [isInline]="false">
+          <div govukConditionalContent>
+            <app-permit-procedure-form formGroupName="procedureForm">
+              <h2 class="govuk-heading-m">Provide year end reconciliation details</h2>
+              <div class="govuk-body">
+                <p>
+                  Provide details of the procedures used to estimate stocks at the beginning and end of a reporting
+                  period. Include any source streams monitored using batch metering, for example using invoices.
+                </p>
+              </div>
+            </app-permit-procedure-form>
+          </div>
+        </app-boolean-radio-group>
+      </div>
+    </div>
+  </app-wizard-step>
+</app-permit-task>

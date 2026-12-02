@@ -53,9 +53,8 @@ describe('ReviewSectionsComponent', () => {
         ReviewSectionsComponent,
         ReviewGroupStatusPermitIssuancePipe,
         ReviewGroupStatusWrapperPipe,
-        TaskPipe,
       ],
-      imports: [RouterTestingModule, SharedModule],
+      imports: [RouterTestingModule, SharedModule, TaskPipe],
       providers: [
         {
           provide: PermitApplicationStore,

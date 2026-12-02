@@ -1,0 +1,52 @@
+<dl govuk-summary-list [class.summary-list--edge-border]="hasBottomBorder()" class="small-margin-bottom">
+  @for (role of combinedRoles(); track $index) {
+    <div govukSummaryListRow>
+      <dt
+        govukSummaryListRowKey
+        htmlDiff
+        [isSingleToken]="true"
+        [current]="role.current?.jobTitle"
+        [previous]="role.previous?.jobTitle"></dt>
+      <dd
+        class="pre-wrap"
+        govukSummaryListRowValue
+        htmlDiff
+        [isSingleToken]="true"
+        [current]="role.current?.mainDuties"
+        [previous]="role.previous?.mainDuties"></dd>
+      @if (changeLink() && store.isEditable$ | async) {
+        <dd govukSummaryListRowActions>
+          <a
+            govukLink
+            [routerLink]="[changeLink()]"
+            [state]="{ changing: true }"
+            [hidden-text]="'monitoring role ' + ($index + 1)">
+            Change
+          </a>
+        </dd>
+      }
+    </div>
+  }
+</dl>
+@if (store.isEditable$ | async) {
+  <button [routerLink]="[changeLink()]" govukSecondaryButton type="button">Add another role</button>
+}
+
+<h2 app-summary-header class="govuk-heading-m">Organisation chart</h2>
+<dl govuk-summary-list appGroupedSummaryList [hasBottomBorder]="hasBottomBorder()" class="no-margin">
+  <div govukSummaryListRow>
+    <dt govukSummaryListRowKey>Uploaded files</dt>
+    <dd govukSummaryListRowValue>
+      <app-summary-download-files
+        [files]="organisationCharts()"
+        [originalFiles]="originalOrganisationCharts()"></app-summary-download-files>
+    </dd>
+    @if (changeLink() && store.isEditable$ | async) {
+      <dd govukSummaryListRowActions>
+        <a govukLink [routerLink]="[changeLink()]" [state]="{ changing: true }" hidden-text="organisation chart">
+          Change
+        </a>
+      </dd>
+    }
+  </div>
+</dl>

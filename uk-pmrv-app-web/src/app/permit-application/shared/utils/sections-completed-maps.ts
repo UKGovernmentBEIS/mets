@@ -1,3 +1,5 @@
+import { PermitVariationState } from '@permit-variation/store/permit-variation.state';
+
 import {
   CalculationOfCO2MonitoringApproach,
   CalculationOfPFCMonitoringApproach,
@@ -141,15 +143,19 @@ export const sourceStreamMapper: Record<string, any> = {
   CALCULATION_PFC: PFCSourceStreamMapper,
 };
 
-export const reviewSectionsCompletedStandardInitialized = {
-  PERMIT_TYPE: true,
-  INSTALLATION_DETAILS: true,
-  FUELS_AND_EQUIPMENT: true,
-  DEFINE_MONITORING_APPROACHES: true,
-  UNCERTAINTY_ANALYSIS: true,
-  MANAGEMENT_PROCEDURES: true,
-  MONITORING_METHODOLOGY_PLAN: true,
-  ADDITIONAL_INFORMATION: true,
-  CONFIDENTIALITY_STATEMENT: true,
-  determination: true,
+export const reviewSectionsCompletedStandardInitialized = (
+  reviewSectionsCompleted: PermitVariationState['reviewSectionsCompleted'],
+) => {
+  return {
+    PERMIT_TYPE: reviewSectionsCompleted?.PERMIT_TYPE ?? true,
+    INSTALLATION_DETAILS: reviewSectionsCompleted?.INSTALLATION_DETAILS ?? true,
+    FUELS_AND_EQUIPMENT: reviewSectionsCompleted?.FUELS_AND_EQUIPMENT ?? true,
+    DEFINE_MONITORING_APPROACHES: reviewSectionsCompleted?.DEFINE_MONITORING_APPROACHES ?? true,
+    UNCERTAINTY_ANALYSIS: reviewSectionsCompleted?.UNCERTAINTY_ANALYSIS ?? true,
+    MANAGEMENT_PROCEDURES: reviewSectionsCompleted?.MANAGEMENT_PROCEDURES ?? true,
+    MONITORING_METHODOLOGY_PLAN: reviewSectionsCompleted?.MONITORING_METHODOLOGY_PLAN ?? true,
+    ADDITIONAL_INFORMATION: reviewSectionsCompleted?.ADDITIONAL_INFORMATION ?? true,
+    CONFIDENTIALITY_STATEMENT: reviewSectionsCompleted?.CONFIDENTIALITY_STATEMENT ?? true,
+    determination: false,
+  };
 };

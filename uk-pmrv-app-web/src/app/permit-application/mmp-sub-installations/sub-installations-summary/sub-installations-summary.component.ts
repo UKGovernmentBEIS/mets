@@ -6,17 +6,20 @@ import { combineLatest, first, map, switchMap } from 'rxjs';
 import { PendingRequestService } from '@core/guards/pending-request.service';
 import { PendingRequest } from '@core/interfaces/pending-request.interface';
 import { ProductBenchmarkComponent } from '@permit-application/shared/product-benchmark/product-benchmark.component';
+import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
 import { reviewRequestTaskTypes } from '@permit-application/shared/utils/permit';
+import { SharedModule } from '@shared/shared.module';
 
 import { SubInstallation } from 'pmrv-api';
 
 import { PermitApplicationState } from '../../store/permit-application.state';
 import { PermitApplicationStore } from '../../store/permit-application.store';
 import { isProductBenchmark } from '../mmp-sub-installations-status';
+import { SubInstallationsSummaryTemplateComponent } from './sub-installations-summary-template/sub-installations-summary-template.component';
 
 @Component({
   selector: 'app-sub-installations-summary',
-  standalone: false,
+  imports: [SharedModule, SharedPermitModule, SubInstallationsSummaryTemplateComponent],
   templateUrl: './sub-installations-summary.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -63,10 +66,10 @@ export class SubInstallationsSummaryComponent extends ProductBenchmarkComponent 
   }
 
   confirm(): void {
-    combineLatest([this.store, this.route.paramMap, this.route.data])
+    combineLatest([this.store, this.route.paramMap])
       .pipe(
         first(),
-        switchMap(([state, paramMap, data]) => {
+        switchMap(([state, paramMap]) => {
           const digitizedPlan = state.permit?.monitoringMethodologyPlans?.digitizedPlan;
           const subInstallations = digitizedPlan && digitizedPlan?.subInstallations;
           const productBenchmarkIndex = subInstallations
@@ -83,7 +86,6 @@ export class SubInstallationsSummaryComponent extends ProductBenchmarkComponent 
               : state.permitSectionsCompleted?.['MMP_SUB_INSTALLATION_Product_Benchmark']
                 ? [...state.permitSectionsCompleted['MMP_SUB_INSTALLATION_Product_Benchmark'], true]
                 : [true],
-            data.permitTask,
           );
         }),
       )

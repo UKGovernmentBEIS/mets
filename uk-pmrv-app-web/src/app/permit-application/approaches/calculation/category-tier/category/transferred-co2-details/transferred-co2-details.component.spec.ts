@@ -1,10 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
-import { CalculationModule } from '@permit-application/approaches/calculation/calculation.module';
 import { PermitApplicationState } from '@permit-application/store/permit-application.state';
 import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
 import { mockPostBuild, mockState, mockStateBuild } from '@permit-application/testing/mock-state';
@@ -13,11 +11,11 @@ import { ActivatedRouteSnapshotStub, ActivatedRouteStub, BasePage, mockClass } f
 
 import { CalculationOfCO2MonitoringApproach, TasksService } from 'pmrv-api';
 
-import { TransferredCo2DetailsComponent } from './transferred-co2-details.component';
+import { PermitCalculationCategoryTransferredCo2DetailsComponent } from './transferred-co2-details.component';
 
 describe('TransferredCo2DetailsComponent', () => {
-  let component: TransferredCo2DetailsComponent;
-  let fixture: ComponentFixture<TransferredCo2DetailsComponent>;
+  let component: PermitCalculationCategoryTransferredCo2DetailsComponent;
+  let fixture: ComponentFixture<PermitCalculationCategoryTransferredCo2DetailsComponent>;
   let page: Page;
   let store: PermitApplicationStore<PermitApplicationState>;
   let router: Router;
@@ -28,7 +26,7 @@ describe('TransferredCo2DetailsComponent', () => {
     taskKey: 'monitoringApproaches.CALCULATION_CO2.sourceStreamCategoryAppliedTiers',
   });
 
-  class Page extends BasePage<TransferredCo2DetailsComponent> {
+  class Page extends BasePage<PermitCalculationCategoryTransferredCo2DetailsComponent> {
     set emitterId(value: string) {
       this.setInputValue('#emitterId', value);
     }
@@ -49,7 +47,7 @@ describe('TransferredCo2DetailsComponent', () => {
   }
 
   const createComponent = () => {
-    fixture = TestBed.createComponent(TransferredCo2DetailsComponent);
+    fixture = TestBed.createComponent(PermitCalculationCategoryTransferredCo2DetailsComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
     router = TestBed.inject(Router);
@@ -60,7 +58,7 @@ describe('TransferredCo2DetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CalculationModule, RouterTestingModule],
+      imports: [PermitCalculationCategoryTransferredCo2DetailsComponent],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: ActivatedRouteSnapshotStub, useValue: activatedRoute },
@@ -86,6 +84,7 @@ describe('TransferredCo2DetailsComponent', () => {
           CALCULATION_CO2_Carbon_Content: [false],
           CALCULATION_CO2_Conversion_Factor: [false],
           CALCULATION_CO2_Biomass_Fraction: [false],
+          CALCULATION_CO2_Category_Tier: [false],
         }),
       );
     });
@@ -157,11 +156,13 @@ describe('TransferredCo2DetailsComponent', () => {
             CALCULATION_CO2_Carbon_Content: [false],
             CALCULATION_CO2_Conversion_Factor: [false],
             CALCULATION_CO2_Biomass_Fraction: [false],
+            CALCULATION_CO2_Category_Tier: [false],
+            CALCULATION_CO2: [false],
           },
         ),
       );
 
-      expect(navigateSpy).toHaveBeenCalledWith(['../summary'], {
+      expect(navigateSpy).toHaveBeenCalledWith(['../../'], {
         relativeTo: route,
         state: { notification: true },
       });

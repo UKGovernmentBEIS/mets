@@ -1,34 +1,30 @@
 import { HttpResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
-import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
-import { PermitApplicationState } from '@permit-application/store/permit-application.state';
-import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 import { mockPostBuild, mockState, mockStateBuild } from '@permit-application/testing/mock-state';
 import { PermitIssuanceStore } from '@permit-issuance/store/permit-issuance.store';
-import { SharedModule } from '@shared/shared.module';
 import { ActivatedRouteStub, asyncData, BasePage, mockClass } from '@testing';
 
 import { RequestTaskAttachmentsHandlingService, TasksService } from 'pmrv-api';
 
-import { MmpFlowDiagramComponent } from './mmp-flow-diagram.component';
+import { PermitMmpFlowDiagramComponent } from './mmp-flow-diagram.component';
 
 describe('MmpFlowDiagramComponent', () => {
   let page: Page;
   let store: PermitApplicationStore<PermitApplicationState>;
-  let component: MmpFlowDiagramComponent;
+  let component: PermitMmpFlowDiagramComponent;
   let activatedRoute: ActivatedRoute;
   let router: Router;
-  let fixture: ComponentFixture<MmpFlowDiagramComponent>;
+  let fixture: ComponentFixture<PermitMmpFlowDiagramComponent>;
 
   const attachmentService = mockClass(RequestTaskAttachmentsHandlingService);
   const route = new ActivatedRouteStub({}, {}, { permitTask: 'monitoringMethodologyPlans' });
 
-  class Page extends BasePage<MmpFlowDiagramComponent> {
+  class Page extends BasePage<PermitMmpFlowDiagramComponent> {
     set fileValue(value: File[]) {
       this.setInputValue('input[type="file"]', value);
     }
@@ -47,7 +43,7 @@ describe('MmpFlowDiagramComponent', () => {
 
   const tasksService = mockClass(TasksService);
   const createComponent = () => {
-    fixture = TestBed.createComponent(MmpFlowDiagramComponent);
+    fixture = TestBed.createComponent(PermitMmpFlowDiagramComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
     activatedRoute = TestBed.inject(ActivatedRoute);
@@ -58,8 +54,7 @@ describe('MmpFlowDiagramComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MmpFlowDiagramComponent],
-      imports: [RouterTestingModule, SharedModule, SharedPermitModule],
+      imports: [PermitMmpFlowDiagramComponent],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
@@ -86,8 +81,7 @@ describe('MmpFlowDiagramComponent', () => {
             },
           },
           {
-            monitoringMethodologyPlans: [true],
-            mmpInstallationDescription: [false],
+            mmpInstallationDescription: [true],
           },
         ),
       );
@@ -137,8 +131,8 @@ describe('MmpFlowDiagramComponent', () => {
           },
           {
             ...mockState.permitSectionsCompleted,
-            monitoringMethodologyPlans: [true],
-            mmpInstallationDescription: [false],
+            mmpInstallationDescription: [true],
+            MMP_INSTALLATION_DESCRIPTION: [false],
           },
         ),
       );

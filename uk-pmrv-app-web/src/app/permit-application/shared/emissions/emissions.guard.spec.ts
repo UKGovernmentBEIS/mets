@@ -1,9 +1,11 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
+import { Router, UrlSegment, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom, Observable } from 'rxjs';
+
+import { ActivatedRouteSnapshotStub } from '@testing';
 
 import {
   MeasurementOfCO2EmissionPointCategoryAppliedTier,
@@ -22,8 +24,14 @@ describe('EmissionsGuard', () => {
   let store: PermitApplicationStore<PermitApplicationState>;
 
   const taskKeys = ['MEASUREMENT_N2O', 'MEASUREMENT_CO2'];
-  const activatedRouteSnapshot = new ActivatedRouteSnapshot();
-  activatedRouteSnapshot.params = { taskId: 276, index: 0 };
+
+  const activatedRouteSnapshot = new ActivatedRouteSnapshotStub({
+    taskId: '276',
+    index: 0,
+  });
+  Object.defineProperty(activatedRouteSnapshot, 'pathFromRoot', {
+    value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('276', {})] }],
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -49,7 +57,9 @@ describe('EmissionsGuard', () => {
     jest.spyOn(router, 'getCurrentNavigation').mockReturnValue({ extras: { state: { changing: false } } } as any);
 
     for (const taskKey of taskKeys) {
-      activatedRouteSnapshot.data = { taskKey };
+      Object.defineProperty(activatedRouteSnapshot, 'data', {
+        value: { taskKey },
+      });
 
       store.setState(
         mockStateBuild(
@@ -82,7 +92,10 @@ describe('EmissionsGuard', () => {
     const taskKeys = ['MEASUREMENT_N2O', 'MEASUREMENT_CO2'];
 
     for (const taskKey of taskKeys) {
-      activatedRouteSnapshot.data = { taskKey };
+      Object.defineProperty(activatedRouteSnapshot, 'data', {
+        value: { taskKey },
+      });
+
       store.setState(
         mockStateBuild(
           {
@@ -130,7 +143,9 @@ describe('EmissionsGuard', () => {
     jest.spyOn(router, 'getCurrentNavigation').mockReturnValue({ extras: { state: { changing: false } } } as any);
 
     for (const taskKey of taskKeys) {
-      activatedRouteSnapshot.data = { taskKey };
+      Object.defineProperty(activatedRouteSnapshot, 'data', {
+        value: { taskKey },
+      });
 
       store.setState(
         mockStateBuild({
@@ -174,7 +189,9 @@ describe('EmissionsGuard', () => {
     jest.spyOn(router, 'getCurrentNavigation').mockReturnValue({ extras: { state: { changing: false } } } as any);
 
     for (const taskKey of taskKeys) {
-      activatedRouteSnapshot.data = { taskKey };
+      Object.defineProperty(activatedRouteSnapshot, 'data', {
+        value: { taskKey },
+      });
 
       const urlFragment = taskKey === 'MEASUREMENT_CO2' ? 'measurement' : 'nitrous-oxide';
 
@@ -224,7 +241,9 @@ describe('EmissionsGuard', () => {
   it('should redirect to summary if task is complete and not changing', async () => {
     jest.spyOn(router, 'getCurrentNavigation').mockReturnValue({ extras: { state: { changing: false } } } as any);
     for (const taskKey of taskKeys) {
-      activatedRouteSnapshot.data = { taskKey };
+      Object.defineProperty(activatedRouteSnapshot, 'data', {
+        value: { taskKey },
+      });
 
       const urlFragment = taskKey === 'MEASUREMENT_CO2' ? 'measurement' : 'nitrous-oxide';
       store.setState(

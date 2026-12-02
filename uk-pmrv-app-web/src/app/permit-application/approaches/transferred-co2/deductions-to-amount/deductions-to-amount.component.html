@@ -1,17 +1,15 @@
 <app-permit-task
-  [breadcrumb]="[{ text: 'TRANSFERRED_CO2_N2O' | monitoringApproachDescription, link: ['transferred-co2'] }]"
->
+  [breadcrumb]="[{ text: 'TRANSFERRED_CO2_N2O' | monitoringApproachDescription, link: ['transferred-co2'] }]">
   <app-wizard-step
     (formSubmit)="onSubmit()"
     [formGroup]="form"
     submitText="Confirm and complete"
     [caption]="'TRANSFERRED_CO2_N2O' | monitoringApproachDescription"
     [heading]="taskKey$ | async | i18nSelect: headingMap"
-    [hideSubmit]="(store.isEditable$ | async) === false"
-  >
+    [hideSubmit]="(store.isEditable$ | async) === false">
     <app-boolean-radio-group controlName="exist" legend="Is any part of the transferred gas generated from biomass?">
       <div govukConditionalContent>
-        <app-procedure-form formGroupName="procedureForm">
+        <app-permit-procedure-form formGroupName="procedureForm">
           <ng-container [ngSwitch]="taskKey$ | async">
             <ng-container *ngSwitchCase="'monitoringApproaches.TRANSFERRED_CO2_N2O.deductionsToAmountOfTransferredCO2'">
               <div class="govuk-body">
@@ -32,13 +30,12 @@
               </div>
             </ng-container>
           </ng-container>
-        </app-procedure-form>
+        </app-permit-procedure-form>
       </div>
     </app-boolean-radio-group>
   </app-wizard-step>
 
   <app-approach-return-link
     [parentTitle]="'TRANSFERRED_CO2_N2O' | monitoringApproachDescription"
-    reviewGroupUrl="transferred-co2"
-  ></app-approach-return-link>
+    reviewGroupUrl="transferred-co2"></app-approach-return-link>
 </app-permit-task>

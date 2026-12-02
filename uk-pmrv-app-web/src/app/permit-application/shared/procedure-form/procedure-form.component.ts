@@ -10,13 +10,13 @@ import { GroupBuilderConfig } from '../../../shared/types';
 
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
-  selector: 'app-procedure-form',
+  selector: 'app-permit-procedure-form',
   standalone: false,
   templateUrl: './procedure-form.component.html',
   providers: [existingControlContainer],
   viewProviders: [existingControlContainer],
 })
-export class ProcedureFormComponent {
+export class PermitProcedureFormComponent {
   static controlsFactory(procedure: ProcedureForm, disabled = false): GroupBuilderConfig<ProcedureForm> {
     return {
       procedureDescription: new UntypedFormControl({ value: procedure?.procedureDescription ?? null, disabled }, [

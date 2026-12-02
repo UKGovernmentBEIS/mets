@@ -1,23 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideRouter } from '@angular/router';
 
-import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
-import { PermitApplicationState } from '@permit-application/store/permit-application.state';
-import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 import { mockStateBuild } from '@permit-application/testing/mock-state';
 import { PermitIssuanceStore } from '@permit-issuance/store/permit-issuance.store';
-import { SharedModule } from '@shared/shared.module';
 import { BasePage } from '@testing';
 
-import { ConnectionsComponent } from './connections.component';
+import { PermitMmpConnectionsComponent } from './connections.component';
 
 describe('ConnectionsComponent', () => {
-  let component: ConnectionsComponent;
-  let fixture: ComponentFixture<ConnectionsComponent>;
+  let component: PermitMmpConnectionsComponent;
+  let fixture: ComponentFixture<PermitMmpConnectionsComponent>;
   let page: Page;
   let store: PermitApplicationStore<PermitApplicationState>;
 
-  class Page extends BasePage<ConnectionsComponent> {
+  class Page extends BasePage<PermitMmpConnectionsComponent> {
     get submitButton() {
       return Array.from(this.queryAll<HTMLButtonElement>('button[type="button"]')).find(
         (button) => button.textContent.trim() === 'Continue',
@@ -39,19 +36,19 @@ describe('ConnectionsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ConnectionsComponent],
-      imports: [RouterTestingModule, SharedModule, SharedPermitModule],
+      imports: [PermitMmpConnectionsComponent],
       providers: [
         {
           provide: PermitApplicationStore,
           useExisting: PermitIssuanceStore,
         },
+        provideRouter([]),
       ],
     }).compileComponents();
   });
 
   const createComponent = () => {
-    fixture = TestBed.createComponent(ConnectionsComponent);
+    fixture = TestBed.createComponent(PermitMmpConnectionsComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
     fixture.detectChanges();
@@ -148,7 +145,7 @@ describe('ConnectionsComponent', () => {
           'Import: something entering the boundaries of your installation',
           'Change flow direction',
           '123',
-          'Change installation ID used in the registry',
+          'Change  installation ID used in the registry',
           '1',
           'Change name of contact person',
           '1@1',

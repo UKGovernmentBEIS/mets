@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { Router, UrlSegment } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom } from 'rxjs';
@@ -48,9 +48,17 @@ describe('AmendSummaryGuard', () => {
         },
       });
 
-      await expect(
-        firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '1', section: 'fuels' }))),
-      ).resolves.toEqual(TestBed.inject(Router).parseUrl('/permit-issuance/1/amend/fuels'));
+      const route0 = new ActivatedRouteSnapshotStub({
+        taskId: '1',
+        section: 'fuels',
+      });
+      Object.defineProperty(route0, 'pathFromRoot', {
+        value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('1', {})] }],
+      });
+
+      await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(
+        TestBed.inject(Router).parseUrl('/permit-issuance/1/amend/fuels'),
+      );
     });
 
     it('should activate if status is complete', async () => {
@@ -69,9 +77,15 @@ describe('AmendSummaryGuard', () => {
         },
       });
 
-      await expect(
-        firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '1', section: 'fuels' }))),
-      ).resolves.toEqual(true);
+      const route0 = new ActivatedRouteSnapshotStub({
+        taskId: '1',
+        section: 'fuels',
+      });
+      Object.defineProperty(route0, 'pathFromRoot', {
+        value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('1', {})] }],
+      });
+
+      await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(true);
     });
   });
 
@@ -109,9 +123,17 @@ describe('AmendSummaryGuard', () => {
         requestTaskType: 'PERMIT_VARIATION_APPLICATION_AMENDS_SUBMIT',
       });
 
-      await expect(
-        firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '1', section: 'about-variation' }))),
-      ).resolves.toEqual(TestBed.inject(Router).parseUrl('/permit-variation/1/amend/about-variation'));
+      const route0 = new ActivatedRouteSnapshotStub({
+        taskId: '1',
+        section: 'about-variation',
+      });
+      Object.defineProperty(route0, 'pathFromRoot', {
+        value: [{ url: [new UrlSegment('permit-variation', {})] }, { url: [new UrlSegment('1', {})] }],
+      });
+
+      await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(
+        TestBed.inject(Router).parseUrl('/permit-variation/1/amend/about-variation'),
+      );
     });
 
     it('should activate if variation and about the variation status is complete', async () => {
@@ -129,9 +151,15 @@ describe('AmendSummaryGuard', () => {
         requestTaskType: 'PERMIT_VARIATION_APPLICATION_AMENDS_SUBMIT',
       });
 
-      await expect(
-        firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '1', section: 'about-variation' }))),
-      ).resolves.toEqual(true);
+      const route0 = new ActivatedRouteSnapshotStub({
+        taskId: '1',
+        section: 'about-variation',
+      });
+      Object.defineProperty(route0, 'pathFromRoot', {
+        value: [{ url: [new UrlSegment('permit-variation', {})] }, { url: [new UrlSegment('1', {})] }],
+      });
+
+      await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(true);
     });
   });
 });

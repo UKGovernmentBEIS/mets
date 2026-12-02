@@ -65,7 +65,7 @@ describe('SummaryComponent', () => {
       'Change',
       'Test description',
       'Change',
-      '',
+      'Not providedNot provided',
       'Change',
       '1.1 tonnes CO2e',
       'Change',

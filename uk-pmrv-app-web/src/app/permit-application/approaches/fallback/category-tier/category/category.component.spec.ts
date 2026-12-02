@@ -13,7 +13,6 @@ import { PermitApplicationState } from '../../../../store/permit-application.sta
 import { PermitApplicationStore } from '../../../../store/permit-application.store';
 import { mockPermitApplyPayload } from '../../../../testing/mock-permit-apply-action';
 import { mockPostBuild, mockState, mockStateBuild } from '../../../../testing/mock-state';
-import { FallbackModule } from '../../fallback.module';
 import { CategoryComponent } from './category.component';
 
 describe('CategoryComponent', () => {
@@ -98,7 +97,7 @@ describe('CategoryComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FallbackModule, RouterTestingModule],
+      imports: [RouterTestingModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: ActivatedRouteSnapshotStub, useValue: activatedRoute },
@@ -139,13 +138,13 @@ describe('CategoryComponent', () => {
 
       page.annualEmittedCO2Tonnes = '5000';
 
-      tasksService.processRequestTaskAction.mockReturnValueOnce(of({}));
+      tasksService.processRequestTaskAction.mockReturnValue(of({}));
       const navigateSpy = jest.spyOn(router, 'navigate');
       page.submitButton.click();
       fixture.detectChanges();
 
       expect(page.errorSummary).toBeFalsy();
-      expect(tasksService.processRequestTaskAction).toHaveBeenCalledTimes(1);
+      expect(tasksService.processRequestTaskAction).toHaveBeenCalledTimes(2);
       expect(tasksService.processRequestTaskAction).toHaveBeenCalledWith(
         mockPostBuild(
           {
@@ -170,14 +169,14 @@ describe('CategoryComponent', () => {
           },
           {
             ...mockState.permitSectionsCompleted,
-            FALLBACK_Category: [true],
+            FALLBACK_Category: [false],
           },
         ),
       );
 
       expect(navigateSpy).toHaveBeenCalledWith(['summary'], {
         relativeTo: route,
-        state: { notification: true },
+        state: { notification: false },
       });
     });
   });
@@ -229,17 +228,18 @@ describe('CategoryComponent', () => {
       page.annualEmittedCO2Tonnes = sourceStreamCategory.annualEmittedCO2Tonnes.toString();
       page.categoryType = sourceStreamCategory.categoryType;
 
-      tasksService.processRequestTaskAction.mockReturnValueOnce(of({}));
+      tasksService.processRequestTaskAction.mockReturnValue(of({}));
       const navigateSpy = jest.spyOn(router, 'navigate');
       page.submitButton.click();
       fixture.detectChanges();
 
       expect(page.errorSummary).toBeFalsy();
-      expect(tasksService.processRequestTaskAction).toHaveBeenCalledTimes(1);
+      expect(tasksService.processRequestTaskAction).toHaveBeenCalledTimes(2);
       expect(tasksService.processRequestTaskAction).toHaveBeenCalledWith(
         mockPostBuild(
           {
             ...store.permit,
+
             monitoringApproaches: {
               ...store.permit.monitoringApproaches,
               FALLBACK: {
@@ -250,14 +250,15 @@ describe('CategoryComponent', () => {
           },
           {
             ...mockPermitApplyPayload.permitSectionsCompleted,
-            FALLBACK_Category: [true],
+            FALLBACK_Category: [false],
+            FALLBACK: [false],
           },
         ),
       );
 
       expect(navigateSpy).toHaveBeenCalledWith(['summary'], {
         relativeTo: route,
-        state: { notification: true },
+        state: { notification: false },
       });
     });
   });

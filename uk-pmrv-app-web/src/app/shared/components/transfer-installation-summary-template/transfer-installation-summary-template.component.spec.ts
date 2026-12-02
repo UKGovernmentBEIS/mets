@@ -18,7 +18,8 @@ describe('TransferInstallationSummaryTemplateComponent', () => {
   @Component({
     standalone: false,
     template: `
-      <app-transfer-installation-summary-template [transfer]="transfer"></app-transfer-installation-summary-template>
+      <app-permit-transfer-installation-summary-template
+        [data]="transfer"></app-permit-transfer-installation-summary-template>
     `,
   })
   class TestComponent {
@@ -59,11 +60,10 @@ describe('TransferInstallationSummaryTemplateComponent', () => {
         Array.from(dl.querySelectorAll('dd')).map((el) => el.textContent.trim()),
       ),
     ).toEqual([
-      ['Yes'],
       [
-        'Exported out of our installation and used to produce precipitated calcium carbonate, in which the used CO2 is chemically bound',
+        'YesExported out of our installation and used to produce precipitated calcium carbonate, in which the used CO2 is chemically bound',
       ],
-      ['11111'],
+      ['Installation emitter ID: 11111'],
       ['test@mail.com'],
     ]);
 

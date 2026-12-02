@@ -1,0 +1,25 @@
+<div class="govuk-!-margin-bottom-9">
+  <div class="app-task-list__main-row app-task-list__items no-margin">
+    <h2 class="govuk-heading-m govuk-!-margin-bottom-2">{{ heading() }}</h2>
+    @if (!showContentInStatuses().includes(status())) {
+      <app-task-status-tag [status]="status()"></app-task-status-tag>
+    }
+  </div>
+  @if (!showContentInStatuses().includes(status())) {
+    <div class="summary-list--edge-border govuk-!-padding-bottom-2 govuk-!-font-size-19">
+      @if (isEditable()) {
+        <a [routerLink]="link()" govukLink [hidden-text]="heading()">
+          @if (status() !== 'needs review') {
+            Enter information
+          } @else {
+            Check information
+          }
+        </a>
+      }
+    </div>
+  } @else {
+    <div class="no-margin">
+      <ng-content></ng-content>
+    </div>
+  }
+</div>

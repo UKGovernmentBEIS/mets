@@ -1,6 +1,6 @@
 services:
   postgres-pmrv:
-    image: postgres
+    image: postgres:16.6-alpine
     volumes:
       - postgres-data-pmrv:/var/lib/postgresql/data
     environment:

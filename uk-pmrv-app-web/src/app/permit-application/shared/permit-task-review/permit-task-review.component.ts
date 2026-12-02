@@ -23,9 +23,10 @@ import { PermitApplicationStore } from '../../store/permit-application.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PermitTaskReviewComponent implements OnInit {
+  // TODO permit: delete this component after permit redesign
   @Input() notification: any;
   @Input() heading: string;
-  @Input() breadcrumb: true;
+  @Input() breadcrumb = true;
 
   returnLinkText$ = this.store.pipe(map((state) => this.parentLinkText(state)));
 

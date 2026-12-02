@@ -19,11 +19,8 @@ export class CountryService {
     return this.countries$;
   }
 
-  getCountry(code: string): Observable<Country> {
-    return this.countries$.pipe(
-      mergeMap((countries) => from(countries)),
-      first((country) => country.code === code),
-    );
+  getCountry(code: string): Observable<Country | undefined> {
+    return this.countries$.pipe(map((countries) => countries.find((country) => country.code === code)));
   }
 
   getCountryCode(name: string): Observable<Country['code']> {

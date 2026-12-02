@@ -95,7 +95,6 @@ describe('SubInstallationDetailsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [SubInstallationDetailsComponent],
       imports: [SharedModule, SharedPermitModule],
       providers: [
         provideRouter([]),

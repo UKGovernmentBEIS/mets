@@ -1,26 +1,24 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
+
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 
 import { MeasurementOfCO2MonitoringApproach, TasksService } from 'pmrv-api';
 
 import { ActivatedRouteStub, BasePage, mockClass } from '../../../../../testing';
 import { PermitIssuanceStore } from '../../../../permit-issuance/store/permit-issuance.store';
-import { PermitApplicationState } from '../../../store/permit-application.state';
-import { PermitApplicationStore } from '../../../store/permit-application.store';
 import { mockPermitApplyPayload } from '../../../testing/mock-permit-apply-action';
 import { mockPostBuild, mockState } from '../../../testing/mock-state';
-import { MeasurementModule } from '../measurement.module';
-import { DescriptionComponent } from './description.component';
+import { PermitMeasurementDescriptionComponent } from './description.component';
 
 describe('DescriptionComponent', () => {
   let page: Page;
   let router: Router;
   let store: PermitApplicationStore<PermitApplicationState>;
-  let component: DescriptionComponent;
-  let fixture: ComponentFixture<DescriptionComponent>;
+  let component: PermitMeasurementDescriptionComponent;
+  let fixture: ComponentFixture<PermitMeasurementDescriptionComponent>;
 
   const route = new ActivatedRouteStub(
     {},
@@ -29,7 +27,7 @@ describe('DescriptionComponent', () => {
   );
   const tasksService = mockClass(TasksService);
 
-  class Page extends BasePage<DescriptionComponent> {
+  class Page extends BasePage<PermitMeasurementDescriptionComponent> {
     get approachDescription() {
       return this.getInputValue('#approachDescription');
     }
@@ -54,7 +52,7 @@ describe('DescriptionComponent', () => {
   }
 
   const createComponent = () => {
-    fixture = TestBed.createComponent(DescriptionComponent);
+    fixture = TestBed.createComponent(PermitMeasurementDescriptionComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
     router = TestBed.inject(Router);
@@ -64,7 +62,7 @@ describe('DescriptionComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MeasurementModule, RouterTestingModule],
+      imports: [PermitMeasurementDescriptionComponent],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
@@ -129,11 +127,15 @@ describe('DescriptionComponent', () => {
               } as MeasurementOfCO2MonitoringApproach,
             },
           },
-          { ...mockPermitApplyPayload.permitSectionsCompleted, measurementDescription: [true] },
+          {
+            ...mockPermitApplyPayload.permitSectionsCompleted,
+            measurementDescription: [true],
+            MEASUREMENT_CO2: [false],
+          },
         ),
       );
 
-      expect(navigateSpy).toHaveBeenCalledWith(['summary'], {
+      expect(navigateSpy).toHaveBeenCalledWith(['../'], {
         relativeTo: route,
         state: { notification: true },
       });
@@ -189,11 +191,15 @@ describe('DescriptionComponent', () => {
               } as MeasurementOfCO2MonitoringApproach,
             },
           },
-          { ...mockPermitApplyPayload.permitSectionsCompleted, measurementDescription: [true] },
+          {
+            ...mockPermitApplyPayload.permitSectionsCompleted,
+            measurementDescription: [true],
+            MEASUREMENT_CO2: [false],
+          },
         ),
       );
 
-      expect(navigateSpy).toHaveBeenCalledWith(['summary'], {
+      expect(navigateSpy).toHaveBeenCalledWith(['../'], {
         relativeTo: route,
         state: { notification: true },
       });

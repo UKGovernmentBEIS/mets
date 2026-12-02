@@ -1,5 +1,8 @@
-import { ChangeDetectionStrategy, Component, Input, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, Input, input, OnInit } from '@angular/core';
 
+import { map, Observable, of } from 'rxjs';
+
+import { CountryService } from '@core/services/country.service';
 import { UserState } from '@core/store';
 
 import { CompanyProfileDTO, InstallationOperatorDetails } from 'pmrv-api';
@@ -13,29 +16,57 @@ import { CompanyProfileDTO, InstallationOperatorDetails } from 'pmrv-api';
 export class InstallationDetailsSummaryComponent implements OnInit {
   @Input() cssClass: string;
   @Input() installationOperatorDetails: InstallationOperatorDetails;
+  @Input() originalInstallationOperatorDetails: InstallationOperatorDetails;
   @Input() hideSubheadings = false;
   @Input() hasBorders = false;
 
-  @Input() companiesHouse: CompanyProfileDTO;
-  @Input() companiesHouseErrorMessage: string;
-  @Input() roleType: UserState['roleType'];
-  showCompaniesHouse = signal(false);
+  companiesHouse = input<CompanyProfileDTO | null>();
+  roleType = input<UserState['roleType'] | null>();
+  companiesHouseErrorMessage = input<string | null>();
+
+  showCompaniesHouse = computed(() => {
+    const role = this.roleType();
+    const cHouse = this.companiesHouse();
+    if (role === 'REGULATOR' && cHouse && this.installationOperatorDetails.companyReferenceNumber) {
+      return true;
+    } else {
+      return false;
+    }
+  });
 
   installationLocation: any;
+  originalInstallationLocation: any;
+  currentCountry$!: Observable<string>;
+  previousCountry$!: Observable<string>;
+  currentOperatorCountry$!: Observable<string>;
+  previousOperatorCountry$!: Observable<string>;
 
   ngOnInit(): void {
     this.installationLocation = {
-      ...this.installationOperatorDetails.installationLocation,
+      ...this.installationOperatorDetails?.installationLocation,
+    };
+    this.originalInstallationLocation = {
+      ...this.originalInstallationOperatorDetails?.installationLocation,
     };
 
-    if (
-      this.roleType === 'REGULATOR' &&
-      this.companiesHouse &&
-      this.installationOperatorDetails.companyReferenceNumber
-    ) {
-      this.showCompaniesHouse.set(true);
-    } else {
-      this.showCompaniesHouse.set(false);
-    }
+    this.currentCountry$ = this.countryService
+      .getCountry(this.installationLocation.address?.country)
+      .pipe(map((country) => country.name));
+    this.previousCountry$ = this.originalInstallationLocation?.address?.country
+      ? this.countryService
+          .getCountry(this.originalInstallationLocation?.address?.country)
+          .pipe(map((country) => country.name))
+      : of(null);
+
+    this.currentOperatorCountry$ = this.countryService
+      .getCountry(this.installationOperatorDetails.operatorDetailsAddress.country)
+      .pipe(map((country) => country.name));
+    this.previousOperatorCountry$ = this.originalInstallationOperatorDetails?.operatorDetailsAddress?.country
+      ? this.countryService
+          .getCountry(this.originalInstallationOperatorDetails?.operatorDetailsAddress?.country)
+          .pipe(map((country) => country.name))
+      : of(null);
   }
+
+  constructor(private readonly countryService: CountryService) {}
 }

@@ -1,20 +1,22 @@
+import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { first, map, switchMap, withLatestFrom } from 'rxjs';
 
 import { PendingRequestService } from '@core/guards/pending-request.service';
 import { PendingRequest } from '@core/interfaces/pending-request.interface';
+import { EmissionPointCategoryNamePipe } from '@permit-application/shared/pipes/emission-point-category-name.pipe';
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
+import { PageHeadingComponent } from '@shared/page-heading/page-heading.component';
+
+import { ButtonDirective, LinkDirective } from 'govuk-components';
 
 import { MeasurementOfCO2MonitoringApproach } from 'pmrv-api';
 
-import { PermitApplicationState } from '../../../../store/permit-application.state';
-import { PermitApplicationStore } from '../../../../store/permit-application.store';
-import { deleteReturnUrl } from '../../../approaches';
-
 @Component({
-  selector: 'app-category-tier-delete',
-  standalone: false,
+  selector: 'app-permit-measurement-category-tier-delete',
+  imports: [AsyncPipe, ButtonDirective, EmissionPointCategoryNamePipe, LinkDirective, PageHeadingComponent, RouterLink],
   templateUrl: './delete.component.html',
   styles: `
     .nowrap {
@@ -23,7 +25,7 @@ import { deleteReturnUrl } from '../../../approaches';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DeleteComponent implements PendingRequest {
+export class PermitMeasurementCategoryTierDeleteComponent implements PendingRequest {
   index$ = this.route.paramMap.pipe(map((paramMap) => Number(paramMap.get('index'))));
 
   constructor(
@@ -71,6 +73,9 @@ export class DeleteComponent implements PendingRequest {
               MEASUREMENT_CO2_Biomass_Fraction: state.permitSectionsCompleted.MEASUREMENT_CO2_Biomass_Fraction?.filter(
                 (_, i) => i !== index,
               ),
+              MEASUREMENT_CO2_Category_Tier: state.permitSectionsCompleted.MEASUREMENT_CO2_Category_Tier?.filter(
+                (_, i) => i !== index,
+              ),
             },
           }),
         ),
@@ -78,6 +83,6 @@ export class DeleteComponent implements PendingRequest {
         first(),
         this.pendingRequest.trackRequest(),
       )
-      .subscribe((state) => this.router.navigate([deleteReturnUrl(state, 'measurement')], { relativeTo: this.route }));
+      .subscribe(() => this.router.navigate(['../../../'], { relativeTo: this.route }));
   }
 }

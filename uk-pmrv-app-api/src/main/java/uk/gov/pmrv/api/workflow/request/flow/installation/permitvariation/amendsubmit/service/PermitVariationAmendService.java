@@ -57,6 +57,9 @@ public class PermitVariationAmendService {
             permitVariationRequestPayload,
             permitVariationApplicationAmendsSubmitRequestTaskPayload.getPermit().getMonitoringApproaches()
                 .getMonitoringApproaches().keySet());
+        permitReviewService.cleanUpDeprecatedMmpReviewGroupDecisions(
+            permitVariationRequestPayload,
+            permitVariationApplicationAmendsSubmitRequestTaskPayload.getPermit().getMonitoringMethodologyPlans());
 
         permitVariationRequestPayload.setPermitType(permitVariationApplicationAmendsSubmitRequestTaskPayload.getPermitType());
         permitVariationRequestPayload.setPermit(permitVariationApplicationAmendsSubmitRequestTaskPayload.getPermit());

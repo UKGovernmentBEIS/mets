@@ -16,15 +16,18 @@
             <dd govukSummaryListRowValue>
               <div class="pre-wrap">{{ note.payload.note }}</div>
               <div>
-                <app-summary-download-files [files]="getDownloadUrlFiles(note)"> </app-summary-download-files>
+                @if (getDownloadUrlFiles(note)?.length) {
+                  <app-summary-download-files [files]="getDownloadUrlFiles(note)"></app-summary-download-files>
+                }
               </div>
               <div>
                 <p class="govuk-caption-m">{{ note.submitter }}, {{ note.lastUpdatedOn | govukDate: 'datetime' }}</p>
               </div>
             </dd>
             <dd govukSummaryListRowActions>
-              <a routerLink="./notes/{{ note.id }}/edit" govukLink> Edit </a> &nbsp;
-              <a routerLink="./notes/{{ note.id }}/delete" govukLink> Delete </a>
+              <a routerLink="./notes/{{ note.id }}/edit" govukLink>Edit</a>
+              &nbsp;
+              <a routerLink="./notes/{{ note.id }}/delete" govukLink>Delete</a>
             </dd>
           </div>
         </dl>
@@ -34,7 +37,6 @@
       *ngIf="result.totalItems > pageSize"
       [count]="result.totalItems"
       (currentPageChange)="page$.next($event)"
-      [pageSize]="pageSize"
-    ></app-pagination>
+      [pageSize]="pageSize"></app-pagination>
   </ng-container>
 </ng-container>

@@ -4,6 +4,7 @@ import { DocumentFilenameAndDocumentType } from '@shared/interfaces/previewDocum
 import {
   PermitIssuanceApplicationReviewRequestTaskPayload,
   PreviewDocumentRequest,
+  RequestInfoDTO,
   RequestTaskActionProcessDTO,
   RequestTaskDTO,
 } from 'pmrv-api';
@@ -26,6 +27,16 @@ const letterDocumentTypes: PreviewDocumentRequest['documentType'][] = [
 ];
 
 const permitDocumentTypes: PreviewDocumentRequest['documentType'][] = ['PERMIT'];
+
+const competentAuthorityCodeMap: Record<RequestInfoDTO['competentAuthority'], string> = {
+  ENGLAND: 'E',
+  NORTHERN_IRELAND: 'N',
+  OPRED: 'D',
+  SCOTLAND: 'S',
+  WALES: 'W',
+};
+
+type PermitDomain = 'INSTALLATION' | 'AVIATION';
 
 export function getPreviewDocumentsInfo(
   taskActionType: RequestTaskActionProcessDTO['requestTaskActionType'] | RequestTaskDTO['type'],
@@ -146,4 +157,17 @@ function getFilename(documentType: PreviewDocumentRequest['documentType']) {
   } else if (permitDocumentTypes.includes(documentType)) {
     return permitPreview;
   }
+}
+
+export function buildPermitDownloadFilename(
+  competentAuthority: RequestInfoDTO['competentAuthority'],
+  domain: PermitDomain,
+  accountId: number,
+): string {
+  const countryCode = 'UK';
+  const authorityCode = competentAuthorityCodeMap[competentAuthority];
+  const domainCode = domain === 'AVIATION' ? 'AV' : 'IN';
+  const accountIdFormatted = String(accountId).padStart(5, '0');
+
+  return `${countryCode}-${authorityCode}-${domainCode}-${accountIdFormatted}`;
 }

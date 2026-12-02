@@ -1,38 +1,58 @@
 import { ChangeDetectorRef, Pipe, PipeTransform } from '@angular/core';
 
-import { catchError, EmptyError, of, take, tap } from 'rxjs';
+import { EmptyError, finalize, take } from 'rxjs';
 
 import { CountryService } from '../../core/services/country.service';
 
-// eslint-disable-next-line @angular-eslint/no-pipe-impure
 @Pipe({
   name: 'country',
   standalone: false,
+  // eslint-disable-next-line @angular-eslint/no-pipe-impure
+  pure: false,
 })
 export class CountryPipe implements PipeTransform {
-  private latestValue = '';
+  private readonly values = new Map<string, string>();
+  private readonly loading = new Set<string>();
 
   constructor(
     private readonly countryService: CountryService,
     private readonly changeDetectorRef: ChangeDetectorRef,
   ) {}
 
-  transform(value: string): string {
-    this.countryService
-      .getCountry(value)
-      .pipe(
-        tap((country) => (this.latestValue = country.name)),
-        take(1),
-        catchError((err) => {
-          if (err instanceof EmptyError) {
-            this.latestValue = 'Invalid country';
-          }
+  transform(code: string | null | undefined): string {
+    if (!code) {
+      return '';
+    }
 
-          return of('');
-        }),
-      )
-      .subscribe(() => this.changeDetectorRef.markForCheck());
+    const cachedValue = this.values.get(code);
 
-    return this.latestValue;
+    if (cachedValue !== undefined) {
+      return cachedValue;
+    }
+
+    if (!this.loading.has(code)) {
+      this.loading.add(code);
+
+      this.countryService
+        .getCountry(code)
+        .pipe(
+          take(1),
+          finalize(() => {
+            this.loading.delete(code);
+            this.changeDetectorRef.markForCheck();
+          }),
+        )
+        .subscribe({
+          next: (country) => {
+            this.values.set(code, country.name);
+          },
+          error: (error) => {
+            this.values.set(code, error instanceof EmptyError ? 'Invalid country' : '');
+          },
+        });
+    }
+
+    // Important: getCountry() may have emitted synchronously from shareReplay.
+    return this.values.get(code) ?? '';
   }
 }

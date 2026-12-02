@@ -122,6 +122,7 @@ describe('ElectricityFlowsComponent', () => {
           {
             monitoringMethodologyPlans: [true],
             mmpEnergyFlows: [false],
+            MMP_ENERGY_FLOWS: [false],
           },
         ),
       );
@@ -176,7 +177,8 @@ describe('ElectricityFlowsComponent', () => {
           {
             ...mockState.permitSectionsCompleted,
             monitoringMethodologyPlans: [true],
-            mmpEnergyFlows: [false],
+            mmpEnergyFlows: [true],
+            MMP_ENERGY_FLOWS: [false],
           },
         ),
       );
@@ -184,6 +186,7 @@ describe('ElectricityFlowsComponent', () => {
       expect(navigateSpy).toHaveBeenCalledTimes(1);
       expect(navigateSpy).toHaveBeenCalledWith(['../summary'], {
         relativeTo: activatedRoute,
+        state: { notification: true },
       });
     });
   });

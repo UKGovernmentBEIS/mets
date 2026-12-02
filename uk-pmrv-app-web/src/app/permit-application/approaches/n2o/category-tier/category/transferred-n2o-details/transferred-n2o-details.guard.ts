@@ -20,13 +20,22 @@ export class TransferredN2ODetailsGuard {
       map((state) => {
         const index = Number(route.paramMap.get('index'));
         const taskId = Number(route.paramMap.get('taskId'));
+        const baseUrl = this.getUrlUntilTaskId(route, taskId);
         const tiers = (state.permit.monitoringApproaches.MEASUREMENT_N2O as MeasurementOfN2OMonitoringApproach)
           ?.emissionPointCategoryAppliedTiers;
         return (
           tiers[index]?.emissionPointCategory?.transfer?.entryAccountingForTransfer ||
-          this.router.parseUrl(`/${this.store.urlRequestType}/${taskId}/nitrous-oxide/category-tier/${index}/category`)
+          this.router.parseUrl(`/${baseUrl}/nitrous-oxide/category-tier/${index}/category`)
         );
       }),
     );
+  }
+
+  getUrlUntilTaskId(route: ActivatedRouteSnapshot, taskId: string | number): string {
+    const segments = route.pathFromRoot.flatMap((snapshot) => snapshot.url).map((segment) => segment.path);
+
+    const taskIdPosition = segments.indexOf(taskId.toString());
+
+    return `/${segments.slice(0, taskIdPosition + 1).join('/')}`;
   }
 }

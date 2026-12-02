@@ -1,34 +1,45 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, input, Output } from '@angular/core';
 
 import { combineLatest, first, map, Observable } from 'rxjs';
 
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 import { TaskItemStatus } from '@shared/task-list/task-list.interface';
 
 import { PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload, UIConfigurationService } from 'pmrv-api';
 
 import { findAmendedGroupsByReviewGroups } from '../../amend/amend';
-import { PermitApplicationState } from '../../store/permit-application.state';
-import { PermitApplicationStore } from '../../store/permit-application.store';
 import { PermitAmendGroup } from '../types/amend.permit.type';
+import { getSectionStatus } from '../utils';
 import { amendRequestTaskTypes, permitTypeMap } from '../utils/permit';
 
 @Component({
-  selector: 'app-sections',
+  selector: 'app-permit-sections',
   standalone: false,
   templateUrl: './sections.component.html',
+  styles: `
+    ol {
+      padding-inline-start: 0px;
+      list-style-type: none;
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SectionsComponent {
-  @Input() hideSubmit: boolean;
-  @Input() submitLabel = 'Submit';
-  @Input() submitButtonLabel = 'Check & submit';
-  @Input() isSubmitDisabled: boolean;
-  @Input() submitLink: string;
-  @Input() submitLinkText: string;
-  @Input() submitLinkStatus: TaskItemStatus;
+  readonly hideSubmit = input<boolean>();
+  readonly submitLabel = input('Submit');
+  readonly submitButtonLabel = input('Check & submit');
+  readonly isSubmitDisabled = input<boolean>();
+  readonly submitLink = input<string>();
+  readonly submitLinkText = input<string>();
+  readonly submitLinkStatus = input<TaskItemStatus>();
+  readonly isReview = input<boolean>(false);
 
   @Output() readonly submitApplication = new EventEmitter();
 
+  private readonly uiConfigurationService = inject(UIConfigurationService);
+  readonly store = inject(PermitApplicationStore<PermitApplicationState>);
+
+  sectionStatus = getSectionStatus;
   isTaskTypeAmendsSubmit$ = this.store.pipe(
     map((state) => state.requestTaskType),
     map((requestTaskType) => amendRequestTaskTypes.includes(requestTaskType)),
@@ -53,20 +64,11 @@ export class SectionsComponent {
   showMMPTasks$ = combineLatest([this.store, this.uiConfigurationService.getUIConfiguration()]).pipe(
     map(([state, uiConfiguration]) => {
       const digitizedMMP = uiConfiguration.features?.['digitized-mmp'];
-      return (
-        state.permit?.monitoringMethodologyPlans?.exist &&
-        digitizedMMP &&
-        !!state?.permitSectionsCompleted?.monitoringMethodologyPlans?.[0]
-      );
+      return state.permit?.monitoringMethodologyPlans?.exist && digitizedMMP;
     }),
   );
 
   isTask$: Observable<boolean> = this.store.pipe(map((state) => state.isRequestTask));
 
   digitizedPlans$ = this.store.pipe(map((state) => state.permit?.monitoringMethodologyPlans?.digitizedPlan));
-
-  constructor(
-    readonly store: PermitApplicationStore<PermitApplicationState>,
-    readonly uiConfigurationService: UIConfigurationService,
-  ) {}
 }

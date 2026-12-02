@@ -1,5 +1,8 @@
 <ng-container
-  *ngIf="(isEditable$ | async) && canEdit && (isOnEditState || (isOnEditByDefaultState$ | async)); else viewDecision">
+  *ngIf="
+    (isEditable$ | async) && canEdit() && (isOnEditState() || (isOnEditByDefaultState$ | async));
+    else viewDecision
+  ">
   <form (ngSubmit)="onSubmit()" [formGroup]="form">
     <govuk-error-summary *ngIf="isSummaryDisplayed$ | async" [form]="form"></govuk-error-summary>
     <h2 class="govuk-heading-m">What is your decision on the information submitted?</h2>
@@ -40,7 +43,8 @@
               <div
                 govuk-textarea
                 [maxLength]="10000"
-                formControlName="reason" class="govuk-!-margin-bottom-6"
+                formControlName="reason"
+                class="govuk-!-margin-bottom-6"
                 [isLabelHidden]="true"
                 [label]="`Required change ${i + 1}`"></div>
 
@@ -76,19 +80,25 @@
 </ng-container>
 
 <ng-template #viewDecision>
-  <app-summary-header
-    class="govuk-heading-m"
-    (changeClick)="isOnEditState = true"
-    [changeRoute]="(isEditable$ | async) && canEdit ? '.' : null">
-    Decision Summary
-  </app-summary-header>
-  <dl
-    govuk-summary-list
-    class="govuk-summary-list--no-border summary-list--edge-border"
-    *ngIf="reviewGroupDecision ? reviewGroupDecision : (groupKey | reviewGroup | async) as reviewDecision">
+  <h2 app-summary-header class="govuk-heading-m">Decision Summary</h2>
+  @let reviewDecision = reviewGroupDecision() ?? newReviewGroupDecision() ?? (groupKey() | reviewGroup | async);
+
+  <dl govuk-summary-list class="govuk-summary-list--no-border summary-list--edge-border">
     <div govukSummaryListRow>
       <dt govukSummaryListRowKey>Decision status</dt>
       <dd govukSummaryListRowValue>{{ reviewDecision.type | reviewGroupDecision }}</dd>
+      <dd govukSummaryListRowActions>
+        @if ((isEditable$ | async) && canEdit()) {
+          <a
+            govukLink
+            (click)="changeEditState()"
+            hidden-text="decision status"
+            tabindex="0"
+            (keydown)="changeEditState($event)">
+            Change
+          </a>
+        }
+      </dd>
     </div>
 
     <ng-container *ngIf="$any(reviewDecision).details?.requiredChanges?.length > 0">
@@ -115,12 +125,36 @@
             <br *ngIf="!isLast" />
           </ng-container>
         </dd>
+        <dd govukSummaryListRowActions>
+          @if ((isEditable$ | async) && canEdit()) {
+            <a
+              govukLink
+              (click)="changeEditState()"
+              hidden-text="decision status"
+              tabindex="0"
+              (keydown)="changeEditState($event)">
+              Change
+            </a>
+          }
+        </dd>
       </div>
     </ng-container>
 
     <div govukSummaryListRow *ngIf="reviewDecision?.details?.notes">
       <dt govukSummaryListRowKey>Notes</dt>
       <dd class="pre-wrap" govukSummaryListRowValue>{{ reviewDecision.details.notes }}</dd>
+      <dd govukSummaryListRowActions>
+        @if ((isEditable$ | async) && canEdit()) {
+          <a
+            govukLink
+            (click)="changeEditState()"
+            hidden-text="decision status"
+            tabindex="0"
+            (keydown)="changeEditState($event)">
+            Change
+          </a>
+        }
+      </dd>
     </div>
   </dl>
 </ng-template>

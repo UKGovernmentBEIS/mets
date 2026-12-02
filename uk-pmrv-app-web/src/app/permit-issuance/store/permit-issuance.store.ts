@@ -24,8 +24,12 @@ import { catchTaskReassignedBadRequest } from '../../error/business-errors';
 import { catchNotFoundRequest, ErrorCode } from '../../error/not-found-error';
 import { constructAmendTaskStatusKey } from '../../permit-application/amend/amend';
 import { ReviewDeterminationStatus } from '../../permit-application/review/types/review.permit.type';
-import { findReviewGroupByTaskKey, resolveDeterminationStatus } from '../../permit-application/review/utils/review';
-import { mandatoryReviewGroups } from '../../permit-application/review/utils/review.permit';
+import {
+  addNewMmpSectionsForReview,
+  findReviewGroupByTaskKey,
+  resolveDeterminationStatus,
+} from '../../permit-application/review/utils/review';
+import { mandatoryReviewGroups, mmpReviewGroupsTasks } from '../../permit-application/review/utils/review.permit';
 import { AmendGroup } from '../../permit-application/shared/types/amend.global.type';
 import { PermitAmendGroup } from '../../permit-application/shared/types/amend.permit.type';
 import { Path, TaskKey } from '../../permit-application/shared/types/permit-task.type';
@@ -81,7 +85,9 @@ export class PermitIssuanceStore<
   }
 
   override getApplyForHeader(): string {
-    return 'Apply for a permit';
+    return this.getValue().requestTaskType === 'PERMIT_ISSUANCE_APPLICATION_AMENDS_SUBMIT'
+      ? 'Amend your permit application'
+      : 'Apply for a permit';
   }
 
   override getReturnForAmendHeader(): string {
@@ -134,14 +140,21 @@ export class PermitIssuanceStore<
   override isDeterminationGrantButtonDisplayed$(): Observable<boolean> {
     return this.pipe(
       map((state) => {
-        const groups = mandatoryReviewGroups.concat(
+        let groups = mandatoryReviewGroups.concat(
           Object.keys(state.permit.monitoringApproaches) as Array<
             PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
           >,
         );
+        if (state.features?.['digitized-mmp'] && state?.permit?.monitoringMethodologyPlans?.exist) {
+          groups = groups.concat(
+            Object.keys(mmpReviewGroupsTasks) as Array<
+              PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
+            >,
+          );
+        }
         return (
-          groups.every((mg) => state.reviewSectionsCompleted[mg]) &&
-          groups.every((mg) => state.reviewGroupDecisions[mg]?.type === 'ACCEPTED')
+          groups.every((mg) => addNewMmpSectionsForReview(state, mg).reviewSectionsCompleted) &&
+          groups.every((mg) => addNewMmpSectionsForReview(state, mg).reviewGroupDecisions?.type === 'ACCEPTED')
         );
       }),
     );
@@ -150,16 +163,25 @@ export class PermitIssuanceStore<
   override isDeterminationRejectButtonDisplayed$(): Observable<boolean> {
     return this.pipe(
       map((state) => {
-        const groups = mandatoryReviewGroups.concat(
+        let groups = mandatoryReviewGroups.concat(
           Object.keys(state.permit.monitoringApproaches) as Array<
             PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
           >,
         );
+        if (state.features?.['digitized-mmp'] && state?.permit?.monitoringMethodologyPlans?.exist) {
+          groups = groups.concat(
+            Object.keys(mmpReviewGroupsTasks) as Array<
+              PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
+            >,
+          );
+        }
         return (
-          groups.every((mg) => state.reviewSectionsCompleted[mg]) &&
-          groups.every((mg) => !!state.reviewGroupDecisions[mg]?.type) &&
-          groups.some((mg) => state.reviewGroupDecisions[mg]?.type === 'REJECTED') &&
-          !groups.some((mg) => state.reviewGroupDecisions[mg]?.type === 'OPERATOR_AMENDS_NEEDED')
+          groups.every((mg) => addNewMmpSectionsForReview(state, mg).reviewSectionsCompleted) &&
+          groups.every((mg) => !!addNewMmpSectionsForReview(state, mg).reviewGroupDecisions?.type) &&
+          groups.some((mg) => addNewMmpSectionsForReview(state, mg).reviewGroupDecisions?.type === 'REJECTED') &&
+          !groups.some(
+            (mg) => addNewMmpSectionsForReview(state, mg).reviewGroupDecisions?.type === 'OPERATOR_AMENDS_NEEDED',
+          )
         );
       }),
     );
@@ -215,11 +237,18 @@ export class PermitIssuanceStore<
     return this.pipe(
       first(),
       switchMap((state) => {
-        const reviewGroups = mandatoryReviewGroups.concat(
+        let reviewGroups = mandatoryReviewGroups.concat(
           Object.keys(state.permit.monitoringApproaches) as Array<
             PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
           >,
         );
+        if (state.features?.['digitized-mmp'] && state?.permit?.monitoringMethodologyPlans?.exist) {
+          reviewGroups = reviewGroups.concat(
+            Object.keys(mmpReviewGroupsTasks) as Array<
+              PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
+            >,
+          );
+        }
 
         const areAllOtherReviewGroupsAccepted = reviewGroups
           .filter((mg) => mg !== groupKey)

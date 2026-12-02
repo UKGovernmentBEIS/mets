@@ -1,7 +1,4 @@
-<app-permit-task
-  reviewGroupTitle="Monitoring methodology"
-  reviewGroupUrl="monitoring-methodology-plan"
-  [breadcrumb]="true">
+<app-permit-task returnLink="../../">
   <app-wizard-step
     (formSubmit)="onSubmit()"
     [formGroup]="form"
@@ -27,9 +24,4 @@
       label="Methods to assign parts of installations and their emissions to sub-installations"
       [isLabelHidden]="true"></div>
   </app-wizard-step>
-
-  <app-list-return-link
-    reviewGroupTitle="Monitoring methodology"
-    reviewGroupUrl="monitoring-methodology-plan"
-    [innerRoute]="true"></app-list-return-link>
 </app-permit-task>

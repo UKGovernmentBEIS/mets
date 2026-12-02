@@ -1,7 +1,6 @@
 import { HttpResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
@@ -61,7 +60,7 @@ describe('UploadFileComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [UploadFileComponent],
-      imports: [RouterTestingModule, SharedModule, SharedPermitModule],
+      imports: [SharedModule, SharedPermitModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
@@ -139,44 +138,12 @@ describe('UploadFileComponent', () => {
           },
           {
             ...mockState.permitSectionsCompleted,
-            monitoringMethodologyPlans: [false],
+            monitoringMethodologyPlans: [true],
+            MONITORING_METHODOLOGY_PLAN: [false],
           },
         ),
       );
-      expect(navigateSpy).toHaveBeenCalledWith(['../answers'], { relativeTo: route });
-    });
-  });
-
-  describe('for existing monitoring methodology plan', () => {
-    beforeEach(() => {
-      store = TestBed.inject(PermitIssuanceStore);
-      store.setState(
-        mockStateBuild(
-          {
-            monitoringMethodologyPlans: {
-              exist: true,
-              plans: ['e227ea8a-778b-4208-9545-e108ea66c114'],
-            },
-          },
-          {
-            ...mockState.permitSectionsCompleted,
-            monitoringMethodologyPlans: [false],
-          },
-        ),
-      );
-    });
-
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('should create', () => {
-      expect(component).toBeTruthy();
-    });
-
-    it('should fill the form', () => {
-      expect(page.errorSummary).toBeFalsy();
-      expect(page.filesText).toHaveLength(1);
+      expect(navigateSpy).toHaveBeenCalledWith(['../summary'], { relativeTo: route, state: { notification: true } });
     });
   });
 });

@@ -63,13 +63,13 @@
       <ul app-task-item-list>
         <li
           app-task-item
-          link="transfer-details"
+          link="confirm-transfer-details"
           linkText="Confirm the transfer details"
           [status]="confirmTransferDetailsReviewStatus$ | async"></li>
       </ul>
 
-      <h2 class="govuk-heading-m">Permit details</h2>
-      <app-review-sections [statusResolverPipe]="statusResolverPipe"></app-review-sections>
+      <!-- <app-review-sections [statusResolverPipe]="statusResolverPipe"></app-review-sections> -->
+      <app-permit-sections [hideSubmit]="true" [isReview]="true"></app-permit-sections>
       <h2 class="govuk-heading-m">Decision</h2>
       <ul app-task-item-list>
         <li
@@ -104,6 +104,7 @@
       <app-preview-documents
         [taskId]="taskId$ | async"
         [previewDocuments]="previewDocuments$ | async"
+        [customDownloadFilename]="customDownloadFilename$ | async"
         linkFontSize="govuk-!-font-size-16"></app-preview-documents>
     </div>
   }

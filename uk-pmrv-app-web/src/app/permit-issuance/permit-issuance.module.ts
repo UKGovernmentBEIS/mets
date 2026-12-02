@@ -14,7 +14,7 @@ import { DecisionSummaryComponent } from './review/decision-summary/decision-sum
 import { ReviewGroupStatusPermitIssuancePipe } from './review/review-group-status-permit-issuance.pipe';
 import { ReviewSectionsContainerComponent } from './review/sections-container/review-sections-container.component';
 import { SectionsContainerComponent } from './sections-container/sections-container.component';
-import { SummaryComponent } from './summary/summary.component';
+import { PermitIssuanceSummaryComponent } from './summary/summary.component';
 
 @NgModule({
   imports: [PermitIssuanceRoutingModule, SharedModule, SharedPermitModule],
@@ -24,7 +24,7 @@ import { SummaryComponent } from './summary/summary.component';
     ReviewGroupStatusPermitIssuancePipe,
     ReviewSectionsContainerComponent,
     SectionsContainerComponent,
-    SummaryComponent,
+    PermitIssuanceSummaryComponent,
   ],
   providers: [
     {

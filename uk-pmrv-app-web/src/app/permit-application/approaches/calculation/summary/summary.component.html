@@ -1,0 +1,62 @@
+@let vm = this.vm();
+
+<app-permit-task [notification]="vm.notification">
+  <app-page-heading>Calculation of CO2</app-page-heading>
+
+  <app-permit-site-emissions></app-permit-site-emissions>
+
+  <app-summary-section-non-linear
+    heading="Calculation source stream categories"
+    [status]="vm.sourceStreamCategoriesStatus"
+    [showContentInStatuses]="['complete', 'in progress', 'needs review']"
+    link="./category-tier/0"
+    [isEditable]="vm.isEditable">
+    <app-permit-calculation-source-stream-categories-table
+      [isEditable]="vm.isEditable"
+      [data]="vm.calculation?.sourceStreamCategoryAppliedTiers"
+      [originalData]="
+        vm.originalCalculation?.sourceStreamCategoryAppliedTiers
+      "></app-permit-calculation-source-stream-categories-table>
+    @if (vm.isEditable) {
+      <button
+        govukSecondaryButton
+        [routerLink]="['./', 'category-tier', vm.calculation?.sourceStreamCategoryAppliedTiers?.length ?? 0]"
+        type="button">
+        Add a source stream category
+      </button>
+    }
+  </app-summary-section-non-linear>
+
+  <app-summary-section-non-linear
+    heading="Approach description"
+    [status]="'CALCULATION_CO2_Description' | taskStatus | async"
+    link="./description"
+    [isEditable]="vm.isEditable">
+    <app-permit-approach-description-summary-template
+      [data]="vm.calculation?.approachDescription"
+      [originalData]="vm.originalCalculation?.approachDescription"
+      groupKey="CALCULATION_CO2"
+      [isEditable]="vm.isEditable"></app-permit-approach-description-summary-template>
+  </app-summary-section-non-linear>
+
+  <app-summary-section-non-linear
+    heading="Sampling analysis"
+    [status]="'CALCULATION_CO2_Plan' | taskStatus | async"
+    link="./sampling-analysis"
+    [isEditable]="vm.isEditable">
+    <app-calculation-plan-summary-details></app-calculation-plan-summary-details>
+  </app-summary-section-non-linear>
+
+  @if (vm.isReviewTask) {
+    <app-review-group-decision-container
+      [canEdit]="vm.isEditable"
+      [groupKey]="vm.groupKey"
+      navigatePath="../"></app-review-group-decision-container>
+  } @else {
+    @if (vm.displayConfirmBtn) {
+      <div class="govuk-button-group">
+        <button govukButton type="button" (click)="onSubmit()">Confirm and complete</button>
+      </div>
+    }
+  }
+</app-permit-task>

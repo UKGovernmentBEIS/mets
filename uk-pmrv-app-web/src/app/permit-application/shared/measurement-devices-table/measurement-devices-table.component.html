@@ -1,21 +1,66 @@
-<govuk-table [columns]="columns" [data]="data()" [class.no-bottom-border]="noBottomBorder()">
+<govuk-table [columns]="columns" [data]="combinedData()" [class.no-bottom-border]="noBottomBorder()">
   <ng-template let-column="column" let-row="row">
-    @switch (column.field) { @case ('reference') {
-    {{ row.reference }}
-    } @case ('type') {
-    {{ row.type === 'OTHER' ? row.otherTypeName : (row.type | measurementDevicesType) }}
-    } @case ('measurementRange') {
-    {{ row.measurementRange }}
-    } @case ('meteringRangeUnits') {
-    {{ row.meteringRangeUnits }}
-    } @case ('specifiedUncertaintyPercentage') {
-    {{ row?.specifiedUncertaintyPercentage ? '&#177; ' + row.specifiedUncertaintyPercentage + ' %' : 'None' }}
-    } @case ('location') {
-    {{ row.location }}
-    } @case ('change') { @if (isEditable() === true) {
-    <a [routerLink]="row.id" govukLink>Change</a>
-    } } @case ('delete') { @if (isEditable() === true) {
-    <a [routerLink]="['delete', row.id]" govukLink>Delete</a>
-    } } }
+    @switch (column.field) {
+      @case ('reference') {
+        <span
+          htmlDiff
+          [isSingleToken]="true"
+          [current]="row.current?.reference"
+          [previous]="row.previous?.reference"></span>
+      }
+      @case ('type') {
+        <span
+          htmlDiff
+          [isSingleToken]="true"
+          [current]="
+            row.current?.type === 'OTHER' ? row.current?.otherTypeName : (row.current?.type | measurementDevicesType)
+          "
+          [previous]="
+            row.previous?.type === 'OTHER' ? row.previous?.otherTypeName : (row.previous?.type | measurementDevicesType)
+          "></span>
+      }
+      @case ('measurementRange') {
+        <span
+          htmlDiff
+          [isSingleToken]="true"
+          [current]="row.current?.measurementRange"
+          [previous]="row.previous?.measurementRange"></span>
+      }
+      @case ('meteringRangeUnits') {
+        <span
+          htmlDiff
+          [isSingleToken]="true"
+          [current]="row.current?.meteringRangeUnits"
+          [previous]="row.previous?.meteringRangeUnits"></span>
+      }
+      @case ('specifiedUncertaintyPercentage') {
+        <span
+          htmlDiff
+          [isSingleToken]="true"
+          [current]="
+            row.current?.specifiedUncertaintyPercentage
+              ? '± ' + row.current.specifiedUncertaintyPercentage + ' %'
+              : 'None'
+          "
+          [previous]="
+            row.previous?.specifiedUncertaintyPercentage
+              ? '± ' + row.previous.specifiedUncertaintyPercentage + ' %'
+              : 'None'
+          "></span>
+      }
+      @case ('location') {
+        <span
+          htmlDiff
+          [isSingleToken]="true"
+          [current]="row.current?.location"
+          [previous]="row.previous?.location"></span>
+      }
+      @case ('actions') {
+        @if (isEditable() && row.current) {
+          <a [routerLink]="[changeLinkParentPath(), row.current.id]" govukLink style="margin-right: 10px">Change</a>
+          <a [routerLink]="[changeLinkParentPath(), 'delete', row.current.id]" govukLink>Delete</a>
+        }
+      }
+    }
   </ng-template>
 </govuk-table>

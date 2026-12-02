@@ -19,6 +19,7 @@ import { emissionSourcesAddFormFactory } from './emission-source-details-form.pr
         (formSubmit)="onSubmit()"
         [form]="form"
         [isEditing]="isEditing$ | async"></app-emission-source-details-template>
+      <a govukLink routerLink="..">Return to: Emission sources</a>
     </app-aer-task>
   `,
   providers: [emissionSourcesAddFormFactory, DestroySubject],

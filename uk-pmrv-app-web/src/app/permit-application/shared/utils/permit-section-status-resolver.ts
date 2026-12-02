@@ -7,13 +7,17 @@ import {
   mmpSubInstallationProductBenchmarkStatus,
   mmpSubInstallationStatus,
 } from '@permit-application/mmp-sub-installations/mmp-sub-installations-status';
+import { addNewMmpSectionsForReview, resolveReviewGroupStatus } from '@permit-application/review/utils/review';
+import { reviewGroupsTasks } from '@permit-application/review/utils/review.permit';
+import { uncertaintyAnalysisStatus } from '@permit-application/uncertainty-analysis/uncertainty-analysis-status';
+import { TaskItemStatus } from '@shared/task-list/task-list.interface';
 
 import { monitoringApproachesStatus } from '../../approaches/approach-status';
 import {
-  categoryTierStatus as CalculationCategoryTierStatus,
-  categoryTierSubtaskStatus as CalculationCategoryTierSubtaskStatus,
-  planStatus as CalculationPlanStatus,
-  status as CalculationStatus,
+  CALCULATIONCategoryTierStatus,
+  CALCULATIONCategoryTierSubtaskStatus,
+  CALCULATIONPlanStatus,
+  CALCULATIONStatus,
 } from '../../approaches/calculation/calculation-status';
 import {
   FALLBACKCategoryTierStatus,
@@ -37,18 +41,17 @@ import {
   TRANSFERRED_CO2_PipelineStatus,
   TRANSFERRED_CO2Status,
 } from '../../approaches/transferred-co2/transferred-co2-status';
-import { uncertaintyAnalysisStatus } from '../../approaches/uncertainty-analysis/uncertainty-analysis-status';
-import { emissionSummariesStatus } from '../../emission-summaries/emission-summaries-status';
+import { emissionSummariesStatus } from '../../fuels-and-equipment/emission-summaries/emission-summaries-status';
 import { PermitApplicationState } from '../../store/permit-application.state';
 import { StatusKey } from '../types/permit-task.type';
+import { reviewRequestTaskTypes } from './permit';
 
 export function resolvePermitSectionStatus(state: PermitApplicationState, key: StatusKey, index?: number) {
   if (!state.isRequestTask) {
     return 'complete';
   } else {
     switch (key) {
-      case 'permitType':
-        return state.permitType ? 'complete' : 'not started';
+      case 'siteDiagrams':
       case 'sourceStreams':
       case 'emissionPoints':
       case 'emissionSources':
@@ -63,11 +66,11 @@ export function resolvePermitSectionStatus(state: PermitApplicationState, key: S
       case 'monitoringApproaches':
         return monitoringApproachesStatus(state);
       case 'CALCULATION_CO2':
-        return CalculationStatus(state);
+        return CALCULATIONStatus(state);
       case 'CALCULATION_CO2_Plan':
-        return CalculationPlanStatus(state);
+        return CALCULATIONPlanStatus(state);
       case 'CALCULATION_CO2_Category_Tier':
-        return CalculationCategoryTierStatus(state, index);
+        return CALCULATIONCategoryTierStatus(state, index);
       case 'CALCULATION_CO2_Category':
       case 'CALCULATION_CO2_Emission_Factor':
       case 'CALCULATION_CO2_Calorific':
@@ -76,7 +79,7 @@ export function resolvePermitSectionStatus(state: PermitApplicationState, key: S
       case 'CALCULATION_CO2_Oxidation_Factor':
       case 'CALCULATION_CO2_Conversion_Factor':
       case 'CALCULATION_CO2_Activity_Data':
-        return CalculationCategoryTierSubtaskStatus(state, key, index);
+        return CALCULATIONCategoryTierSubtaskStatus(state, key, index);
       case 'FALLBACK':
         return FALLBACKStatus(state);
       case 'FALLBACK_Category_Tier':
@@ -87,8 +90,9 @@ export function resolvePermitSectionStatus(state: PermitApplicationState, key: S
         return INHERENT_CO2Status(state);
       case 'MEASUREMENT_CO2':
         return MEASUREMENTStatus(state);
-      case 'MEASUREMENT_CO2_Category_Tier':
+      case 'MEASUREMENT_CO2_Category_Tier': {
         return MEASUREMENTCategoryTierStatus(state, index);
+      }
       case 'MEASUREMENT_CO2_Category':
       case 'MEASUREMENT_CO2_Measured_Emissions':
       case 'MEASUREMENT_CO2_Applied_Standard':
@@ -118,7 +122,7 @@ export function resolvePermitSectionStatus(state: PermitApplicationState, key: S
         return TRANSFERRED_CO2_PipelineStatus(state);
       case 'uncertaintyAnalysis':
         return uncertaintyAnalysisStatus(state);
-      case 'mmpInstallationDescription':
+      case 'MMP_INSTALLATION_DESCRIPTION':
         return mmpInstallationDescriptionStatus(state);
       case 'MMP_SUB_INSTALLATION':
         return mmpSubInstallationStatus(state);
@@ -126,14 +130,95 @@ export function resolvePermitSectionStatus(state: PermitApplicationState, key: S
         return mmpSubInstallationProductBenchmarkStatus(state, index);
       case 'MMP_SUB_INSTALLATION_Fallback_Approach':
         return mmpSubInstallationFallbackApproachStatus(state, index);
-      case 'mmpMethods':
+      case 'MMP_METHODS':
         return mmpMethodsStatus(state);
-      case 'mmpProcedures':
+      case 'MMP_PROCEDURES':
         return mmpProceduresStatus(state);
-      case 'mmpEnergyFlows':
+      case 'MMP_ENERGY_FLOWS':
         return mmpEnergyFlowsStatus(state);
       default:
-        return state.permitSectionsCompleted[key]?.[0] ? 'complete' : 'not started';
+        return defaultOperatorSectionStatus(state, key, index);
     }
   }
 }
+
+const defaultOperatorSectionStatus = (state: PermitApplicationState, key: StatusKey, index = 0): TaskItemStatus => {
+  if (compareStatusWithGroupSectionStatus(state, key, 'needs review')) {
+    return 'needs review';
+  } else if (state.permitSectionsCompleted[key]?.[index] || state.permitSectionsCompleted[key]?.[index] === undefined) {
+    if (state.permitSectionsCompleted[key]?.[index] === undefined) {
+      if (key === 'PERMIT_TYPE') {
+        return state.permitType ? 'complete' : 'not started';
+      }
+
+      return reviewGroupsTasks[key] !== undefined &&
+        (reviewGroupsTasks[key] as Array<string>)?.every((task) => state.permitSectionsCompleted[task]?.[index])
+        ? 'complete'
+        : (reviewGroupsTasks[key] as Array<string>)?.find((task) => state.permitSectionsCompleted[task]?.[index])
+          ? 'in progress'
+          : 'not started';
+    } else {
+      return 'complete';
+    }
+  } else {
+    let getSubsectionsStatus: boolean;
+
+    if (state.permitSectionsCompleted[key]?.[index] === undefined) {
+      if (key === 'PERMIT_TYPE') {
+        return state.permitType ? 'complete' : 'not started';
+      } else {
+        getSubsectionsStatus = !!(reviewGroupsTasks[key] as Array<string>)?.find(
+          (task) => state.permitSectionsCompleted[task]?.[index],
+        );
+      }
+
+      return getSubsectionsStatus ? 'in progress' : 'not started';
+    } else {
+      return 'in progress';
+    }
+  }
+};
+
+export const permitResolveSectionStatus = (state: PermitApplicationState, statusKey: string): TaskItemStatus => {
+  const { requestTaskType, reviewSectionsCompleted } = state;
+  const isReviewTask = reviewRequestTaskTypes.includes(requestTaskType);
+
+  if (isReviewTask) {
+    switch (requestTaskType) {
+      case 'PERMIT_VARIATION_REGULATOR_LED_APPLICATION_SUBMIT':
+        return resolveReviewGroupStatus(state, statusKey as any) === 'needs review'
+          ? 'needs review'
+          : reviewSectionsCompleted?.[statusKey] === undefined
+            ? addNewMmpSectionsForReview(state, statusKey as any).reviewSectionsCompleted
+              ? resolvePermitSectionStatus(state, statusKey) // if reviewSectionsCompleted is undefined then take the status from permitSectionCompleted status
+              : addNewMmpSectionsForReview(state, statusKey as any).reviewSectionsCompleted === false
+                ? 'in progress'
+                : 'not started'
+            : reviewSectionsCompleted?.[statusKey]
+              ? 'complete'
+              : 'in progress';
+
+      default:
+        return resolveReviewGroupStatus(state, statusKey as any);
+    }
+  } else {
+    return resolvePermitSectionStatus(state, statusKey);
+  }
+};
+
+export const getSectionStatus = (state: PermitApplicationState, statusKey: string): TaskItemStatus => {
+  return permitResolveSectionStatus(state, statusKey);
+};
+
+export const compareStatusWithGroupSectionStatus = (
+  state: PermitApplicationState,
+  subtask: string,
+  compareStatus: TaskItemStatus,
+  isEqual = true,
+) => {
+  const tasks = (reviewGroupsTasks[subtask] as Array<string>)?.filter((task) => task !== subtask);
+
+  return isEqual
+    ? tasks?.find((task) => getSectionStatus(state, task) === compareStatus)
+    : tasks?.find((task) => getSectionStatus(state, task) !== compareStatus);
+};

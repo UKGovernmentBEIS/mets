@@ -18,7 +18,7 @@ import { reasonFormProvider } from './reason-form.provider';
   selector: 'app-reason',
   standalone: false,
   template: `
-    <app-permit-task [breadcrumb]="true">
+    <app-permit-task returnLink="../..">
       <app-wizard-step
         [showBackLink]="true"
         (formSubmit)="onContinue()"
@@ -32,7 +32,6 @@ import { reasonFormProvider } from './reason-form.provider';
 
         <div formControlName="reason" govuk-textarea [maxLength]="10000"></div>
       </app-wizard-step>
-      <a govukLink routerLink="../..">Return to: {{ determinationHeader }}</a>
     </app-permit-task>
   `,
   providers: [reasonFormProvider],

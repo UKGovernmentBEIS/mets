@@ -4,6 +4,7 @@ import { BehaviorSubject } from 'rxjs';
 
 import { PendingRequestService } from '@core/guards/pending-request.service';
 import { DocumentFilenameAndDocumentType } from '@shared/interfaces/previewDocumentFilenameAndDocumentType';
+import { format } from 'date-fns';
 
 import { DecisionNotification, DocumentPreviewService } from 'pmrv-api';
 
@@ -24,6 +25,7 @@ export class PreviewDocumentsComponent {
   @Input() decisionNotification: DecisionNotification;
   @Input() linkFontSize = 'govuk-!-font-size-19';
   @Input() hideDecision: boolean = false;
+  @Input() customDownloadFilename: string;
 
   disabled$ = new BehaviorSubject(false);
 
@@ -53,11 +55,18 @@ export class PreviewDocumentsComponent {
           window.document.body.appendChild(a);
           a.setAttribute('style', 'display: none');
           a.href = fileURL;
-          a.download = document.filename;
+          a.download = this.buildFilename(document);
           a.click();
           a.remove();
           this.disabled$.next(false);
         });
     }
+  }
+
+  private buildFilename(document: DocumentFilenameAndDocumentType): string {
+    const timestamp = format(new Date(), 'yyyy-MM-dd HHmm');
+    return this.customDownloadFilename
+      ? `${this.customDownloadFilename} ${timestamp} permit_DRAFT.pdf`
+      : document.filename;
   }
 }

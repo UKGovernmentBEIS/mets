@@ -13,7 +13,6 @@ import { PermitIssuanceStore } from '../../../../../permit-issuance/store/permit
 import { PermitApplicationState } from '../../../../store/permit-application.state';
 import { PermitApplicationStore } from '../../../../store/permit-application.store';
 import { mockPostBuild, mockState } from '../../../../testing/mock-state';
-import { FallbackModule } from '../../fallback.module';
 import { DeleteComponent } from './delete.component';
 
 describe('DeleteComponent', () => {
@@ -39,7 +38,7 @@ describe('DeleteComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedModule, FallbackModule, RouterTestingModule],
+      imports: [SharedModule, RouterTestingModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },

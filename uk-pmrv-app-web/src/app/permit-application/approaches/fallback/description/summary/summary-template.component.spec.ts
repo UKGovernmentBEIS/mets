@@ -12,15 +12,15 @@ import { PermitApplicationState } from '../../../../store/permit-application.sta
 import { PermitApplicationStore } from '../../../../store/permit-application.store';
 import { mockPermitApplyPayload } from '../../../../testing/mock-permit-apply-action';
 import { mockState } from '../../../../testing/mock-state';
-import { SummaryTemplateComponent } from './summary-template.component';
+import { FallbackDescriptionSummaryTemplateComponent } from './summary-template.component';
 
-describe('SummaryTemplateComponent', () => {
-  let component: SummaryTemplateComponent;
-  let fixture: ComponentFixture<SummaryTemplateComponent>;
+describe('FallbackDescriptionSummaryTemplateComponent', () => {
+  let component: FallbackDescriptionSummaryTemplateComponent;
+  let fixture: ComponentFixture<FallbackDescriptionSummaryTemplateComponent>;
   let store: PermitApplicationStore<PermitApplicationState>;
   let page: Page;
 
-  class Page extends BasePage<SummaryTemplateComponent> {
+  class Page extends BasePage<FallbackDescriptionSummaryTemplateComponent> {
     get summaryListValues() {
       return this.queryAll<HTMLDivElement>('.govuk-summary-list__row')
         .map((row) => [row.querySelector('dt'), row.querySelector('dd')])
@@ -43,8 +43,11 @@ describe('SummaryTemplateComponent', () => {
   beforeEach(() => {
     store = TestBed.inject(PermitApplicationStore);
     store.setState(mockState);
-    fixture = TestBed.createComponent(SummaryTemplateComponent);
+    fixture = TestBed.createComponent(FallbackDescriptionSummaryTemplateComponent);
     component = fixture.componentInstance;
+    const fallbackApproachData = mockPermitApplyPayload.permit.monitoringApproaches
+      .FALLBACK as FallbackMonitoringApproach;
+    fixture.componentRef.setInput('data', fallbackApproachData);
     page = new Page(fixture);
     fixture.detectChanges();
   });

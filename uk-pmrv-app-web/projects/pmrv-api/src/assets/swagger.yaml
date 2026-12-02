@@ -2870,6 +2870,14 @@ paths:
         - Mi Reports User defined
       summary: Previews custom mi report user defined
       operationId: previewCustomReport
+      parameters:
+        - name: id
+          in: query
+          description: The optional id of the user defined mi report
+          required: false
+          schema:
+            type: integer
+            format: int64
       requestBody:
         content:
           application/json:
@@ -2907,6 +2915,14 @@ paths:
         - Mi Reports User defined
       summary: Generates custom mi report user defined
       operationId: generateCustomReport
+      parameters:
+        - name: id
+          in: query
+          description: The optional id of the user defined mi report
+          required: false
+          schema:
+            type: integer
+            format: int64
       requestBody:
         content:
           application/json:
@@ -5862,10 +5878,10 @@ paths:
           required: true
           schema:
             type: string
-            default: NEWEST_FIRST
             enum:
               - NEWEST_FIRST
               - NEAREST_DUE_DATE
+            default: NEWEST_FIRST
         - name: requestType
           in: query
           required: false
@@ -5978,10 +5994,10 @@ paths:
           required: true
           schema:
             type: string
-            default: NEWEST_FIRST
             enum:
               - NEWEST_FIRST
               - NEAREST_DUE_DATE
+            default: NEWEST_FIRST
         - name: requestType
           in: query
           required: false
@@ -6086,10 +6102,10 @@ paths:
           required: true
           schema:
             type: string
-            default: NEWEST_FIRST
             enum:
               - NEWEST_FIRST
               - NEAREST_DUE_DATE
+            default: NEWEST_FIRST
         - name: requestType
           in: query
           required: false
@@ -24287,6 +24303,11 @@ components:
                 - UNCERTAINTY_ANALYSIS
                 - MANAGEMENT_PROCEDURES
                 - MONITORING_METHODOLOGY_PLAN
+                - MMP_INSTALLATION_DESCRIPTION
+                - MMP_SUB_INSTALLATION
+                - MMP_METHODS
+                - MMP_PROCEDURES
+                - MMP_ENERGY_FLOWS
                 - ADDITIONAL_INFORMATION
                 - CONFIDENTIALITY_STATEMENT
             decision:
@@ -25335,8 +25356,17 @@ components:
                 - UNCERTAINTY_ANALYSIS
                 - MANAGEMENT_PROCEDURES
                 - MONITORING_METHODOLOGY_PLAN
+                - MMP_INSTALLATION_DESCRIPTION
+                - MMP_SUB_INSTALLATION
+                - MMP_METHODS
+                - MMP_PROCEDURES
+                - MMP_ENERGY_FLOWS
                 - ADDITIONAL_INFORMATION
                 - CONFIDENTIALITY_STATEMENT
+            reviewSectionsCompleted:
+              type: object
+              additionalProperties:
+                type: boolean
             decision:
               $ref: '#/components/schemas/PermitAcceptedVariationDecisionDetails'
     PermitVariationSaveReviewGroupDecisionRequestTaskActionPayload:
@@ -25371,6 +25401,11 @@ components:
                 - UNCERTAINTY_ANALYSIS
                 - MANAGEMENT_PROCEDURES
                 - MONITORING_METHODOLOGY_PLAN
+                - MMP_INSTALLATION_DESCRIPTION
+                - MMP_SUB_INSTALLATION
+                - MMP_METHODS
+                - MMP_PROCEDURES
+                - MMP_ENERGY_FLOWS
                 - ADDITIONAL_INFORMATION
                 - CONFIDENTIALITY_STATEMENT
     PfcManuallyProvidedEmissions:
@@ -31992,11 +32027,11 @@ components:
     MiReportSystemSearchResult:
       type: object
       properties:
+        miReportType:
+          type: string
         id:
           type: integer
           format: int32
-        miReportType:
-          type: string
     ItemDTO:
       type: object
       properties:
@@ -39292,9 +39327,9 @@ components:
             - PROCESS_EMISSIONS_CL_CBAM
             - PROCESS_EMISSIONS_CL_NON_CBAM
             - PROCESS_EMISSIONS_NON_CL
-        valid:
-          type: boolean
         coveredByUKCBAM:
+          type: boolean
+        valid:
           type: boolean
     SourceStreamTypeCategory:
       type: object

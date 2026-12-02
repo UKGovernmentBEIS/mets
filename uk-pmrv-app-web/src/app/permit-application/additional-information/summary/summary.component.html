@@ -1,0 +1,34 @@
+@let vm = this.vm();
+
+<app-permit-task [notification]="vm.notification" returnLink="../../">
+  <app-page-heading>Abbreviations and additional documents</app-page-heading>
+
+  <h2 app-summary-header class="govuk-heading-m">Definitions of abbreviations, acronyms and terminology</h2>
+  <app-abbreviations-summary-template
+    [data]="vm.abbreviations"
+    [originalData]="vm.originalAbbreviations"
+    [isEditable]="vm.isEditable"
+    [showAsTable]="true"></app-abbreviations-summary-template>
+
+  <h2 app-summary-header class="govuk-heading-m">Additional documents or information</h2>
+  <app-documents-summary-template
+    [isEditable]="vm.isEditable"
+    [data]="vm.additionalDocuments"
+    [originalData]="vm.originalAdditionalDocuments"
+    [files]="vm.additionDocumentsFiles"
+    [originalFiles]="vm.originalAdditionDocumentsFiles"
+    [isPermitTask]="true"
+    changeLinkParentPath="../additional-documents"></app-documents-summary-template>
+
+  @if (vm.isReviewTask) {
+    <app-review-group-decision-container
+      [canEdit]="vm.isEditable"
+      [groupKey]="vm.groupKey"></app-review-group-decision-container>
+  } @else {
+    @if (!vm.isSubtaskCompleted && vm.isEditable) {
+      <div class="govuk-button-group">
+        <button govukButton appPendingButton type="button" (click)="onSubmit()">Confirm and complete</button>
+      </div>
+    }
+  }
+</app-permit-task>

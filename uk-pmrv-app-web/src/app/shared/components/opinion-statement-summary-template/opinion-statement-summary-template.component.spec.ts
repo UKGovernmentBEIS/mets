@@ -49,7 +49,7 @@ describe('OpinionStatementSummaryTemplateComponent', () => {
   it('should show all html elements ', () => {
     expect(page.pageContents).toEqual([
       'Uploaded BDR verification opinion statement',
-      '100.png  200.png',
+      '100.png200.png',
       'Change  Uploaded BDR verification opinion statement',
       'Notes',
       'Test notes',

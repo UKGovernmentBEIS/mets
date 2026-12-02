@@ -3,13 +3,13 @@ import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 
 import { map, Observable } from 'rxjs';
 
+import { resolvePermitSectionStatus, reviewRequestTaskTypes } from '@permit-application/shared/utils';
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
+
 import { CalculationSourceStreamCategoryAppliedTier } from 'pmrv-api';
 
-import { PermitApplicationState } from '../../../store/permit-application.state';
-import { PermitApplicationStore } from '../../../store/permit-application.store';
-
 @Injectable()
-export class CategoryTierGuard {
+export class PermitCalculationCategoryTierGuard {
   constructor(
     private readonly store: PermitApplicationStore<PermitApplicationState>,
     private readonly router: Router,
@@ -17,6 +17,11 @@ export class CategoryTierGuard {
 
   canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
     const index = Number(route.paramMap.get('index'));
+    const taskId = Number(route.paramMap.get('taskId'));
+    const baseUrl = this.getUrlUntilTaskId(route, taskId);
+    const statusKey = route?.data?.statusKey;
+    const sectionIsCompleted = resolvePermitSectionStatus(this.store.getState(), statusKey, index) === 'complete';
+
     return this.store
       .findTask<
         CalculationSourceStreamCategoryAppliedTier[]
@@ -24,10 +29,21 @@ export class CategoryTierGuard {
       .pipe(
         map(
           (tiers) =>
-            (tiers && (!!tiers[index] || tiers.length === index)) ||
-            (!tiers && index === 0) ||
-            this.router.parseUrl(`/${this.store.urlRequestType}/${route.paramMap.get('taskId')}/calculation`),
+            this.router.currentNavigation().extras?.state?.changing ||
+            (!sectionIsCompleted && tiers && (!!tiers[index] || tiers.length === index)) ||
+            (!sectionIsCompleted && !tiers && index === 0) ||
+            (sectionIsCompleted && this.router.parseUrl(`/${baseUrl}/calculation/category-tier/${index}`)) ||
+            this.router.parseUrl(`/${baseUrl}/calculation/category-tier/${index}`),
         ),
       );
+  }
+
+  getUrlUntilTaskId(route: ActivatedRouteSnapshot, taskId: string | number): string {
+    const segments = route.pathFromRoot.flatMap((snapshot) => snapshot.url).map((segment) => segment.path);
+    const isReviewTask = reviewRequestTaskTypes.includes(this.store.getState().requestTaskType);
+
+    const taskIdPosition = segments.indexOf(taskId.toString());
+
+    return `/${segments.slice(0, taskIdPosition + (isReviewTask ? 2 : 1)).join('/')}`;
   }
 }

@@ -16,13 +16,15 @@ export class TransferDetailsGuard {
   ) {}
 
   canActivate(route: ActivatedRouteSnapshot, routerState: RouterStateSnapshot): Observable<boolean | UrlTree> {
+    const isReview = this.router.currentNavigation().finalUrl?.toString().split('/').slice(1).includes('review');
+
     return (
-      this.router.getCurrentNavigation().extras?.state?.changing ||
+      this.router.currentNavigation().extras?.state?.changing ||
       this.store.pipe(
         first(),
         map((permitState) => {
           const transferDetailsConfirmationCompleted = transferDetailsStatus(permitState) === 'complete';
-          const taskBaseUrl = `permit-transfer/${route.paramMap.get('taskId')}/transfer-details`;
+          const taskBaseUrl = `permit-transfer/${route.paramMap.get('taskId')}${isReview ? '/review' : ''}/confirm-transfer-details`;
           const taskSummaryUrl = `/${taskBaseUrl}/summary`;
           const isCurrentSummaryPageTask = routerState.url.includes(taskSummaryUrl);
           const isRequestAction = !permitState.isRequestTask;

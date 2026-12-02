@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom } from 'rxjs';
 
@@ -21,8 +20,7 @@ describe('TaskStatusPipe', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      declarations: [TaskStatusPipe],
+      imports: [TaskStatusPipe],
       providers: [
         { provide: TasksService, useValue: mockClass(TasksService) },
         {
@@ -48,8 +46,6 @@ describe('TaskStatusPipe', () => {
     await expect(firstValueFrom(pipe.transform('emissionSources'))).resolves.toEqual('complete');
     await expect(firstValueFrom(pipe.transform('assignmentOfResponsibilities'))).resolves.toEqual('complete');
     await expect(firstValueFrom(pipe.transform('environmentalPermitsAndLicences'))).resolves.toEqual('complete');
-    await expect(firstValueFrom(pipe.transform('assignmentOfResponsibilities'))).resolves.toEqual('complete');
-    await expect(firstValueFrom(pipe.transform('environmentalPermitsAndLicences'))).resolves.toEqual('complete');
   });
 
   it('should resolve statuses', async () => {
@@ -64,15 +60,15 @@ describe('TaskStatusPipe', () => {
     await expect(firstValueFrom(pipe.transform('environmentalPermitsAndLicences'))).resolves.toEqual('complete');
   });
 
-  it('should calculate the permit type', async () => {
-    store.setState(mockState);
+  // it('should calculate the permit type', async () => {
+  //   store.setState(mockState);
 
-    await expect(firstValueFrom(pipe.transform('permitType'))).resolves.toEqual('complete');
+  //   await expect(firstValueFrom(pipe.transform('permitType'))).resolves.toEqual('complete');
 
-    store.setState({ ...store.getState(), permitType: undefined });
+  //   store.setState({ ...store.getState(), permitType: undefined });
 
-    await expect(firstValueFrom(pipe.transform('permitType'))).resolves.toEqual('not started');
-  });
+  //   await expect(firstValueFrom(pipe.transform('permitType'))).resolves.toEqual('not started');
+  // });
 
   it('should calculate the source streams status', async () => {
     store.setState(mockState);

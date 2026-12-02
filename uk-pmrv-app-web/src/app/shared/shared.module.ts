@@ -56,7 +56,6 @@ import { SummaryOfConditionsListComponent } from '@shared/components/review-grou
 import { VerifierDetailsGroupComponent } from '@shared/components/review-groups/verifier-details-group/verifier-details-group.component';
 import { SelectOtherComponent } from '@shared/components/select-other/select-other.component';
 import { SourceStreamDeleteTemplateComponent } from '@shared/components/source-streams/source-stream-delete/source-stream-delete-template.component';
-import { SourceStreamDetailsTemplateComponent } from '@shared/components/source-streams/source-stream-details/source-streams-details-template.component';
 import { TaskHeaderInfoComponent } from '@shared/components/task-header-info/task-header-info.component';
 import { TotalPreliminaryAllocationListTemplateComponent } from '@shared/components/total-preliminary-allocation-list-template/total-preliminary-allocation-list-template.component';
 import { CategoryTypeNamePipe } from '@shared/pipes/category-type-name.pipe';
@@ -177,6 +176,7 @@ import { FileUploadListComponent } from './file-upload-list/file-upload-list.com
 import { GroupedSummaryListDirective } from './grouped-summary-list/grouped-summary-list.directive';
 import { HighlightDiffComponent } from './highlight-diff/highlight-diff.component';
 import { HoldingCompanyFormComponent } from './holding-company-form';
+import { HtmlDiffDirective } from './html-diff/html-diff.directive';
 import { IncorporateHeaderComponent } from './incorporate-header/incorporate-header.component';
 import { ConvertLinksDirective } from './markdown/convert-links.directive';
 import { RouterLinkComponent } from './markdown/router-link.component';
@@ -209,29 +209,36 @@ import { WizardStepComponent } from './wizard/wizard-step.component';
 
 @NgModule({
   imports: [
+    AbbreviationsSummaryTemplateComponent,
+    AdditionalDocumentsSummaryTemplateComponent,
+    CategoryTypeNamePipe,
     CommonModule,
     FormsModule,
     GovukComponentsModule,
+    NegativeNumberPipe,
     PageHeadingComponent,
     PipesModule,
     MarkdownModule.forChild(),
     ReactiveFormsModule,
     RouterModule,
+    SummaryDownloadFilesComponent,
+    HtmlDiffDirective,
     SummaryHeaderComponent,
+    PendingButtonDirective,
+    TransferInstallationSummaryTemplateComponent,
+    SourceStreamHelpTemplateComponent,
   ],
   declarations: [
-    AbbreviationsSummaryTemplateComponent,
     AbbreviationsTemplateComponent,
     AccountNoteComponent,
     AccountNotesComponent,
     AccountsListComponent,
     AccountsPageComponent,
+    AdditionalDocumentsSharedComponent,
     ActivityLevelReportGroupComponent,
     ActivityLevelTemplateFormComponent,
     AddAnotherDirective,
     AddComponent,
-    AdditionalDocumentsSharedComponent,
-    AdditionalDocumentsSummaryTemplateComponent,
     AdditionalInfoGroupComponent,
     AddressInputComponent,
     AerCombustionSourcesGroupComponent,
@@ -262,7 +269,6 @@ import { WizardStepComponent } from './wizard/wizard-step.component';
     BreadcrumbsComponent,
     CalculationEmissionsGroupComponent,
     CalculationEmissionsTierSummaryComponent,
-    CategoryTypeNamePipe,
     ChooseWorkflowSummaryTemplateComponent,
     ComplianceEtsGroupComponent,
     ComplianceMonitoringGroupComponent,
@@ -332,7 +338,6 @@ import { WizardStepComponent } from './wizard/wizard-step.component';
     NaceCodesSummaryTemplateComponent,
     NavigationComponent,
     NavigationLinkDirective,
-    NegativeNumberPipe,
     NonCompliancesGroupComponent,
     NonConformitiesGroupComponent,
     NonConformitiesPerPlanGroupComponent,
@@ -354,7 +359,6 @@ import { WizardStepComponent } from './wizard/wizard-step.component';
     PeerReviewDecisionComponent,
     PeerReviewDecisionConfirmationComponent,
     PeerReviewSubmittedComponent,
-    PendingButtonDirective,
     PermitTransferDetailsSummaryTemplateComponent,
     PfcGroupComponent,
     PfcTierSummaryComponent,
@@ -378,11 +382,8 @@ import { WizardStepComponent } from './wizard/wizard-step.component';
     RouterLinkComponent,
     SelectOtherComponent,
     SourceStreamDeleteTemplateComponent,
-    SourceStreamDetailsTemplateComponent,
-    SourceStreamHelpTemplateComponent,
     SourceStreamsSummaryTableComponent,
     SubmitComponent,
-    SummaryDownloadFilesComponent,
     SummaryOfConditionsGroupComponent,
     SummaryOfConditionsListComponent,
     TaskHeaderInfoComponent,
@@ -396,7 +397,6 @@ import { WizardStepComponent } from './wizard/wizard-step.component';
     TimelineItemComponent,
     TotalPreliminaryAllocationListTemplateComponent,
     TransferDetailsTemplateComponent,
-    TransferInstallationSummaryTemplateComponent,
     TwoFaLinkComponent,
     UserInputComponent,
     UsersTableDirective,
@@ -576,7 +576,6 @@ import { WizardStepComponent } from './wizard/wizard-step.component';
     RequestActionReportComponent,
     SelectOtherComponent,
     SourceStreamDeleteTemplateComponent,
-    SourceStreamDetailsTemplateComponent,
     SourceStreamHelpTemplateComponent,
     SourceStreamsSummaryTableComponent,
     SubmitComponent,
@@ -608,6 +607,7 @@ import { WizardStepComponent } from './wizard/wizard-step.component';
     WorkflowsComponent,
     ServiceBannerComponent,
     PreviewDocumentsComponent,
+    HtmlDiffDirective,
   ],
 })
 export class SharedModule {}

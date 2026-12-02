@@ -2,13 +2,12 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 import { map, Observable } from 'rxjs';
 
-import { MeasurementDevicesTypePipe } from '../../measurement-devices/measurement-devices-summary/measurement-devices-type.pipe';
-import { PermitApplicationState } from '../../store/permit-application.state';
-import { PermitApplicationStore } from '../../store/permit-application.store';
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
+
+import { MeasurementDevicesTypePipe } from './measurement-devices-type.pipe';
 
 @Pipe({
   name: 'measurementDevicesLabel',
-  standalone: false,
 })
 export class MeasurementDevicesLabelPipe implements PipeTransform {
   constructor(private readonly store: PermitApplicationStore<PermitApplicationState>) {}

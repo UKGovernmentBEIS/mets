@@ -307,7 +307,24 @@
                 DELETE FROM aviation_rpt_countries WHERE YEAR = 2026;
             </sql>
         </rollback>
+    </changeSet>
 
+    <changeSet id="0_2_0_RESTORE_AVIATION_RPT_COUNTRY_MAURITIUS_2026" author="mitzelose@unisystems.gr">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT count(*) FROM aviation_rpt_countries WHERE year = 2026 AND country = 'Mauritius';</sqlCheck>
+            <sqlCheck expectedResult="1">SELECT count(*) FROM aviation_rpt_countries WHERE year = 2025 AND country = 'Mauritius';</sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO aviation_rpt_countries (id, year, state, country, is_chapter_3)
+            SELECT nextval('aviation_rpt_countries_seq'), 2026, state, country, false
+            FROM aviation_rpt_countries
+            WHERE year = 2025 AND country = 'Mauritius';
+        </sql>
+        <rollback>
+            <sql>
+                DELETE FROM aviation_rpt_countries WHERE year = 2026 AND country = 'Mauritius';
+            </sql>
+        </rollback>
     </changeSet>
 
 </databaseChangeLog>

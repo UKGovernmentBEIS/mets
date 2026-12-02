@@ -1,4 +1,4 @@
-<app-permit-task-review [breadcrumb]="true">
+<app-permit-task-review [breadcrumb]="false">
   <app-page-heading>{{ header }}</app-page-heading>
   <h2 class="govuk-heading-m">Available actions</h2>
   <div class="govuk-hint">Based on the current status of the {{ headerHint }}</div>
@@ -9,8 +9,7 @@
         appPendingButton
         govukButton
         type="button"
-        (click)="onContinue('GRANTED')"
-      >
+        (click)="onContinue('GRANTED')">
         {{ approveText }}
       </button>
       <button
@@ -18,8 +17,7 @@
         appPendingButton
         govukButton
         type="button"
-        (click)="onContinue('REJECTED')"
-      >
+        (click)="onContinue('REJECTED')">
         Reject
       </button>
       <button govukSecondaryButton type="button" (click)="onContinue('DEEMED_WITHDRAWN')">Deem withdrawn</button>

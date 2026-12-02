@@ -1,25 +1,49 @@
-<app-permit-task
-  [notification]="notification"
-  [breadcrumb]="true"
-  reviewGroupTitle="Permit type"
-  reviewGroupUrl="permit-type">
-  <app-page-heading caption="Define permit type">Which type of permit are you applying for?</app-page-heading>
+@let vm = this.vm();
+
+<app-permit-task returnLink="../../" [notification]="vm.notification">
+  <app-page-heading>Define permit type</app-page-heading>
+
   <p class="govuk-caption-m">
     Based on the information you gave, this installation can apply for a Hospital and Small Emitter (HSE) permit, a full
     Greenhouse Gas Emissions (GHGE) permit or a waste voluntary monitoring plan.
   </p>
-  <app-summary-header
-    [changeRoute]="
-      (store.isEditable$ | async) === true &&
+
+  @if (vm.permitType) {
+    @let changeRoute =
+      vm.isEditable &&
       !['PERMIT_VARIATION_APPLICATION_SUBMIT', 'PERMIT_VARIATION_APPLICATION_AMENDS_SUBMIT'].includes(
-        (store | async)?.requestTaskType
+        vm.requestTaskType
       )
-        ? '..'
-        : undefined
-    "
-    class="govuk-heading-m">
-    Permit type
-  </app-summary-header>
-  <app-permit-type-summary-template [permitType]="permitType"></app-permit-type-summary-template>
-  <app-list-return-link reviewGroupTitle="Permit type" reviewGroupUrl="permit-type"></app-list-return-link>
+        ? ['..']
+        : undefined;
+
+    <dl govuk-summary-list [hasBorders]="false" [class.summary-list--edge-border]="true">
+      <div govukSummaryListRow>
+        <dt govukSummaryListRowKey>Type</dt>
+        <dd
+          govukSummaryListRowValue
+          htmlDiff
+          [isSingleToken]="true"
+          [current]="permitTypeMap?.[vm.permitType]"
+          [previous]="permitTypeMap?.[vm.originalPermitType]"></dd>
+        @if (changeRoute) {
+          <dd govukSummaryListRowActions>
+            <a govukLink [routerLink]="changeRoute" [state]="{ changing: true }" hidden-text="permit type">Change</a>
+          </dd>
+        }
+      </div>
+    </dl>
+  }
+
+  @if (vm.isReviewTask) {
+    <app-review-group-decision-container
+      [canEdit]="vm.isEditable"
+      [groupKey]="vm.groupKey"></app-review-group-decision-container>
+  } @else {
+    @if (!vm.hideSubmit && vm.isEditable) {
+      <div class="govuk-button-group">
+        <button appPendingButton govukButton type="button" (click)="onSubmit()">Confirm and complete</button>
+      </div>
+    }
+  }
 </app-permit-task>

@@ -261,7 +261,6 @@ class PmrvMiReportUserDefinedRepositoryIT extends AbstractContainerBaseTest {
                 .reportName(reportName)
                 .description(description)
                 .queryDefinition("select 1")
-                .competentAuthority(ca)
                 .createdBy("tester")
                 .lastUpdatedOn(lastUpdatedOn)
                 .categories(categories)

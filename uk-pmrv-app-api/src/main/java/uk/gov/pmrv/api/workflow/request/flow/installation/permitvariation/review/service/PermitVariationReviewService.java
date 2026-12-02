@@ -33,6 +33,8 @@ public class PermitVariationReviewService {
 
         permitReviewService.cleanUpDeprecatedReviewGroupDecisions(requestTaskPayload,
             taskActionPayload.getPermit().getMonitoringApproaches().getMonitoringApproaches().keySet());
+        permitReviewService.cleanUpDeprecatedMmpReviewGroupDecisions(requestTaskPayload,
+            taskActionPayload.getPermit().getMonitoringMethodologyPlans());
 
         permitReviewService.resetDeterminationIfNotDeemedWithdrawn(requestTaskPayload);
 

@@ -4,17 +4,17 @@
       <govuk-error-summary [form]="form"></govuk-error-summary>
     }
 
-    <app-page-heading caption="Emission factors" size="l">Upload emission factors data</app-page-heading>
+    <app-page-heading caption="Calculation factors" size="l">Upload calculation factors data</app-page-heading>
 
     @if (isUpdate()) {
       <govuk-warning-text>
-        You are updating the emission factors. The current data for this year will be replaced.
+        You are updating the calculation factors. The current data for this year will be replaced.
       </govuk-warning-text>
     }
 
     <p class="govuk-body">
-      Upload the annual UK greenhouse gas inventory carbon emission factors and calorific values file published by
-      DESNZ. The system will parse the Regional Natural Gas Data and Emission Factors & CVs sheets and populate the
+      Upload the annual UK greenhouse gas inventory carbon calculation factors and calorific values file published by
+      DESNZ. The system will parse the Regional Natural Gas Data and Calculation Factors & CVs sheets and populate the
       values for review.
     </p>
 
@@ -42,6 +42,6 @@
       <button govukButton type="submit" [disabled]="isSubmitting()">Continue</button>
     </form>
 
-    <p class="govuk-body"><a govukLink routerLink="..">Return to: Emission factors</a></p>
+    <p class="govuk-body"><a govukLink routerLink="..">Return to: Calculation factors</a></p>
   </div>
 </div>

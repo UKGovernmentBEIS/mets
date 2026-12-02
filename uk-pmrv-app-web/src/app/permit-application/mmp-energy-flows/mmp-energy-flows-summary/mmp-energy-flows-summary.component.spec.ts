@@ -75,8 +75,7 @@ describe('MmpEnergyFlowsSummaryComponent', () => {
         },
         {
           ...mockState.permitSectionsCompleted,
-          monitoringMethodologyPlans: [true],
-          mmpEnergyFlows: [false],
+          mmpEnergyFlows: [true],
         },
       ),
     );
@@ -111,11 +110,11 @@ describe('MmpEnergyFlowsSummaryComponent', () => {
         },
         {
           ...mockState.permitSectionsCompleted,
-          monitoringMethodologyPlans: [true],
           mmpEnergyFlows: [true],
+          MMP_ENERGY_FLOWS: [true],
         },
       ),
     );
-    expect(navigateSpy).toHaveBeenCalledWith(['../../'], { relativeTo: route, state: { notification: true } });
+    expect(navigateSpy).toHaveBeenCalledWith(['../../'], { relativeTo: route });
   });
 });

@@ -1,7 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 
 import { of, throwError } from 'rxjs';
 
@@ -16,13 +15,13 @@ import { mockState, mockStateBuild } from '../../permit-application/testing/mock
 import { requestTaskReassignedError, taskNotFoundError } from '../../shared/errors/request-task-error';
 import { SharedModule } from '../../shared/shared.module';
 import { PermitIssuanceStore } from '../store/permit-issuance.store';
-import { SummaryComponent } from './summary.component';
+import { PermitIssuanceSummaryComponent } from './summary.component';
 
 describe('SummaryComponent', () => {
   let page: Page;
   let store: PermitIssuanceStore;
-  let component: SummaryComponent;
-  let fixture: ComponentFixture<SummaryComponent>;
+  let component: PermitIssuanceSummaryComponent;
+  let fixture: ComponentFixture<PermitIssuanceSummaryComponent>;
   let route: ActivatedRouteStub;
   let router: Router;
 
@@ -30,7 +29,7 @@ describe('SummaryComponent', () => {
     processRequestTaskAction: jest.fn().mockReturnValue(of(null)),
   };
 
-  class Page extends BasePage<SummaryComponent> {
+  class Page extends BasePage<PermitIssuanceSummaryComponent> {
     get heading() {
       return this.query('h1.govuk-heading-l');
     }
@@ -48,8 +47,8 @@ describe('SummaryComponent', () => {
     route = new ActivatedRouteStub({ taskId: mockState.requestTaskId });
 
     await TestBed.configureTestingModule({
-      declarations: [SummaryComponent],
-      imports: [RouterTestingModule, BusinessTestingModule, SharedModule, SharedPermitModule],
+      declarations: [PermitIssuanceSummaryComponent],
+      imports: [BusinessTestingModule, SharedModule, SharedPermitModule],
       providers: [
         { provide: TasksService, useValue: tasksService },
         { provide: ActivatedRoute, useValue: route },
@@ -62,7 +61,7 @@ describe('SummaryComponent', () => {
   });
 
   const createComponent = () => {
-    fixture = TestBed.createComponent(SummaryComponent);
+    fixture = TestBed.createComponent(PermitIssuanceSummaryComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
     store = TestBed.inject(PermitIssuanceStore);
@@ -87,6 +86,7 @@ describe('SummaryComponent', () => {
         },
         permitSectionsCompleted: {
           ...mockPermitCompletePayload.permitSectionsCompleted,
+          INSTALLATION_DETAILS: [false],
         },
         requestTaskType: 'PERMIT_ISSUANCE_APPLICATION_AMENDS_SUBMIT',
       });

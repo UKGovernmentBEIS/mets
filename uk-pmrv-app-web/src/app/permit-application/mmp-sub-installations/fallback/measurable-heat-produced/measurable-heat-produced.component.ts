@@ -7,10 +7,13 @@ import { combineLatest, first, map, Observable, startWith, switchMap } from 'rxj
 import { PendingRequestService } from '@core/guards/pending-request.service';
 import { PendingRequest } from '@core/interfaces/pending-request.interface';
 import { isFallbackApproach } from '@permit-application/mmp-sub-installations/mmp-sub-installations-status';
+import { IncludeAnswerDetailsComponent } from '@permit-application/mmp-sub-installations/shared/include-answer-details.component';
 import { PERMIT_TASK_FORM } from '@permit-application/shared/permit-task-form.token';
 import { ProductBenchmarkComponent } from '@permit-application/shared/product-benchmark/product-benchmark.component';
+import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
 import { PermitApplicationState } from '@permit-application/store/permit-application.state';
 import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
+import { SharedModule } from '@shared/shared.module';
 
 import { GovukValidators } from 'govuk-components';
 
@@ -18,7 +21,7 @@ import { measurableHeatProducedAddFormFactory } from './measurable-heat-produced
 
 @Component({
   selector: 'app-measurable-heat-produced-fa',
-  standalone: false,
+  imports: [SharedModule, SharedPermitModule, IncludeAnswerDetailsComponent],
   templateUrl: './measurable-heat-produced.component.html',
   styleUrl: './measurable-heat-produced.component.scss',
   providers: [measurableHeatProducedAddFormFactory],

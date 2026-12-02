@@ -52,5 +52,6 @@
 	<include file="changelog_request_payment_fee_changeable_migration.xml" relativeToChangelogFile="true" />
     <include file="changelog_settings_emission_factors.xml" relativeToChangelogFile="true" />
 	<include file="changelog_CBAM_migration.xml" relativeToChangelogFile="true" />
+	<include file="changelog_emp_aircraft_type.xml" relativeToChangelogFile="true" />
 
 </databaseChangeLog>

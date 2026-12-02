@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, Signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
+import { DocumentFilenameAndDocumentType } from '@shared/interfaces/previewDocumentFilenameAndDocumentType';
 import { SharedModule } from '@shared/shared.module';
 import { TaskItemStatus } from '@shared/task-list/task-list.interface';
 import { TaskSharedModule } from '@tasks/shared/task-shared-module';
@@ -15,6 +16,7 @@ import {
 import { AlrService } from '../core';
 import {
   allSectionsReviewComplete,
+  getAlrPreviewDocumentsInfo,
   resolveRegulatorSectionStatus,
   submitRegulatorWizardComplete,
   taskListTitle,
@@ -43,6 +45,7 @@ interface ViewModel {
   allowNotify: boolean;
   allowSendForPeerReview: boolean;
   allowPeerReviewDecision: boolean;
+  previewDocuments: DocumentFilenameAndDocumentType[];
 }
 
 @Component({
@@ -105,6 +108,13 @@ export class AlrReviewTaskListComponent {
         (payload?.regulatorReviewOutcome.determination as any)?.['needsOfficialNotice'],
       allowSendForPeerReview: allSectionsReviewComplete(payload),
       allowPeerReviewDecision: requestTaskItem.allowedRequestTaskActions.includes('ALR_SUBMIT_PEER_REVIEW_DECISION'),
+      previewDocuments:
+        requestTaskType === 'ALR_APPLICATION_PEER_REVIEW'
+          ? getAlrPreviewDocumentsInfo(
+              'ALR_SUBMIT_PEER_REVIEW_DECISION',
+              payload.regulatorReviewOutcome?.determination?.type,
+            )
+          : null,
     };
   });
 

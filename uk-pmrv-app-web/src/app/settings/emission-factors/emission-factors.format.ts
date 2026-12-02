@@ -1,6 +1,6 @@
 import { EmissionFactorsNationalInventoryEntryDTO, EmissionFactorsRegionalNaturalGasEntryDTO } from 'pmrv-api';
 
-const DISPLAYED_DECIMALS = 4;
+const DISPLAYED_DECIMALS = 15;
 const DECIMAL_PATTERN = /^(-?)(\d+)(?:\.(\d+))?$/;
 
 /**

@@ -30,7 +30,10 @@ export function mmpMethodsStatus(state: PermitApplicationState): TaskItemStatus 
       ?.map((connection) => subInstallationsNotExists(connection.itemId, state))
       .find((error) => error) || hasOneSubinstallationWithPhysicalParts(state);
 
-  return state.permitSectionsCompleted?.mmpMethods?.[0] && isMethodsWizardCompleted(state) && !hasError
+  return (state.permitSectionsCompleted?.['MMP_METHODS']?.[0] ||
+    (state.permitSectionsCompleted?.['MMP_METHODS'] === undefined && mmpMethods !== undefined)) &&
+    isMethodsWizardCompleted(state) &&
+    !hasError
     ? 'complete'
     : mmpMethods !== undefined
       ? hasError

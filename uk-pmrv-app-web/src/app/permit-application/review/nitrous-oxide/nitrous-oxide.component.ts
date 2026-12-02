@@ -21,7 +21,6 @@ import { PermitApplicationStore } from '../../store/permit-application.store';
 })
 export class NitrousOxideComponent {
   showDiff$ = this.store.showDiff$;
-  notification = this.router.getCurrentNavigation()?.extras.state?.notification;
   groupKey$ = this.route.data.pipe(map((x) => x?.groupKey));
 
   emissionPointCategoryAppliedTiers$ = this.store.findTask<MeasurementOfN2OEmissionPointCategoryAppliedTier[]>(
@@ -32,7 +31,7 @@ export class NitrousOxideComponent {
   >('monitoringApproaches.MEASUREMENT_N2O.emissionPointCategoryAppliedTiers');
 
   columns: GovukTableColumn[] = [
-    { field: 'category', header: 'Emission point categories', widthClass: 'govuk-!-width-two-quarter' },
+    { field: 'category', header: 'Emission point categories', widthClass: 'govuk-!-width-one-third' },
     { field: 'emissions', header: 'Emissions', widthClass: 'govuk-!-width-one-quarter' },
     { field: 'measuredEmissions', header: 'Measured emissions', widthClass: 'govuk-!-width-one-quarter' },
     { field: 'status', header: '', widthClass: 'app-column-width-15-per' },

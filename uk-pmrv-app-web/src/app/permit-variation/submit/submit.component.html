@@ -1,0 +1,29 @@
+@if (variationSubmitted$ | async) {
+  <app-confirmation-shared
+    title="Application submitted"
+    [whatHappensNextTemplate]="whatHappensNextTemplate"
+    returnToLink="/aviation/dashboard"></app-confirmation-shared>
+
+  <ng-template #whatHappensNextTemplate>
+    <h3 class="govuk-heading-m">What happens next</h3>
+
+    <p class="govuk-body">We’ve sent your application to {{ competentAuthority$ | async | competentAuthority }}</p>
+    <p class="govuk-body">The regulator will make a decision and respond within 2 calendar months.</p>
+  </ng-template>
+} @else {
+  <app-permit-task>
+    <app-page-heading>Submit application to regulator</app-page-heading>
+    @if (allowSubmission$ | async) {
+      <p class="govuk-body">
+        By submitting this application you are confirming that, to the best of your knowledge, the details you are
+        providing are correct
+      </p>
+
+      <div class="govuk-button-group">
+        <button (click)="onSubmit()" appPendingButton govukButton type="button">Confirm and send</button>
+      </div>
+    } @else {
+      <p class="govuk-body">All tasks must be completed before you can submit your application.</p>
+    }
+  </app-permit-task>
+}

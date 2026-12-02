@@ -27,7 +27,9 @@ export class WizardStepGuard {
           const taskId = route.paramMap.get('taskId');
           const statusKey = route.data.statusKey;
 
-          const listUrl = `/${this.store.urlRequestType}/${taskId}/inherent-co2`;
+          const baseUrl = this.getUrlUntilTaskId(route, taskId);
+
+          const listUrl = `/${baseUrl}/inherent-co2`;
 
           const installation = (state.permit.monitoringApproaches?.[statusKey] as InherentCO2MonitoringApproach)
             ?.inherentReceivingTransferringInstallations?.[index];
@@ -36,5 +38,13 @@ export class WizardStepGuard {
         }),
       )
     );
+  }
+
+  getUrlUntilTaskId(route: ActivatedRouteSnapshot, taskId: string | number): string {
+    const segments = route.pathFromRoot.flatMap((snapshot) => snapshot.url).map((segment) => segment.path);
+
+    const taskIdPosition = segments.indexOf(taskId.toString());
+
+    return `/${segments.slice(0, taskIdPosition + 1).join('/')}`;
   }
 }

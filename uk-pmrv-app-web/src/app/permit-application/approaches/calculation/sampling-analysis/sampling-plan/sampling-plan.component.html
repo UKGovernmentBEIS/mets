@@ -1,0 +1,29 @@
+<app-permit-task returnLink="../../">
+  <app-wizard-step
+    [showBackLink]="true"
+    (formSubmit)="onContinue()"
+    [formGroup]="form"
+    submitText="Continue"
+    [caption]="'CALCULATION_CO2' | monitoringApproachDescription"
+    heading="Sampling plan"
+    [hideSubmit]="(store.isEditable$ | async) === false">
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-three-quarters">
+        <app-permit-procedure-form formGroupName="procedurePlan">
+          <div class="govuk-body">
+            <p>
+              Provide details about the procedure covering the sampling plan. If there's more than one sampling method,
+              give details of the overarching procedure that covers all the methods and what links them together.
+            </p>
+          </div>
+        </app-permit-procedure-form>
+        <app-multiple-file-input
+          [baseDownloadUrl]="getDownloadUrl()"
+          [label]="(isFileUploaded$ | async) ? 'Upload a different file' : 'Upload a file (optional)'"
+          formControlName="planIds"
+          hint="Explain what needs to be uploaded"
+          listTitle="Uploaded sampling plan procedure (optional)"></app-multiple-file-input>
+      </div>
+    </div>
+  </app-wizard-step>
+</app-permit-task>

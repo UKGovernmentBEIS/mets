@@ -1,35 +1,32 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
-import { ActivatedRouteSnapshotStub, ActivatedRouteStub, BasePage, mockClass } from '@testing';
+import { ApproachTaskPipe } from '@permit-application/approaches/approach-task.pipe';
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
+import { ActivatedRouteStub, BasePage, mockClass } from '@testing';
 
 import { CalculationOfCO2MonitoringApproach, TasksService } from 'pmrv-api';
 
 import { PermitIssuanceStore } from '../../../../../permit-issuance/store/permit-issuance.store';
-import { PermitApplicationState } from '../../../../store/permit-application.state';
-import { PermitApplicationStore } from '../../../../store/permit-application.store';
 import { mockPermitApplyPayload } from '../../../../testing/mock-permit-apply-action';
 import { mockPostBuild, mockState, mockStateBuild } from '../../../../testing/mock-state';
-import { CalculationModule } from '../../calculation.module';
-import { CategoryComponent } from './category.component';
+import { PermitCalculationCategoryComponent } from './category.component';
 
 describe('CategoryComponent', () => {
   let page: Page;
   let router: Router;
   let store: PermitApplicationStore<PermitApplicationState>;
-  let activatedRoute: ActivatedRouteSnapshotStub;
-  let component: CategoryComponent;
-  let fixture: ComponentFixture<CategoryComponent>;
+  let component: PermitCalculationCategoryComponent;
+  let fixture: ComponentFixture<PermitCalculationCategoryComponent>;
 
   const tasksService = mockClass(TasksService);
   const route = new ActivatedRouteStub({ taskId: '237', index: '0' }, null, {
     taskKey: 'monitoringApproaches.CALCULATION_CO2.sourceStreamCategoryAppliedTiers',
   });
 
-  class Page extends BasePage<CategoryComponent> {
+  class Page extends BasePage<PermitCalculationCategoryComponent> {
     get sourceStream(): string {
       return this.getInputValue('#sourceStream');
     }
@@ -87,21 +84,20 @@ describe('CategoryComponent', () => {
   }
 
   const createComponent = () => {
-    fixture = TestBed.createComponent(CategoryComponent);
+    fixture = TestBed.createComponent(PermitCalculationCategoryComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
     router = TestBed.inject(Router);
-    activatedRoute = new ActivatedRouteSnapshotStub({ taskId: '237', index: '0' });
     fixture.detectChanges();
     jest.clearAllMocks();
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CalculationModule, RouterTestingModule],
+      imports: [PermitCalculationCategoryComponent],
       providers: [
+        ApproachTaskPipe,
         { provide: ActivatedRoute, useValue: route },
-        { provide: ActivatedRouteSnapshotStub, useValue: activatedRoute },
         { provide: TasksService, useValue: tasksService },
         {
           provide: PermitApplicationStore,
@@ -118,6 +114,7 @@ describe('CategoryComponent', () => {
         mockStateBuild(mockState, {
           CALCULATION_CO2_Category: [true],
           CALCULATION_CO2_Activity_Data: [false],
+          CALCULATION_CO2_Category_Tier: [false],
           CALCULATION_CO2_Calorific: [false],
           CALCULATION_CO2_Emission_Factor: [false],
           CALCULATION_CO2_Oxidation_Factor: [false],
@@ -200,12 +197,15 @@ describe('CategoryComponent', () => {
             CALCULATION_CO2_Carbon_Content: [false],
             CALCULATION_CO2_Conversion_Factor: [false],
             CALCULATION_CO2_Biomass_Fraction: [false],
+            CALCULATION_CO2_Category_Tier: [false],
+            CALCULATION_CO2: [false],
           },
         ),
       );
 
-      expect(navigateSpy).toHaveBeenCalledWith(['tranferred-co2-details'], {
+      expect(navigateSpy).toHaveBeenCalledWith(['./tranferred-co2-details'], {
         relativeTo: route,
+        state: { notification: true },
       });
     });
   });
@@ -214,16 +214,21 @@ describe('CategoryComponent', () => {
     beforeEach(() => {
       store = TestBed.inject(PermitApplicationStore);
       store.setState(
-        mockStateBuild({
-          ...mockPermitApplyPayload.permit,
-          monitoringApproaches: {
-            ...mockPermitApplyPayload.permit.monitoringApproaches,
-            CALCULATION_CO2: {
-              ...mockPermitApplyPayload.permit.monitoringApproaches.CALCULATION_CO2,
-              sourceStreamCategoryAppliedTiers: undefined,
-            } as CalculationOfCO2MonitoringApproach,
+        mockStateBuild(
+          {
+            ...mockPermitApplyPayload.permit,
+            monitoringApproaches: {
+              ...mockPermitApplyPayload.permit.monitoringApproaches,
+              CALCULATION_CO2: {
+                ...mockPermitApplyPayload.permit.monitoringApproaches.CALCULATION_CO2,
+                sourceStreamCategoryAppliedTiers: undefined,
+              } as CalculationOfCO2MonitoringApproach,
+            },
           },
-        }),
+          {
+            CALCULATION_CO2_Category_Tier: [false],
+          },
+        ),
       );
     });
     beforeEach(createComponent);
@@ -308,12 +313,15 @@ describe('CategoryComponent', () => {
             CALCULATION_CO2_Carbon_Content: [false],
             CALCULATION_CO2_Conversion_Factor: [false],
             CALCULATION_CO2_Biomass_Fraction: [false],
+            CALCULATION_CO2_Category_Tier: [false],
+            CALCULATION_CO2: [false],
           },
         ),
       );
 
-      expect(navigateSpy).toHaveBeenCalledWith(['tranferred-co2-details'], {
+      expect(navigateSpy).toHaveBeenCalledWith(['./tranferred-co2-details'], {
         relativeTo: route,
+        state: { notification: true },
       });
     });
 
@@ -373,11 +381,13 @@ describe('CategoryComponent', () => {
             CALCULATION_CO2_Carbon_Content: [false],
             CALCULATION_CO2_Conversion_Factor: [false],
             CALCULATION_CO2_Biomass_Fraction: [false],
+            CALCULATION_CO2_Category_Tier: [false],
+            CALCULATION_CO2: [false],
           },
         ),
       );
 
-      expect(navigateSpy).toHaveBeenCalledWith(['summary'], {
+      expect(navigateSpy).toHaveBeenCalledWith(['./tranferred-co2-details'], {
         relativeTo: route,
         state: { notification: true },
       });

@@ -2,8 +2,8 @@
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-full">
       <div class="flex-space-between">
-        <app-page-heading caption="Emission factors" size="l">
-          Emission factors data for {{ vm.referenceYear }}
+        <app-page-heading caption="Calculation factors" size="l">
+          Calculation factors data for {{ vm.referenceYear }}
         </app-page-heading>
         @if (vm.canUpdate) {
           <a govukSecondaryButton class="app-update-data-button" [routerLink]="['..', 'upload']">Update data</a>
@@ -21,7 +21,7 @@
         </div>
       </dl>
 
-      <h2 class="govuk-heading-m">Regional natural gas emission factors</h2>
+      <h2 class="govuk-heading-m">Regional natural gas calculation factors</h2>
       <div class="overflow-auto overflow-auto-table govuk-!-margin-bottom-6">
         <govuk-table [columns]="vm.regionalColumns" [data]="vm.regionalRows"></govuk-table>
       </div>
@@ -46,7 +46,7 @@
         Net calorific value data from the uploaded file has automatically been converted from MJ/m³ to GJ/m³
       </p>
 
-      <p class="govuk-body"><a govukLink routerLink="..">Return to: Emission factors</a></p>
+      <p class="govuk-body"><a govukLink routerLink="..">Return to: Calculation factors</a></p>
     </div>
   </div>
 }

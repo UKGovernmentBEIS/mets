@@ -1,64 +1,35 @@
-import { NgModule } from '@angular/core';
+import { inject, NgModule } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterModule } from '@angular/router';
 
 import { PendingRequestGuard } from '@core/guards/pending-request.guard';
+import { PermitVariationState } from '@permit-variation/store/permit-variation.state';
 import { FileDownloadComponent } from '@shared/file-download/file-download.component';
+import { HTML_DIFF } from '@shared/html-diff/html-diff.provider';
 
-import { AbbreviationsComponent } from './abbreviations/abbreviations.component';
-import { AbbreviationsSummaryComponent } from './abbreviations/abbreviations-summary/abbreviations-summary.component';
-import { AdditionalDocumentsComponent } from './additional-documents/additional-documents.component';
-import { AdditionalDocumentsSummaryComponent } from './additional-documents/additional-documents-summary/additional-documents-summary.component';
 import { AmendComponent } from './amend/amend.component';
 import { AmendGuard } from './amend/amend.guard';
 import { AmendSummaryComponent } from './amend/summary/amend-summary.component';
 import { AmendSummaryGuard } from './amend/summary/amend-summary.guard';
-import { ApproachesComponent } from './approaches/approaches.component';
-import { ApproachesAddComponent } from './approaches/approaches-add/approaches-add.component';
-import { ApproachesHelpComponent } from './approaches/approaches-help/approaches-help.component';
-import { SourceStreamHelpComponent } from './approaches/approaches-help/source-stream-help.component';
-import { ApproachesPrepareComponent } from './approaches/approaches-prepare/approaches-prepare.component';
-import { ApproachesPrepareSummaryComponent } from './approaches/approaches-prepare/approaches-prepare-summary/approaches-prepare-summary.component';
-import { ApproachesSummaryComponent } from './approaches/approaches-summary/approaches-summary.component';
-import { AnswersComponent } from './approaches/uncertainty-analysis/answers/answers.component';
-import { AnswersGuard } from './approaches/uncertainty-analysis/answers/answers.guard';
-import { SummaryComponent as UncertaintyAnalysisSummaryComponent } from './approaches/uncertainty-analysis/summary/summary.component';
-import { UncertaintyAnalysisComponent } from './approaches/uncertainty-analysis/uncertainty-analysis.component';
-import { UncertaintyAnalysisGuard } from './approaches/uncertainty-analysis/uncertainty-analysis.guard';
-import { UploadFileComponent } from './approaches/uncertainty-analysis/upload-file/upload-file.component';
-import { UploadFileGuard } from './approaches/uncertainty-analysis/upload-file/upload-file.guard';
-import { ConfidentialityStatementComponent } from './confidentiality-statement/confidentiality-statement.component';
+import { ApproachesHelpComponent } from './approaches/define-monitoring-approaches/approaches-help';
+import { PermitConfidentialityStatementComponent } from './confidentiality-statement/confidentiality-statement.component';
 import { ConfidentialityStatementSummaryComponent } from './confidentiality-statement/confidentiality-statement-summary/confidentiality-statement-summary.component';
-import { DetailsComponent } from './details/details.component';
-import { EmissionPointDeleteComponent } from './emission-points/emission-point-delete/emission-point-delete.component';
-import { EmissionPointDetailsComponent } from './emission-points/emission-point-details/emission-point-details.component';
-import { EmissionPointDetailsGuard } from './emission-points/emission-point-details/emission-point-details.guard';
-import { EmissionPointsComponent } from './emission-points/emission-points.component';
-import { EmissionPointsSummaryComponent } from './emission-points/emission-points-summary/emission-points-summary.component';
-import { EmissionSourceDeleteComponent } from './emission-sources/emission-source-delete/emission-source-delete.component';
-import { EmissionSourceDetailsComponent } from './emission-sources/emission-source-details/emission-source-details.component';
-import { EmissionSourceDetailsGuard } from './emission-sources/emission-source-details/emission-source-details.guard';
-import { EmissionSourcesComponent } from './emission-sources/emission-sources.component';
-import { EmissionSourcesSummaryComponent } from './emission-sources/emission-sources-summary/emission-sources-summary.component';
-import { EmissionSummariesComponent } from './emission-summaries/emission-summaries.component';
-import { EmissionSummariesSummaryComponent } from './emission-summaries/emission-summaries-summary/emission-summaries-summary.component';
-import { EmissionSummariesSummaryGuard } from './emission-summaries/emission-summaries-summary/emission-summaries-summary.guard';
-import { EmissionSummaryDeleteComponent } from './emission-summaries/emission-summary-delete/emission-summary-delete.component';
-import { EmissionSummaryDetailsComponent } from './emission-summaries/emission-summary-details/emission-summary-details.component';
-import { EmissionSummaryDetailsGuard } from './emission-summaries/emission-summary-details/emission-summary-details.guard';
-import { EnvironmentalSystemComponent } from './environmental-system/environmental-system.component';
-import { EnvironmentalSystemSummaryComponent } from './environmental-system/environmental-system-summary/environmental-system-summary.component';
-import { CalculatingCo2Co2eDetailsComponent } from './estimated-emissions/calculating-co2-co2e-details/calculating-co2-co2e-details.component';
-import { EstimatedEmissionsComponent } from './estimated-emissions/estimated-emissions.component';
-import { EstimatedEmissionsSummaryComponent } from './estimated-emissions/estimated-emissions-summary/estimated-emissions-summary.component';
-import { InstallationDescriptionComponent } from './installation-description/installation-description.component';
-import { InstallationDescriptionSummaryComponent } from './installation-description/installation-description-summary/installation-description-summary.component';
-import { ManagementProceduresComponent } from './management-procedures/management-procedures.component';
-import { ManagementProceduresSummaryComponent } from './management-procedures/management-procedures-summary/management-procedures-summary.component';
-import { MeasurementDeviceDeleteComponent } from './measurement-devices/measurement-device-delete/measurement-device-delete.component';
-import { MeasurementDeviceDetailsComponent } from './measurement-devices/measurement-device-details/measurement-device-details.component';
-import { MeasurementDeviceDetailsGuard } from './measurement-devices/measurement-device-details/measurement-device-details.guard';
-import { MeasurementDevicesComponent } from './measurement-devices/measurement-devices.component';
-import { MeasurementDevicesSummaryComponent } from './measurement-devices/measurement-devices-summary/measurement-devices-summary.component';
+import { EmissionSourceDetailsGuard, SourceStreamDetailsGuard } from './fuels-and-equipment';
+import { EmissionPointDetailsGuard } from './fuels-and-equipment/emission-points/emission-point-details/emission-point-details.guard';
+import { EmissionSummaryDetailsGuard } from './fuels-and-equipment/emission-summaries/emission-summary-details/emission-summary-details.guard';
+import { PermitMeasurementDeviceDetailsGuard } from './fuels-and-equipment/measurement-devices/measurement-device-details/measurement-device-details.guard';
+import { wizardStepGuard } from './guards';
+import {
+  PermitApplicationInstallationDetailsComponent,
+  PermitApplicationInstallationDetailsDescriptionComponent,
+  PermitApplicationInstallationDetailsEstimatedEmissionsComponent,
+  PermitApplicationInstallationDetailsOtherPermitsComponent,
+  PermitApplicationInstallationDetailsRegulatedActivitiesComponent,
+} from './installation-details';
+import { EnvironmentalSystemComponent } from './management-procedures/environmental-system/environmental-system.component';
+import { ManagementProceduresComponent } from './management-procedures/management-procedure-form/management-procedures.component';
+import { PermitManagementProceduresSummaryComponent } from './management-procedures/management-procedures-summary/permit-management-procedures-summary.component';
+import { MonitoringRolesComponent } from './management-procedures/monitoring-roles/monitoring-roles.component';
 import { ElectricityFlowsComponent } from './mmp-energy-flows/electricity-flows/electricity-flows.component';
 import { FuelInputFlowsComponent } from './mmp-energy-flows/fuel-input-flows.component';
 import { MeasurableHeatFlowsComponent } from './mmp-energy-flows/measurable-heat-flows/measurable-heat-flows.component';
@@ -66,14 +37,7 @@ import { MMPEnergyFlowsStepGuard } from './mmp-energy-flows/mmp-energy-flows-sum
 import { MmpEnergyFlowsSummaryComponent } from './mmp-energy-flows/mmp-energy-flows-summary/mmp-energy-flows-summary.component';
 import { MMPEnergyFlowsSummaryGuard } from './mmp-energy-flows/mmp-energy-flows-summary/mmp-energy-flows-summary-guard';
 import { WasteGasFlowsComponent } from './mmp-energy-flows/waste-gas-flows/waste-gas-flows.component';
-import { MmpInstallationDescriptionAnswersComponent } from './mmp-installation-description/answers/mmp-installation-description-answers.component';
-import { ConnectionDeleteComponent } from './mmp-installation-description/connection-delete/connection-delete.component';
-import { ConnectionDetailsComponent } from './mmp-installation-description/connection-details/connection-details.component';
-import { ConnectionDetailsGuard } from './mmp-installation-description/connection-details/connection-details.guard';
-import { ConnectionsComponent } from './mmp-installation-description/connections/connections.component';
-import { MmpFlowDiagramComponent } from './mmp-installation-description/mmp-flow-diagram/mmp-flow-diagram.component';
-import { MmpInstallationDescriptionComponent } from './mmp-installation-description/mmp-installation-description.component';
-import { MMPInstallationDescriptionSummaryGuard } from './mmp-installation-description/summary/mmp-installation-description-summary-guard';
+import { ConnectionDetailsGuard } from './mmp-installation-description/connection-details';
 import { AddPhysicalPartComponent } from './mmp-methods/add-physical-part/add-physical-part.component';
 import { AvoidDoubleCountComponent } from './mmp-methods/avoid-double-count/avoid-double-count.component';
 import { DeletePhysicalPartComponent } from './mmp-methods/delete-physical-part/delete-physical-part.component';
@@ -128,640 +92,464 @@ import { MMPSubInstallationsStepGuard } from './mmp-sub-installations/sub-instal
 import { SubInstallationsSummaryComponent } from './mmp-sub-installations/sub-installations-summary/sub-installations-summary.component';
 import { MMPSubInstallationsSummaryGuard } from './mmp-sub-installations/sub-installations-summary/sub-installations-summary-guard';
 import { WasteGasBalanceComponent } from './mmp-sub-installations/waste-gas-balance/waste-gas-balance.component';
-import { AnswersComponent as MonitoringMethodologyPlanAnswersComponent } from './monitoring-methodology-plan/answers/answers.component';
+import { PermitMmpAnswersComponent as MonitoringMethodologyPlanAnswersComponent } from './monitoring-methodology-plan/answers/answers.component';
 import { AnswersGuard as MonitoringMethodologyPlanAnswersGuard } from './monitoring-methodology-plan/answers/answers.guard';
 import { MonitoringMethodologyPlanComponent } from './monitoring-methodology-plan/monitoring-methodology-plan.component';
 import { MonitoringMethodologyPlanGuard } from './monitoring-methodology-plan/monitoring-methodology-plan.guard';
-import { MonitoringMethodologyPlanSummaryComponent } from './monitoring-methodology-plan/summary/summary.component';
 import { UploadFileComponent as MonitoringMethodologyPlanUploadFileComponent } from './monitoring-methodology-plan/upload-file/upload-file.component';
 import { UploadFileGuard as MonitoringMethodologyPlanUploadFileGuard } from './monitoring-methodology-plan/upload-file/upload-file.guard';
-import { MonitoringRolesComponent } from './monitoring-roles/monitoring-roles.component';
-import { MonitoringRolesSummaryComponent } from './monitoring-roles/monitoring-roles-summary/monitoring-roles-summary.component';
-import { OtherPermitsComponent } from './other-permits/other-permits.component';
-import { OtherPermitsSummaryComponent } from './other-permits/other-permits-summary/other-permits-summary.component';
 import { PermitRoute } from './permit-route.interface';
-import { PermitTypeComponent } from './permit-type/permit-type.component';
-import { PermitTypeSummaryComponent } from './permit-type/permit-type-summary/permit-type-summary.component';
-import { PermitTypeSummaryGuard } from './permit-type/permit-type-summary/permit-type-summary.guard';
-import { RegulatedActivitiesComponent } from './regulated-activities/regulated-activities.component';
-import { RegulatedActivitiesSummaryComponent } from './regulated-activities/regulated-activities-summary/regulated-activities-summary.component';
-import { SummaryGuard } from './shared/summary.guard';
-import { SiteDiagramComponent } from './site-diagram/site-diagram.component';
-import { SiteDiagramSummaryComponent } from './site-diagram/site-diagram-summary/site-diagram-summary.component';
-import { SourceStreamDeleteComponent } from './source-streams/source-stream-delete/source-stream-delete.component';
-import { SourceStreamDetailsGuard } from './source-streams/source-stream-details/source-stream-details.guard';
-import { SourceStreamDetailsComponent } from './source-streams/source-stream-details/source-streams-details.component';
-import { SourceStreamsComponent } from './source-streams/source-streams.component';
-import { SourceStreamsSummaryComponent } from './source-streams/source-streams-summary/source-streams-summary.component';
+import { fuelsAndEquipmentRedirectResolver, permitInstallationBacklinkResolver } from './shared/utils';
+import { PermitApplicationState, PermitApplicationStore } from './store';
 
-const permitRoutes: PermitRoute[] = [
-  {
-    path: 'review',
-    loadChildren: () => import('./review/review.module').then((m) => m.ReviewModule),
-  },
+const commonRoutes: PermitRoute[] = [
   {
     path: 'permit-type',
     data: { permitTask: 'permitType' },
     children: [
       {
         path: '',
-        data: { pageTitle: 'Permit type' },
-        component: PermitTypeComponent,
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Permit type', hideBreadcrumb: true },
+        loadComponent: () => import('./permit-type').then((c) => c.PermitTypeComponent),
+        canActivate: [wizardStepGuard],
         canDeactivate: [PendingRequestGuard],
       },
       {
         path: 'summary',
-        data: { pageTitle: 'Permit type - Summary page', breadcrumb: 'Permit type' },
-        component: PermitTypeSummaryComponent,
-        canActivate: [PermitTypeSummaryGuard],
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Permit type - Summary page', hideBreadcrumb: true },
+        loadComponent: () => import('./permit-type').then((c) => c.PermitTypeSummaryComponent),
+        canActivate: [wizardStepGuard],
+        canDeactivate: [PendingRequestGuard],
       },
     ],
   },
   {
-    path: 'details/summary',
-    data: { pageTitle: 'Installation and operator details', breadcrumb: true },
-    component: DetailsComponent,
-  },
-  {
-    path: 'other-permits',
-    data: { permitTask: 'environmentalPermitsAndLicences' },
+    path: 'installation-details',
     children: [
       {
         path: '',
-        data: { pageTitle: 'Other environmental permits or licenses' },
-        component: OtherPermitsComponent,
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Installation and operator details', hideBreadcrumb: true },
+        canActivate: [wizardStepGuard],
+        component: PermitApplicationInstallationDetailsComponent,
+      },
+      {
+        path: 'other-permits',
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Other environmental permits or licences', hideBreadcrumb: true },
+        component: PermitApplicationInstallationDetailsOtherPermitsComponent,
+        canActivate: [wizardStepGuard],
+        canDeactivate: [PendingRequestGuard],
+      },
+      {
+        path: 'description',
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Description of the installation', hideBreadcrumb: true },
+        component: PermitApplicationInstallationDetailsDescriptionComponent,
+        canActivate: [wizardStepGuard],
+        canDeactivate: [PendingRequestGuard],
+      },
+      {
+        path: 'regulated-activities',
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Select the regulated activities that happen at the installation', hideBreadcrumb: true },
+        component: PermitApplicationInstallationDetailsRegulatedActivitiesComponent,
+        canActivate: [wizardStepGuard],
+        canDeactivate: [PendingRequestGuard],
+      },
+      {
+        path: 'category',
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Estimated annual CO2e', hideBreadcrumb: true },
+        component: PermitApplicationInstallationDetailsEstimatedEmissionsComponent,
+        canActivate: [wizardStepGuard],
         canDeactivate: [PendingRequestGuard],
       },
       {
         path: 'summary',
-        data: {
-          pageTitle: 'Other environmental permits or licenses - Summary page',
-          breadcrumb: 'Other environmental permits or licenses',
-        },
-        component: OtherPermitsSummaryComponent,
-        canActivate: [SummaryGuard],
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Check your aswers', hideBreadcrumb: true },
+        canActivate: [wizardStepGuard],
+        loadComponent: () =>
+          import('./installation-details').then((c) => c.PermitApplicationInstallationDetailsSummaryComponent),
       },
     ],
   },
   {
-    path: 'description',
-    data: { permitTask: 'installationDescription' },
+    path: 'management-procedures',
     children: [
       {
         path: '',
-        data: { pageTitle: 'Description of the installation' },
-        component: InstallationDescriptionComponent,
+        data: { backlink: '../', pageTitle: 'Management procedures - Summary page', hideBreadcrumb: true },
+        component: PermitManagementProceduresSummaryComponent,
         canDeactivate: [PendingRequestGuard],
       },
       {
-        path: 'summary',
-        data: {
-          pageTitle: 'Description of the installation - Summary page',
-          breadcrumb: 'Description of the installation',
-        },
-        component: InstallationDescriptionSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-    ],
-  },
-  {
-    path: 'regulated-activities',
-    data: { permitTask: 'regulatedActivities' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Select the regulated activities that happen at the installation' },
-        component: RegulatedActivitiesComponent,
+        path: 'monitoring-roles',
+        data: { backlink: '../', pageTitle: 'Monitoring and reporting roles', hideBreadcrumb: true },
         canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'summary',
-        data: {
-          pageTitle: 'All the regulated activities carried out at the installation - Summary page',
-          breadcrumb: 'Regulated activities',
-        },
-        component: RegulatedActivitiesSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-    ],
-  },
-  {
-    path: 'category',
-    data: { permitTask: 'estimatedAnnualEmissions' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Estimated annual CO2e' },
-        component: EstimatedEmissionsComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'summary',
-        data: { pageTitle: 'Estimated annual CO2e - Summary page', breadcrumb: 'Estimated annual CO2e' },
-        component: EstimatedEmissionsSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-      {
-        path: 'calculating-details',
-        data: { pageTitle: 'Calculating CO2 and CO2e - Details page' },
-        component: CalculatingCo2Co2eDetailsComponent,
-      },
-    ],
-  },
-  {
-    path: 'monitoring-roles',
-    data: { permitTask: 'monitoringReporting' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Monitoring and reporting roles' },
         component: MonitoringRolesComponent,
-        canDeactivate: [PendingRequestGuard],
       },
       {
-        path: 'summary',
+        path: 'responsibilities',
         data: {
-          pageTitle: 'Monitoring and reporting roles - Summary page',
-          breadcrumb: 'Monitoring and reporting roles',
+          permitTask: 'assignmentOfResponsibilities',
+          pageTitle: 'Assignment of responsibilities',
+          backlink: '../',
+          hideBreadcrumb: true,
         },
-        component: MonitoringRolesSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-    ],
-  },
-  {
-    path: 'responsibilities',
-    data: { permitTask: 'assignmentOfResponsibilities' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Assignment of responsibilities' },
-        component: ManagementProceduresComponent,
         canDeactivate: [PendingRequestGuard],
+        component: ManagementProceduresComponent,
       },
       {
-        path: 'summary',
+        path: 'appropriateness',
         data: {
-          pageTitle: 'Assignment of responsibilities - Summary page',
-          breadcrumb: 'Assignment of responsibilities',
+          permitTask: 'monitoringPlanAppropriateness',
+          pageTitle: 'Monitoring plan appropriateness',
+          backlink: '../',
+          hideBreadcrumb: true,
         },
-        component: ManagementProceduresSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-    ],
-  },
-  {
-    path: 'appropriateness',
-    data: { permitTask: 'monitoringPlanAppropriateness' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Monitoring plan appropriateness' },
-        component: ManagementProceduresComponent,
         canDeactivate: [PendingRequestGuard],
+        component: ManagementProceduresComponent,
       },
       {
-        path: 'summary',
+        path: 'data-flow-activities',
         data: {
-          pageTitle: 'Monitoring plan appropriateness - Summary page',
-          breadcrumb: 'Monitoring plan appropriateness',
+          backlink: '../',
+          permitTask: 'dataFlowActivities',
+          pageTitle: 'Data flow activities',
+          hideBreadcrumb: true,
         },
-        component: ManagementProceduresSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-    ],
-  },
-  {
-    path: 'data-flow-activities',
-    data: { permitTask: 'dataFlowActivities' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Data flow activities' },
-        component: ManagementProceduresComponent,
         canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'summary',
-        data: { pageTitle: 'Data flow activities - Summary page', breadcrumb: 'Data flow activities' },
-        component: ManagementProceduresSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-    ],
-  },
-  {
-    path: 'review-validation',
-    data: { permitTask: 'reviewAndValidationOfData' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Review and validation of data' },
         component: ManagementProceduresComponent,
-        canDeactivate: [PendingRequestGuard],
       },
       {
-        path: 'summary',
+        path: 'qa-activities',
         data: {
-          pageTitle: 'Review and validation of data - Summary page',
-          breadcrumb: 'Review and validation of data',
+          permitTask: 'qaDataFlowActivities',
+          pageTitle: 'Quality assurance of IT used for data flow activities',
+          backlink: '../',
+          hideBreadcrumb: true,
         },
-        component: ManagementProceduresSummaryComponent,
-        canActivate: [SummaryGuard],
+        canDeactivate: [PendingRequestGuard],
+        component: ManagementProceduresComponent,
       },
-    ],
-  },
-  {
-    path: 'environmental-system',
-    data: { permitTask: 'environmentalManagementSystem' },
-    children: [
       {
-        path: '',
-        data: { pageTitle: 'Environmental management system' },
+        path: 'review-validation',
+        data: {
+          permitTask: 'reviewAndValidationOfData',
+          pageTitle: 'Review and validation of data',
+          backlink: '../',
+          hideBreadcrumb: true,
+        },
+        canDeactivate: [PendingRequestGuard],
+        component: ManagementProceduresComponent,
+      },
+      {
+        path: 'assess-control-risk',
+        data: {
+          backlink: '../',
+          permitTask: 'assessAndControlRisk',
+          pageTitle: 'Assessing and controlling risks',
+          hideBreadcrumb: true,
+        },
+        canDeactivate: [PendingRequestGuard],
+        component: ManagementProceduresComponent,
+      },
+      {
+        path: 'qa-metering-measuring',
+        data: {
+          permitTask: 'qaMeteringAndMeasuringEquipment',
+          pageTitle: 'Quality assurance of metering and measuring equipment',
+          backlink: '../',
+          hideBreadcrumb: true,
+        },
+        canDeactivate: [PendingRequestGuard],
+        component: ManagementProceduresComponent,
+      },
+      {
+        path: 'corrections',
+        data: {
+          permitTask: 'correctionsAndCorrectiveActions',
+          pageTitle: 'Corrections and corrective actions',
+          backlink: '../',
+          hideBreadcrumb: true,
+        },
+        canDeactivate: [PendingRequestGuard],
+        component: ManagementProceduresComponent,
+      },
+      {
+        path: 'outsourced-activities',
+        data: {
+          permitTask: 'controlOfOutsourcedActivities',
+          pageTitle: 'Control of outsourced activities',
+          backlink: '../',
+          hideBreadcrumb: true,
+        },
+        canDeactivate: [PendingRequestGuard],
+        component: ManagementProceduresComponent,
+      },
+      {
+        path: 'record-keeping',
+        data: {
+          permitTask: 'recordKeepingAndDocumentation',
+          pageTitle: 'Record keeping and documentation',
+          backlink: '../',
+          hideBreadcrumb: true,
+        },
+        canDeactivate: [PendingRequestGuard],
+        component: ManagementProceduresComponent,
+      },
+      {
+        path: 'environmental-system',
+        data: {
+          permitTask: 'environmentalManagementSystem',
+          pageTitle: 'Environmental management system',
+          backlink: '../',
+          hideBreadcrumb: true,
+        },
+        canDeactivate: [PendingRequestGuard],
         component: EnvironmentalSystemComponent,
+      },
+    ],
+  },
+  {
+    path: 'define-monitoring-approaches',
+    data: { permitTask: 'monitoringApproaches' },
+    children: [
+      {
+        path: '',
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Define monitoring approaches', hideBreadcrumb: true },
+        loadComponent: () =>
+          import('./approaches/define-monitoring-approaches/approaches-add/approaches-add.component').then(
+            (c) => c.PermitApproachesAddComponent,
+          ),
+        canActivate: [wizardStepGuard],
         canDeactivate: [PendingRequestGuard],
       },
       {
         path: 'summary',
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Define monitoring approaches - Summary page', hideBreadcrumb: true },
+        loadComponent: () =>
+          import('./approaches/define-monitoring-approaches/approaches-summary/approaches-summary.component').then(
+            (c) => c.PermitApproachesSummaryComponent,
+          ),
+        canActivate: [wizardStepGuard],
+        canDeactivate: [PendingRequestGuard],
+      },
+      {
+        path: 'help-with-monitoring-approaches',
         data: {
-          pageTitle: 'Environmental management system - Summary page',
-          breadcrumb: 'Environmental management system',
+          pageTitle: 'Define monitoring approaches - Get help with monitoring approaches',
+          hideBreadcrumb: true,
         },
-        component: EnvironmentalSystemSummaryComponent,
-        canActivate: [SummaryGuard],
+        component: ApproachesHelpComponent,
       },
     ],
   },
   {
-    path: 'outsourced-activities',
-    data: { permitTask: 'controlOfOutsourcedActivities' },
+    path: 'fuels-and-equipment',
+    data: { permitTask: 'FUELS_AND_EQUIPMENT' },
     children: [
       {
         path: '',
-        data: { pageTitle: 'Control of outsourced activities' },
-        component: ManagementProceduresComponent,
-        canDeactivate: [PendingRequestGuard],
+        data: { pageTitle: 'Fuels and equipment inventory - Summary page', backlink: '../', hideBreadcrumb: true },
+        loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitFuelsEquipmentSummaryComponent),
       },
       {
-        path: 'summary',
-        data: {
-          pageTitle: 'Control of outsourced activities - Summary page',
-          breadcrumb: 'Control of outsourced activities',
-        },
-        component: ManagementProceduresSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-    ],
-  },
-  {
-    path: 'qa-activities',
-    data: { permitTask: 'qaDataFlowActivities' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Quality assurance of IT used for data flow activities' },
-        component: ManagementProceduresComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'summary',
-        data: {
-          pageTitle: 'Quality assurance of IT used for data flow activities - Summary page',
-          breadcrumb: 'Quality assurance of IT used for data flow activities',
-        },
-        component: ManagementProceduresSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-    ],
-  },
-  {
-    path: 'qa-metering-measuring',
-    data: { permitTask: 'qaMeteringAndMeasuringEquipment' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Quality assurance of metering and measuring equipment' },
-        component: ManagementProceduresComponent,
-        canDeactivate: [PendingRequestGuard],
+        path: 'source-streams',
+        children: [
+          {
+            path: '',
+            data: { pageTitle: 'Source streams (fuels and materials)', backlink: '../', hideBreadcrumb: true },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitSourceStreamsComponent),
+            canDeactivate: [PendingRequestGuard],
+          },
+          {
+            path: 'add',
+            resolve: { backlink: fuelsAndEquipmentRedirectResolver },
+            data: { pageTitle: 'Add a source stream', hideBreadcrumb: true },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitSourceStreamDetailsComponent),
+            canDeactivate: [PendingRequestGuard],
+          },
+          {
+            path: ':streamId',
+            data: { pageTitle: 'Edit source stream', backlink: '../', hideBreadcrumb: true },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitSourceStreamDetailsComponent),
+            canActivate: [SourceStreamDetailsGuard],
+            canDeactivate: [PendingRequestGuard],
+          },
+          {
+            path: 'delete/:streamId',
+            data: {
+              pageTitle: 'Are you sure you want to delete this source stream?',
+              backlink: '../..',
+              hideBreadcrumb: true,
+            },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitSourceStreamDeleteComponent),
+            canActivate: [SourceStreamDetailsGuard],
+            canDeactivate: [PendingRequestGuard],
+          },
+        ],
       },
       {
-        path: 'summary',
-        data: {
-          pageTitle: 'Quality assurance of metering and measuring equipment - Summary page',
-          breadcrumb: 'Quality assurance of metering and measuring equipment',
-        },
-        component: ManagementProceduresSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-    ],
-  },
-  {
-    path: 'assess-control-risk',
-    data: { permitTask: 'assessAndControlRisk' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Assessing and controlling risks' },
-        component: ManagementProceduresComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'summary',
-        data: {
-          pageTitle: 'Assessing and controlling risks - Summary page',
-          breadcrumb: 'Assessing and controlling risks',
-        },
-        component: ManagementProceduresSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-    ],
-  },
-  {
-    path: 'corrections',
-    data: { permitTask: 'correctionsAndCorrectiveActions' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Corrections and corrective actions' },
-        component: ManagementProceduresComponent,
-        canDeactivate: [PendingRequestGuard],
+        path: 'emission-sources',
+        children: [
+          {
+            path: '',
+            data: { pageTitle: 'Emission sources', backlink: '../', hideBreadcrumb: true },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitEmissionSourcesComponent),
+            canDeactivate: [PendingRequestGuard],
+          },
+          {
+            path: 'add',
+            resolve: { backlink: fuelsAndEquipmentRedirectResolver },
+            data: { pageTitle: 'Add an emission source', hideBreadcrumb: true },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitEmissionSourceDetailsComponent),
+            canDeactivate: [PendingRequestGuard],
+          },
+          {
+            path: ':sourceId',
+            data: { pageTitle: 'Edit emission source', backlink: '../', hideBreadcrumb: true },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitEmissionSourceDetailsComponent),
+            canActivate: [EmissionSourceDetailsGuard],
+            canDeactivate: [PendingRequestGuard],
+          },
+          {
+            path: 'delete/:sourceId',
+            data: {
+              pageTitle: 'Are you sure you want to delete this emission source?',
+              backlink: '../..',
+              hideBreadcrumb: true,
+            },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitEmissionSourceDeleteComponent),
+            canDeactivate: [PendingRequestGuard],
+          },
+        ],
       },
       {
-        path: 'summary',
-        data: {
-          pageTitle: 'Corrections and corrective actions - Summary page',
-          breadcrumb: 'Corrections and corrective actions',
-        },
-        component: ManagementProceduresSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-    ],
-  },
-  {
-    path: 'record-keeping',
-    data: { permitTask: 'recordKeepingAndDocumentation' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Record keeping and documentation' },
-        component: ManagementProceduresComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'summary',
-        data: {
-          pageTitle: 'Record keeping and documentation - Summary page',
-          breadcrumb: 'Record keeping and documentation',
-        },
-        component: ManagementProceduresSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-    ],
-  },
-  {
-    path: 'source-streams',
-    data: { permitTask: 'sourceStreams' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Source streams (fuels and materials)' },
-        component: SourceStreamsComponent,
-        canDeactivate: [PendingRequestGuard],
+        path: 'emission-points',
+        data: { permitTask: 'emissionPoints' },
+        children: [
+          {
+            path: '',
+            data: { pageTitle: 'Emission points', backlink: '../', hideBreadcrumb: true },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitEmissionPointsComponent),
+            canDeactivate: [PendingRequestGuard],
+          },
+          {
+            path: 'add',
+            resolve: { backlink: fuelsAndEquipmentRedirectResolver },
+            data: { pageTitle: 'Add an emission point', hideBreadcrumb: true },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitEmissionPointDetailsComponent),
+            canDeactivate: [PendingRequestGuard],
+          },
+          {
+            path: ':emissionPointId',
+            data: { pageTitle: 'Edit emission point', backlink: '../', hideBreadcrumb: true },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitEmissionPointDetailsComponent),
+            canActivate: [EmissionPointDetailsGuard],
+            canDeactivate: [PendingRequestGuard],
+          },
+          {
+            path: 'delete/:emissionPointId',
+            data: {
+              pageTitle: 'Are you sure you want to delete this emission point?',
+              backlink: '../..',
+              hideBreadcrumb: true,
+            },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitEmissionPointDeleteComponent),
+            canActivate: [EmissionPointDetailsGuard],
+            canDeactivate: [PendingRequestGuard],
+          },
+        ],
       },
       {
-        path: 'add',
-        data: { pageTitle: 'Add a source stream', backlink: '../' },
-        component: SourceStreamDetailsComponent,
-        canDeactivate: [PendingRequestGuard],
+        path: 'emission-summaries',
+        data: { permitTask: 'emissionSummaries' },
+        children: [
+          {
+            path: '',
+            data: { pageTitle: 'Emissions summaries and regulated activities', backlink: '../', hideBreadcrumb: true },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitEmissionSummariesComponent),
+            canDeactivate: [PendingRequestGuard],
+          },
+          {
+            path: 'add',
+            resolve: { backlink: fuelsAndEquipmentRedirectResolver },
+            data: { pageTitle: 'Add an emission summary', hideBreadcrumb: true },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitEmissionSummaryDetailsComponent),
+            canDeactivate: [PendingRequestGuard],
+          },
+          {
+            path: ':emissionSummaryIndex',
+            data: { pageTitle: 'Edit emission summary', backlink: '../', hideBreadcrumb: true },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitEmissionSummaryDetailsComponent),
+            canActivate: [EmissionSummaryDetailsGuard],
+            canDeactivate: [PendingRequestGuard],
+          },
+          {
+            path: 'delete/:emissionSummaryIndex',
+            data: {
+              pageTitle: 'Are you sure you want to delete this emission summary?',
+              backlink: '../..',
+              hideBreadcrumb: true,
+            },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitEmissionSummaryDeleteComponent),
+            canActivate: [EmissionSummaryDetailsGuard],
+            canDeactivate: [PendingRequestGuard],
+          },
+        ],
       },
       {
-        path: 'delete/:streamId',
-        data: { pageTitle: 'Are you sure you want to delete this source stream?', backlink: '../..' },
-        component: SourceStreamDeleteComponent,
-        canActivate: [SourceStreamDetailsGuard],
-        canDeactivate: [PendingRequestGuard],
+        path: 'measurement-devices',
+        children: [
+          {
+            path: '',
+            data: { pageTitle: 'Measurement devices or methods', backlink: '../', hideBreadcrumb: true },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitMeasurementDevicesComponent),
+            canDeactivate: [PendingRequestGuard],
+          },
+          {
+            path: 'add',
+            resolve: { backlink: fuelsAndEquipmentRedirectResolver },
+            data: { pageTitle: 'Add a measurement device or method', hideBreadcrumb: true },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitMeasurementDeviceDetailsComponent),
+            canDeactivate: [PendingRequestGuard],
+          },
+          {
+            path: ':deviceId',
+            data: { pageTitle: 'Edit measurement device or method', backlink: '../', hideBreadcrumb: true },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitMeasurementDeviceDetailsComponent),
+            canActivate: [PermitMeasurementDeviceDetailsGuard],
+            canDeactivate: [PendingRequestGuard],
+          },
+          {
+            path: 'delete/:deviceId',
+            data: {
+              pageTitle: 'Are you sure you want to delete this measurement device or method?',
+              backlink: '../..',
+              hideBreadcrumb: true,
+            },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitMeasurementDeviceDeleteComponent),
+            canDeactivate: [PendingRequestGuard],
+          },
+        ],
       },
       {
-        path: 'summary',
-        data: { pageTitle: 'Source streams (fuels and materials) - Summary page', breadcrumb: 'Source streams' },
-        component: SourceStreamsSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-      {
-        path: ':streamId',
-        data: { pageTitle: 'Edit source stream', backlink: '../' },
-        component: SourceStreamDetailsComponent,
-        canActivate: [SourceStreamDetailsGuard],
-        canDeactivate: [PendingRequestGuard],
-      },
-    ],
-  },
-  {
-    path: 'emission-sources',
-    data: { permitTask: 'emissionSources' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Emission sources' },
-        component: EmissionSourcesComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'add',
-        data: { pageTitle: 'Add an emission source', backlink: '../' },
-        component: EmissionSourceDetailsComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'delete/:sourceId',
-        data: { pageTitle: 'Are you sure you want to delete this emission source?', backlink: '../..' },
-        component: EmissionSourceDeleteComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'summary',
-        data: { pageTitle: 'Emission sources - Summary page', breadcrumb: 'Emission sources' },
-        component: EmissionSourcesSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-      {
-        path: ':sourceId',
-        data: { pageTitle: 'Edit emission source', backlink: '../' },
-        component: EmissionSourceDetailsComponent,
-        canActivate: [EmissionSourceDetailsGuard],
-        canDeactivate: [PendingRequestGuard],
-      },
-    ],
-  },
-  {
-    path: 'emission-points',
-    data: { permitTask: 'emissionPoints' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Emission points' },
-        component: EmissionPointsComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'add',
-        data: { pageTitle: 'Add an emission point', backlink: '../' },
-        component: EmissionPointDetailsComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'delete/:emissionPointId',
-        data: { pageTitle: 'Are you sure you want to delete this emission point?', backlink: '../..' },
-        component: EmissionPointDeleteComponent,
-        canActivate: [EmissionPointDetailsGuard],
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'summary',
-        data: { pageTitle: 'Emission points - Summary page', breadcrumb: 'Emission points' },
-        component: EmissionPointsSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-      {
-        path: ':emissionPointId',
-        data: { pageTitle: 'Edit emission point', backlink: '../' },
-        component: EmissionPointDetailsComponent,
-        canActivate: [EmissionPointDetailsGuard],
-        canDeactivate: [PendingRequestGuard],
-      },
-    ],
-  },
-  {
-    path: 'emission-summaries',
-    data: { permitTask: 'emissionSummaries' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Emissions summaries and regulated activities' },
-        component: EmissionSummariesComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'add',
-        data: { pageTitle: 'Add an emission summary', backlink: '../' },
-        component: EmissionSummaryDetailsComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'delete/:emissionSummaryIndex',
-        data: { pageTitle: 'Are you sure you want to delete this emission summary?', backlink: '../..' },
-        component: EmissionSummaryDeleteComponent,
-        canActivate: [EmissionSummaryDetailsGuard],
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'summary',
-        data: {
-          pageTitle: 'Emissions summaries and regulated activities - Summary page',
-          breadcrumb: 'Emission summaries',
-        },
-        component: EmissionSummariesSummaryComponent,
-        canActivate: [SummaryGuard, EmissionSummariesSummaryGuard],
-      },
-      {
-        path: ':emissionSummaryIndex',
-        data: { pageTitle: 'Edit emission summary', backlink: '../' },
-        component: EmissionSummaryDetailsComponent,
-        canActivate: [EmissionSummaryDetailsGuard],
-        canDeactivate: [PendingRequestGuard],
-      },
-    ],
-  },
-  {
-    path: 'measurement-devices',
-    data: { permitTask: 'measurementDevicesOrMethods' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Measurement devices or methods' },
-        component: MeasurementDevicesComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'add',
-        data: { pageTitle: 'Add a measurement device or method', backlink: '../' },
-        component: MeasurementDeviceDetailsComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'delete/:deviceId',
-        data: { pageTitle: 'Are you sure you want to delete this measurement device or method?', backlink: '../..' },
-        component: MeasurementDeviceDeleteComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'summary',
-        data: { pageTitle: 'Measurement devices or methods - Summary page', breadcrumb: 'Measurement devices' },
-        component: MeasurementDevicesSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-      {
-        path: ':deviceId',
-        data: { pageTitle: 'Edit measurement device or method', backlink: '../' },
-        component: MeasurementDeviceDetailsComponent,
-        canActivate: [MeasurementDeviceDetailsGuard],
-        canDeactivate: [PendingRequestGuard],
-      },
-    ],
-  },
-  {
-    path: 'site-diagram',
-    data: { permitTask: 'siteDiagrams' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Site diagram' },
-        component: SiteDiagramComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'summary',
-        data: { pageTitle: 'Site diagram - Summary page', breadcrumb: 'Site diagram' },
-        component: SiteDiagramSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-    ],
-  },
-  {
-    path: 'confidentiality-statement',
-    data: { permitTask: 'confidentialityStatement' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Confidentiality statement' },
-        component: ConfidentialityStatementComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'summary',
-        data: { pageTitle: 'Confidentiality statement - Summary page', breadcrumb: 'Confidentiality statement' },
-        component: ConfidentialityStatementSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-    ],
-  },
-  {
-    path: 'abbreviations',
-    data: { permitTask: 'abbreviations' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Definitions of abbreviations, acronyms and terminology' },
-        component: AbbreviationsComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'summary',
-        data: {
-          pageTitle: 'Definitions of abbreviations, acronyms and terminology - Summary page',
-          breadcrumb: 'Abbreviations',
-        },
-        component: AbbreviationsSummaryComponent,
-        canActivate: [SummaryGuard],
+        path: 'site-diagram',
+        children: [
+          {
+            path: '',
+            data: { pageTitle: 'Site diagram', backlink: '../', hideBreadcrumb: true },
+            loadComponent: () => import('./fuels-and-equipment').then((c) => c.PermitSiteDiagramComponent),
+            canDeactivate: [PendingRequestGuard],
+          },
+        ],
       },
     ],
   },
@@ -771,30 +559,27 @@ const permitRoutes: PermitRoute[] = [
     children: [
       {
         path: '',
-        data: { pageTitle: 'Monitoring Methodology Plan' },
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Monitoring Methodology Plan', hideBreadcrumb: true },
         component: MonitoringMethodologyPlanComponent,
         canActivate: [MonitoringMethodologyPlanGuard],
         canDeactivate: [PendingRequestGuard],
       },
       {
         path: 'upload-file',
-        data: { pageTitle: 'Monitoring Methodology Plan - Upload file' },
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Monitoring Methodology Plan - Upload file', hideBreadcrumb: true },
         component: MonitoringMethodologyPlanUploadFileComponent,
         canActivate: [MonitoringMethodologyPlanUploadFileGuard],
         canDeactivate: [PendingRequestGuard],
       },
       {
-        path: 'answers',
-        data: { pageTitle: 'Monitoring Methodology Plan - Confirm answers' },
-        component: MonitoringMethodologyPlanAnswersComponent,
-        canActivate: [MonitoringMethodologyPlanAnswersGuard],
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
         path: 'summary',
-        data: { pageTitle: 'Monitoring Methodology Plan - Summary page', breadcrumb: 'Monitoring Methodology Plan' },
-        component: MonitoringMethodologyPlanSummaryComponent,
-        canActivate: [SummaryGuard],
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Monitoring Methodology Plan - Summary page', hideBreadcrumb: true },
+        component: MonitoringMethodologyPlanAnswersComponent,
+        canActivate: [MonitoringMethodologyPlanAnswersGuard], //SummaryGuard
+        canDeactivate: [PendingRequestGuard],
       },
     ],
   },
@@ -804,36 +589,46 @@ const permitRoutes: PermitRoute[] = [
     children: [
       {
         path: '',
-        data: { pageTitle: 'Monitoring Methodology Plan - Describe the installation and its main processes' },
-        component: MmpInstallationDescriptionComponent,
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: {
+          pageTitle: 'Monitoring Methodology Plan - Describe the installation and its main processes',
+          hideBreadcrumb: true,
+        },
+        loadComponent: () =>
+          import('./mmp-installation-description').then((c) => c.PermitMmpInstallationDescriptionComponent),
+        canActivate: [wizardStepGuard],
         canDeactivate: [PendingRequestGuard],
       },
       {
         path: 'upload-file',
-        data: { pageTitle: 'Monitoring Methodology Plan - Upload a flow diagram', backlink: '../' },
-        component: MmpFlowDiagramComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-
-      {
-        path: 'connections',
-        data: {
-          pageTitle: 'Monitoring Methodology Plan - Connections to other ETS installations or non-ETS entities',
-          backlink: '../upload-file',
-        },
-        component: ConnectionsComponent,
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Monitoring Methodology Plan - Upload a flow diagram', hideBreadcrumb: true },
+        loadComponent: () => import('./mmp-installation-description').then((c) => c.PermitMmpFlowDiagramComponent),
+        canActivate: [wizardStepGuard],
         canDeactivate: [PendingRequestGuard],
       },
       {
         path: 'connections',
         children: [
           {
+            path: '',
+            resolve: { backlink: permitInstallationBacklinkResolver },
+            data: {
+              pageTitle: 'Monitoring Methodology Plan - Connections to other ETS installations or non-ETS entities',
+              hideBreadcrumb: true,
+            },
+            loadComponent: () => import('./mmp-installation-description').then((c) => c.PermitMmpConnectionsComponent),
+            canDeactivate: [PendingRequestGuard],
+          },
+          {
             path: 'add',
             data: {
               pageTitle: 'Monitoring Methodology Plan - Add a connection to an installation or entity',
+              hideBreadcrumb: true,
               backlink: '../',
             },
-            component: ConnectionDetailsComponent,
+            loadComponent: () =>
+              import('./mmp-installation-description').then((c) => c.PermitMmpConnectionDetailsComponent),
             canActivate: [ConnectionDetailsGuard],
             canDeactivate: [PendingRequestGuard],
           },
@@ -841,49 +636,55 @@ const permitRoutes: PermitRoute[] = [
             path: ':connectionIndex',
             data: {
               pageTitle: 'Monitoring Methodology Plan - Add a connection to an installation or entity',
+              hideBreadcrumb: true,
               backlink: '../',
             },
-            component: ConnectionDetailsComponent,
+            loadComponent: () =>
+              import('./mmp-installation-description').then((c) => c.PermitMmpConnectionDetailsComponent),
             canDeactivate: [PendingRequestGuard],
           },
           {
             path: 'delete/:connectionIndex',
             data: {
               pageTitle: 'Monitoring Methodology Plan - Are you sure you want to delete this connection?',
-              backlink: '../..',
+              hideBreadcrumb: true,
+              backlink: '../../',
             },
-            component: ConnectionDeleteComponent,
+            loadComponent: () =>
+              import('./mmp-installation-description').then((c) => c.PermitMmpConnectionDeleteComponent),
             canDeactivate: [PendingRequestGuard],
           },
         ],
       },
       {
         path: 'summary',
-        data: { pageTitle: 'Check your answers', breadcrumb: 'Monitoring Methodology Plan' },
-        component: MmpInstallationDescriptionAnswersComponent,
-        canActivate: [MMPInstallationDescriptionSummaryGuard],
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Installation description - Summary', hideBreadcrumb: true },
+        loadComponent: () =>
+          import('./mmp-installation-description').then((c) => c.PermitMmpInstallationDescriptionAnswersComponent),
+        canActivate: [wizardStepGuard],
       },
     ],
   },
   {
     path: 'mmp-sub-installations',
-    data: { permitTask: 'monitoringMethodologyPlans' },
+    data: { permitTask: 'monitoringMethodologyPlans', backlink: '../' },
     children: [
       {
         path: '',
-        data: { pageTitle: 'Sub-installations' },
+        data: { pageTitle: 'Sub-installations', hideBreadcrumb: true },
         component: MmpSubInstallationsComponent,
         canDeactivate: [PendingRequestGuard],
       },
       {
         path: 'sub-installation-details',
-        data: { pageTitle: 'Sub-installation details', backlink: '../' },
+        data: { pageTitle: 'Sub-installation details', backlink: '../', hideBreadcrumb: true },
         component: SubInstallationDetailsComponent,
         canDeactivate: [PendingRequestGuard],
       },
       {
         path: 'sub-installation-fallback-details',
-        data: { pageTitle: 'Sub-installation fallback details', backlink: '../' },
+        data: { pageTitle: 'Sub-installation fallback details', backlink: '../', hideBreadcrumb: true },
         component: SubInstallationFallbackDetailsComponent,
         canDeactivate: [PendingRequestGuard],
       },
@@ -892,28 +693,29 @@ const permitRoutes: PermitRoute[] = [
         children: [
           {
             path: '',
-            data: { pageTitle: 'Sub-installation fallback details', backlink: '../../' },
+            resolve: { backlink: permitInstallationBacklinkResolver },
+            data: { pageTitle: 'Sub-installation fallback details', hideBreadcrumb: true },
             component: SubInstallationFallbackDetailsComponent,
             canActivate: [MMPSubInstallationsFallbackStepGuard],
             canDeactivate: [PendingRequestGuard],
           },
           {
             path: 'annual-activity-levels-heat',
-            data: { pageTitle: 'Annual activity levels', backlink: '../' },
+            data: { pageTitle: 'Annual activity levels', backlink: '../', hideBreadcrumb: true },
             component: AnnualActivityLevelsHeatComponent,
             canActivate: [MMPSubInstallationsFallbackStepGuard],
             canDeactivate: [PendingRequestGuard],
           },
           {
             path: 'annual-activity-levels-fuel',
-            data: { pageTitle: 'Annual activity levels', backlink: '../' },
+            data: { pageTitle: 'Annual activity levels', backlink: '../', hideBreadcrumb: true },
             component: AnnualActivityLevelsFuelComponent,
             canActivate: [MMPSubInstallationsFallbackStepGuard],
             canDeactivate: [PendingRequestGuard],
           },
           {
             path: 'annual-activity-levels-process',
-            data: { pageTitle: 'Annual activity levels', backlink: '../' },
+            data: { pageTitle: 'Annual activity levels', backlink: '../', hideBreadcrumb: true },
             component: AnnualActivityLevelsProcessComponent,
             canActivate: [MMPSubInstallationsFallbackStepGuard],
             canDeactivate: [PendingRequestGuard],
@@ -926,6 +728,7 @@ const permitRoutes: PermitRoute[] = [
             data: {
               pageTitle: 'Directly attributable emissions',
               backlink: ({ backlinkUrl }) => backlinkUrl,
+              hideBreadcrumb: true,
             },
             canActivate: [MMPSubInstallationsFallbackStepGuard],
             component: DirectlyAttributableEmissionsFAComponent,
@@ -936,6 +739,7 @@ const permitRoutes: PermitRoute[] = [
             data: {
               pageTitle: 'Fuel input and relevant emission factor',
               backlink: '../directly-attributable-emissions/',
+              hideBreadcrumb: true,
             },
             canActivate: [MMPSubInstallationsFallbackStepGuard],
             component: FuelInputRelevantEmissionFactorFAComponent,
@@ -943,21 +747,33 @@ const permitRoutes: PermitRoute[] = [
           },
           {
             path: 'measurable-heat-exported',
-            data: { pageTitle: 'Measurable heat exported', backlink: '../fuel-input-relevant-emission-factor' },
+            data: {
+              pageTitle: 'Measurable heat exported',
+              backlink: '../fuel-input-relevant-emission-factor',
+              hideBreadcrumb: true,
+            },
             component: MeasurableHeatExportedComponent,
             canActivate: [MMPSubInstallationsFallbackStepGuard],
             canDeactivate: [PendingRequestGuard],
           },
           {
             path: 'measurable-heat-produced',
-            data: { pageTitle: 'Measurable heat produced', backlink: '../fuel-input-relevant-emission-factor' },
+            data: {
+              pageTitle: 'Measurable heat produced',
+              backlink: '../fuel-input-relevant-emission-factor',
+              hideBreadcrumb: true,
+            },
             component: MeasurableHeatProducedComponent,
             canActivate: [MMPSubInstallationsFallbackStepGuard],
             canDeactivate: [PendingRequestGuard],
           },
           {
             path: 'measurable-heat-imported',
-            data: { pageTitle: 'Measurable heat imported', backlink: '../measurable-heat-produced' },
+            data: {
+              pageTitle: 'Measurable heat imported',
+              backlink: '../measurable-heat-produced',
+              hideBreadcrumb: true,
+            },
             component: MeasurableHeatImportedComponent,
             canActivate: [MMPSubInstallationsFallbackStepGuard],
             canDeactivate: [PendingRequestGuard],
@@ -966,6 +782,8 @@ const permitRoutes: PermitRoute[] = [
             path: 'summary',
             data: {
               pageTitle: 'Check your answers',
+              hideBreadcrumb: true,
+              backlink: '../../../',
             },
             component: SubInstallationsFallbackSummaryComponent,
             canActivate: [MMPSubInstallationsFallbackSummaryGuard],
@@ -978,7 +796,10 @@ const permitRoutes: PermitRoute[] = [
         children: [
           {
             path: '',
-            data: { pageTitle: 'Sub-installation details', backlink: '../' },
+            resolve: {
+              backlink: permitInstallationBacklinkResolver,
+            },
+            data: { pageTitle: 'Sub-installation details', hideBreadcrumb: true },
             component: SubInstallationDetailsComponent,
             canActivate: [MMPSubInstallationsStepGuard],
             canDeactivate: [PendingRequestGuard],
@@ -986,14 +807,18 @@ const permitRoutes: PermitRoute[] = [
 
           {
             path: 'annual-production-level',
-            data: { pageTitle: 'Annual production levels (activity)', backlink: '../' },
+            data: { pageTitle: 'Annual production levels (activity)', backlink: '../', hideBreadcrumb: true },
             component: AnnualProductionLevelComponent,
             canActivate: [MMPSubInstallationsStepGuard],
             canDeactivate: [PendingRequestGuard],
           },
           {
             path: 'exchangeability',
-            data: { pageTitle: 'Exchangeability of fuel and electricity', backlink: '../annual-production-level' },
+            data: {
+              pageTitle: 'Exchangeability of fuel and electricity',
+              backlink: '../annual-production-level',
+              hideBreadcrumb: true,
+            },
             component: ExchangeabilityComponent,
             canActivate: [MMPSubInstallationsStepGuard],
             canDeactivate: [PendingRequestGuard],
@@ -1006,6 +831,7 @@ const permitRoutes: PermitRoute[] = [
             data: {
               pageTitle: 'Imported measurable heat flows from non-ETS',
               backlink: ({ backlinkUrl }) => backlinkUrl,
+              hideBreadcrumb: true,
             },
             component: ImportedMeasureableHeatFlowsComponent,
             canActivate: [MMPSubInstallationsStepGuard],
@@ -1013,7 +839,11 @@ const permitRoutes: PermitRoute[] = [
           },
           {
             path: 'directly-attributable-emissions',
-            data: { pageTitle: 'Directly attributable emissions', backlink: '../imported-measureable-heat-flows' },
+            data: {
+              pageTitle: 'Directly attributable emissions',
+              backlink: '../imported-measureable-heat-flows',
+              hideBreadcrumb: true,
+            },
             component: DirectlyAttributableEmissionsComponent,
             canActivate: [MMPSubInstallationsStepGuard],
             canDeactivate: [PendingRequestGuard],
@@ -1023,6 +853,7 @@ const permitRoutes: PermitRoute[] = [
             data: {
               pageTitle: 'Fuel input and relevant emission factor',
               backlink: '../directly-attributable-emissions',
+              hideBreadcrumb: true,
             },
             component: FuelInputRelevantEmissionFactorComponent,
             canActivate: [MMPSubInstallationsStepGuard],
@@ -1033,6 +864,7 @@ const permitRoutes: PermitRoute[] = [
             data: {
               pageTitle: 'Imported and exported measurable heat',
               backlink: '../fuel-input-relevant-emission-factor',
+              hideBreadcrumb: true,
             },
             component: ImportedExportedMeasurableHeatComponent,
             canActivate: [MMPSubInstallationsStepGuard],
@@ -1043,6 +875,7 @@ const permitRoutes: PermitRoute[] = [
             data: {
               pageTitle: 'Waste gas balance',
               backlink: '../imported-exported-measurable-heat',
+              hideBreadcrumb: true,
             },
             component: WasteGasBalanceComponent,
             canActivate: [MMPSubInstallationsStepGuard],
@@ -1053,6 +886,7 @@ const permitRoutes: PermitRoute[] = [
             data: {
               pageTitle: 'Calculation of historical activity levels for refinery products',
               backlink: '../waste-gas-balance',
+              hideBreadcrumb: true,
             },
             component: CalculationRefineryProductsComponent,
             canActivate: [MMPSubInstallationsStepGuard],
@@ -1063,6 +897,7 @@ const permitRoutes: PermitRoute[] = [
             data: {
               pageTitle: 'Calculation of historical activity levels for lime',
               backlink: '../waste-gas-balance',
+              hideBreadcrumb: true,
             },
             component: CalculationLimeComponent,
             canActivate: [MMPSubInstallationsStepGuard],
@@ -1073,6 +908,7 @@ const permitRoutes: PermitRoute[] = [
             data: {
               pageTitle: 'Calculation of historical activity levels for dolime',
               backlink: '../waste-gas-balance',
+              hideBreadcrumb: true,
             },
             component: CalculationDolimeComponent,
             canActivate: [MMPSubInstallationsStepGuard],
@@ -1083,6 +919,7 @@ const permitRoutes: PermitRoute[] = [
             data: {
               pageTitle: 'Calculation of historical activity levels for steam cracking',
               backlink: '../waste-gas-balance',
+              hideBreadcrumb: true,
             },
             component: CalculationSteamCrackingComponent,
             canActivate: [MMPSubInstallationsStepGuard],
@@ -1093,6 +930,7 @@ const permitRoutes: PermitRoute[] = [
             data: {
               pageTitle: 'Calculation of historical activity levels for aromatics',
               backlink: '../waste-gas-balance',
+              hideBreadcrumb: true,
             },
             component: CalculationAromaticsComponent,
             canActivate: [MMPSubInstallationsStepGuard],
@@ -1103,6 +941,7 @@ const permitRoutes: PermitRoute[] = [
             data: {
               pageTitle: 'Calculation of historical activity levels for hydrogen',
               backlink: '../waste-gas-balance',
+              hideBreadcrumb: true,
             },
             component: CalculationHydrogenComponent,
             canActivate: [MMPSubInstallationsStepGuard],
@@ -1113,6 +952,7 @@ const permitRoutes: PermitRoute[] = [
             data: {
               pageTitle: 'Calculation of historical activity levels for synthesis gas',
               backlink: '../waste-gas-balance',
+              hideBreadcrumb: true,
             },
             component: CalculationSynthesisGasComponent,
             canActivate: [MMPSubInstallationsStepGuard],
@@ -1123,6 +963,7 @@ const permitRoutes: PermitRoute[] = [
             data: {
               pageTitle: 'Calculation of historical activity levels for ethylene oxide and ethylene glycols',
               backlink: '../waste-gas-balance',
+              hideBreadcrumb: true,
             },
             component: CalculationEthyleneOxideGlycolsComponent,
             canActivate: [MMPSubInstallationsStepGuard],
@@ -1133,6 +974,7 @@ const permitRoutes: PermitRoute[] = [
             data: {
               pageTitle: 'Calculation of historical activity levels for vinyl chloride monomer',
               backlink: '../waste-gas-balance',
+              hideBreadcrumb: true,
             },
             component: CalculationVinylChlorideMonomerComponent,
             canActivate: [MMPSubInstallationsStepGuard],
@@ -1142,6 +984,8 @@ const permitRoutes: PermitRoute[] = [
             path: 'summary',
             data: {
               pageTitle: 'Check your answers',
+              hideBreadcrumb: true,
+              backlink: '../../',
             },
             component: SubInstallationsSummaryComponent,
             canActivate: [MMPSubInstallationsSummaryGuard],
@@ -1149,7 +993,11 @@ const permitRoutes: PermitRoute[] = [
           },
           {
             path: 'delete',
-            data: { pageTitle: 'Are you sure you want to delete this Sub-installation?', backlink: '../..' },
+            data: {
+              pageTitle: 'Are you sure you want to delete this Sub-installation?',
+              backlink: '../..',
+              hideBreadcrumb: true,
+            },
             component: DeleteSubInstallationComponent,
             canDeactivate: [PendingRequestGuard],
           },
@@ -1163,9 +1011,12 @@ const permitRoutes: PermitRoute[] = [
     children: [
       {
         path: '',
+        resolve: { backlink: permitInstallationBacklinkResolver },
         data: {
           pageTitle:
             'Are there any physical parts of the installation or units which serve more than one sub-installation?',
+          hideBreadcrumb: true,
+          backlink: '../',
         },
         component: PhysicalPartsGuardQuestionComponent,
         canActivate: [MMPMethodsStepGuard],
@@ -1176,13 +1027,21 @@ const permitRoutes: PermitRoute[] = [
         children: [
           {
             path: '',
-            data: { pageTitle: 'Physical parts of the installation', backlink: '..' },
+            data: {
+              pageTitle: 'Physical parts of the installation',
+              backlink: '..',
+              hideBreadcrumb: true,
+            },
             component: PhysicalPartsListComponent,
             canActivate: [MMPMethodsStepGuard],
           },
           {
             path: 'remove/:id',
-            data: { pageTitle: 'Are you sure you want to delete this physical part?', backlink: '../..' },
+            data: {
+              pageTitle: 'Are you sure you want to delete this physical part?',
+              backlink: '../..',
+              hideBreadcrumb: true,
+            },
             component: DeletePhysicalPartComponent,
             canActivate: [MMPMethodsStepGuard],
             canDeactivate: [PendingRequestGuard],
@@ -1192,6 +1051,7 @@ const permitRoutes: PermitRoute[] = [
             data: {
               pageTitle: 'Add a physical part of the installation or unit that serves more than one sub-installation',
               backlink: '../',
+              hideBreadcrumb: true,
             },
             component: AddPhysicalPartComponent,
             canActivate: [MMPMethodsStepGuard],
@@ -1202,6 +1062,7 @@ const permitRoutes: PermitRoute[] = [
             data: {
               pageTitle: 'Add a physical part of the installation or unit that serves more than one sub-installation',
               backlink: '../',
+              hideBreadcrumb: true,
             },
             component: AddPhysicalPartComponent,
             canActivate: [MMPMethodsStepGuard],
@@ -1211,7 +1072,11 @@ const permitRoutes: PermitRoute[] = [
       },
       {
         path: 'assign-parts',
-        data: { pageTitle: 'Methods to assign parts of installations', backlink: '../physical-parts-list' },
+        data: {
+          pageTitle: 'Methods to assign parts of installations',
+          backlink: '../physical-parts-list',
+          hideBreadcrumb: true,
+        },
         component: MethodsToAssignPartsComponent,
         canActivate: [MMPMethodsStepGuard],
         canDeactivate: [PendingRequestGuard],
@@ -1221,7 +1086,11 @@ const permitRoutes: PermitRoute[] = [
         resolve: {
           backlink: methodsBacklinkResolver,
         },
-        data: { pageTitle: 'Methods to assign parts of installations', backlink: '../assign-parts' },
+        data: {
+          pageTitle: 'Methods to assign parts of installations',
+          backlink: '../assign-parts',
+          hideBreadcrumb: true,
+        },
         component: AvoidDoubleCountComponent,
         canActivate: [MMPMethodsStepGuard],
         canDeactivate: [PendingRequestGuard],
@@ -1230,6 +1099,8 @@ const permitRoutes: PermitRoute[] = [
         path: 'summary',
         data: {
           pageTitle: 'Check your answers',
+          backlink: '../..',
+          hideBreadcrumb: true,
         },
         component: MethodsSummaryComponent,
         canActivate: [MMPMethodsStepGuard],
@@ -1243,8 +1114,10 @@ const permitRoutes: PermitRoute[] = [
     children: [
       {
         path: '',
+        resolve: { backlink: permitInstallationBacklinkResolver },
         data: {
           pageTitle: 'Assignment of responsibilities',
+          hideBreadcrumb: true,
         },
         component: AssignmentOfResponsibilitiesComponent,
         canActivate: [MMPProceduresStepGuard],
@@ -1255,6 +1128,7 @@ const permitRoutes: PermitRoute[] = [
         data: {
           pageTitle: 'Monitoring plan appropriateness',
           backlink: '../',
+          hideBreadcrumb: true,
         },
         component: MonitoringPlanAppropriatenessComponent,
         canActivate: [MMPProceduresStepGuard],
@@ -1265,6 +1139,7 @@ const permitRoutes: PermitRoute[] = [
         data: {
           pageTitle: 'Data flow activities',
           backlink: '../monitoring-plan-appropriateness',
+          hideBreadcrumb: true,
         },
         component: DataFlowActivitiesComponent,
         canActivate: [MMPProceduresStepGuard],
@@ -1275,6 +1150,7 @@ const permitRoutes: PermitRoute[] = [
         data: {
           pageTitle: 'Control activities',
           backlink: '../data-flow-activities',
+          hideBreadcrumb: true,
         },
         component: ControlActivitiesComponent,
         canActivate: [MMPProceduresStepGuard],
@@ -1284,6 +1160,8 @@ const permitRoutes: PermitRoute[] = [
         path: 'summary',
         data: {
           pageTitle: 'Check your answers',
+          backlink: '../../',
+          hideBreadcrumb: true,
         },
         component: MmpProceduresSummaryComponent,
         canActivate: [MMPProceduresSummaryGuard],
@@ -1297,8 +1175,10 @@ const permitRoutes: PermitRoute[] = [
     children: [
       {
         path: '',
+        resolve: { backlink: permitInstallationBacklinkResolver },
         data: {
           pageTitle: 'Fuel input flows',
+          hideBreadcrumb: true,
         },
         component: FuelInputFlowsComponent,
         canActivate: [MMPEnergyFlowsStepGuard],
@@ -1306,7 +1186,11 @@ const permitRoutes: PermitRoute[] = [
       },
       {
         path: 'measurable-heat-flows',
-        data: { pageTitle: 'Measurable heat flows of imports, exports, consumption and production', backlink: '../' },
+        data: {
+          pageTitle: 'Measurable heat flows of imports, exports, consumption and production',
+          backlink: '../',
+          hideBreadcrumb: true,
+        },
         component: MeasurableHeatFlowsComponent,
         canActivate: [MMPEnergyFlowsStepGuard],
         canDeactivate: [PendingRequestGuard],
@@ -1316,6 +1200,7 @@ const permitRoutes: PermitRoute[] = [
         data: {
           pageTitle: 'Waste gas flows of imports, exports, consumption and production',
           backlink: '../measurable-heat-flows',
+          hideBreadcrumb: true,
         },
         component: WasteGasFlowsComponent,
         canActivate: [MMPEnergyFlowsStepGuard],
@@ -1326,6 +1211,7 @@ const permitRoutes: PermitRoute[] = [
         data: {
           pageTitle: 'Electricity flows of imports, exports, consumption and production',
           backlink: '../waste-gas-flows',
+          hideBreadcrumb: true,
         },
         component: ElectricityFlowsComponent,
         canActivate: [MMPEnergyFlowsStepGuard],
@@ -1335,6 +1221,8 @@ const permitRoutes: PermitRoute[] = [
         path: 'summary',
         data: {
           pageTitle: 'Check your answers',
+          backlink: '../../',
+          hideBreadcrumb: true,
         },
         component: MmpEnergyFlowsSummaryComponent,
         canActivate: [MMPEnergyFlowsSummaryGuard],
@@ -1343,87 +1231,137 @@ const permitRoutes: PermitRoute[] = [
     ],
   },
   {
-    path: 'additional-documents',
-    data: { permitTask: 'additionalDocuments' },
+    path: 'additional-information',
     children: [
       {
         path: '',
-        data: { pageTitle: 'Additional documents and information' },
-        component: AdditionalDocumentsComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'summary',
-        data: { pageTitle: 'Additional documents and information - Summary page', breadcrumb: 'Additional documents' },
-        component: AdditionalDocumentsSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-    ],
-  },
-  {
-    path: 'file-download/:fileType/:uuid',
-    component: FileDownloadComponent,
-  },
-  {
-    path: 'monitoring-approaches-prepare',
-    data: { permitTask: 'monitoringApproachesPrepare' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Preparing to define monitoring approaches' },
-        component: ApproachesPrepareComponent,
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'summary',
+        resolve: { backlink: permitInstallationBacklinkResolver },
         data: {
-          pageTitle: 'Preparing to define monitoring approaches - Summary page',
-          breadcrumb: 'Preparing to define monitoring approaches',
+          permitTask: 'abbreviations',
+          pageTitle: 'Definitions of abbreviations, acronyms and terminology',
+          hideBreadcrumb: true,
         },
-        component: ApproachesPrepareSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-    ],
-  },
-  {
-    path: 'monitoring-approaches',
-    data: { permitTask: 'monitoringApproaches' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Define monitoring approaches' },
-        component: ApproachesComponent,
+        loadComponent: () => import('./additional-information').then((c) => c.PermitAbbreviationsComponent),
+        canActivate: [wizardStepGuard],
         canDeactivate: [PendingRequestGuard],
       },
       {
-        path: 'add',
-        data: { pageTitle: 'Define monitoring approaches', backlink: '../' },
-        component: ApproachesAddComponent,
+        path: 'additional-documents',
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: {
+          permitTask: 'additionalDocuments',
+          pageTitle: 'Additional documents and information',
+          hideBreadcrumb: true,
+        },
+        loadComponent: () => import('./additional-information').then((c) => c.PermitAdditionalDocumentsComponent),
+        canActivate: [wizardStepGuard],
         canDeactivate: [PendingRequestGuard],
       },
       {
         path: 'summary',
-        data: { pageTitle: 'Define monitoring approaches - Summary page', breadcrumb: 'Monitoring approaches' },
-        component: ApproachesSummaryComponent,
-        canActivate: [SummaryGuard],
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Additional information - Summary page', hideBreadcrumb: true },
+        loadComponent: () =>
+          import('./additional-information').then((c) => c.PermitAdditionalInformationSummaryComponent),
+        canActivate: [wizardStepGuard],
+      },
+    ],
+  },
+  {
+    path: 'uncertainty-analysis',
+    data: { permitTask: 'uncertaintyAnalysis' },
+    children: [
+      {
+        path: '',
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Uncertainty analysis', hideBreadcrumb: true },
+        loadComponent: () => import('./uncertainty-analysis').then((c) => c.PermitUncertaintyAnalysisComponent),
+        canActivate: [wizardStepGuard],
+        canDeactivate: [PendingRequestGuard],
       },
       {
-        path: 'help-with-monitoring-approaches',
-        data: { pageTitle: 'Define monitoring approaches - Get help with monitoring approaches', backlink: '../' },
-        component: ApproachesHelpComponent,
+        path: 'upload-file',
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Uncertainty analysis', hideBreadcrumb: true },
+        loadComponent: () => import('./uncertainty-analysis').then((c) => c.PermitUncertaintyUploadFileComponent),
+        canActivate: [wizardStepGuard],
+        canDeactivate: [PendingRequestGuard],
       },
       {
-        path: 'help-with-source-stream-categories',
-        data: { pageTitle: 'Define monitoring approaches - Get help with source stream categories', backlink: '../' },
-        component: SourceStreamHelpComponent,
+        path: 'summary',
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Uncertainty analysis - Summary page', hideBreadcrumb: true },
+        loadComponent: () => import('./uncertainty-analysis').then((c) => c.PermitUncertaintySummaryComponent),
+        canActivate: [wizardStepGuard],
+        canDeactivate: [PendingRequestGuard],
       },
     ],
   },
   {
     path: 'calculation',
     data: { permitTask: 'CALCULATION_CO2' },
-    loadChildren: () => import('./approaches/calculation/calculation.module').then((m) => m.CalculationModule),
+    loadChildren: () => import('./approaches/calculation').then((r) => r.PERMIT_CALCULATIONS_ROUTES),
   },
+  {
+    path: 'measurement',
+    data: { permitTask: 'MEASUREMENT_CO2' },
+    loadChildren: () => import('./approaches/measurement').then((r) => r.PERMIT_MEASUREMENT_ROUTES),
+  },
+  {
+    path: 'confidentiality-statement',
+    data: { permitTask: 'confidentialityStatement' },
+    children: [
+      {
+        path: '',
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Confidentiality statement', hideBreadcrumb: true },
+        component: PermitConfidentialityStatementComponent,
+        canActivate: [wizardStepGuard],
+        canDeactivate: [PendingRequestGuard],
+      },
+      {
+        path: 'summary',
+        resolve: { backlink: permitInstallationBacklinkResolver },
+        data: { pageTitle: 'Confidentiality statement - Summary page', hideBreadcrumb: true },
+        component: ConfidentialityStatementSummaryComponent,
+        canActivate: [wizardStepGuard],
+      },
+    ],
+  },
+  {
+    path: 'fall-back',
+    data: { permitTask: 'FALLBACK' },
+    loadChildren: () => import('./approaches/fallback/fallback-routes').then((r) => r.PERMIT_FALLBACK_ROUTES),
+  },
+];
+
+const permitRoutes: PermitRoute[] = [
+  ...commonRoutes,
+  // TODO permit: when permit redesign is completed we have to enable the below code in order operators and regulators routes to be the same and remove review routes.
+  // {
+  //   path: 'review',
+  //   children: [...commonRoutes],
+  // },
+  {
+    path: 'review',
+    loadChildren: () => import('./review/review.module').then((m) => m.ReviewModule),
+    providers: [
+      {
+        provide: HTML_DIFF,
+        useFactory: () => {
+          const store = inject(PermitApplicationStore<PermitApplicationState & PermitVariationState>);
+          const showDiff = toSignal(store.showDiff$);
+          return showDiff();
+        },
+      },
+    ],
+  },
+
+  {
+    path: 'file-download/:fileType/:uuid',
+    component: FileDownloadComponent,
+  },
+  // remove this before commit
   {
     path: 'nitrous-oxide',
     data: { permitTask: 'MEASUREMENT_N2O' },
@@ -1441,66 +1379,23 @@ const permitRoutes: PermitRoute[] = [
       import('./approaches/transferred-co2/transferred-co2.module').then((m) => m.TransferredCO2Module),
   },
   {
-    path: 'fall-back',
-    data: { permitTask: 'FALLBACK' },
-    loadChildren: () => import('./approaches/fallback/fallback.module').then((m) => m.FallbackModule),
-  },
-  {
-    path: 'measurement',
-    data: { permitTask: 'MEASUREMENT_CO2' },
-    loadChildren: () => import('./approaches/measurement/measurement.module').then((m) => m.MeasurementModule),
-  },
-  {
     path: 'pfc',
     data: { permitTask: 'CALCULATION_PFC' },
     loadChildren: () => import('./approaches/pfc/pfc.module').then((m) => m.PFCModule),
-  },
-  {
-    path: 'uncertainty-analysis',
-    data: { permitTask: 'uncertaintyAnalysis' },
-    children: [
-      {
-        path: '',
-        data: { pageTitle: 'Uncertainty analysis' },
-        component: UncertaintyAnalysisComponent,
-        canActivate: [UncertaintyAnalysisGuard],
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'upload-file',
-        data: { pageTitle: 'Uncertainty analysis', backlink: '../' },
-        component: UploadFileComponent,
-        canActivate: [UploadFileGuard],
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'answers',
-        data: { pageTitle: 'Uncertainty analysis - Confirm answers' },
-        component: AnswersComponent,
-        canActivate: [AnswersGuard],
-        canDeactivate: [PendingRequestGuard],
-      },
-      {
-        path: 'summary',
-        data: { pageTitle: 'Uncertainty analysis - Summary page', breadcrumb: 'Uncertainty analysis' },
-        component: UncertaintyAnalysisSummaryComponent,
-        canActivate: [SummaryGuard],
-      },
-    ],
   },
   {
     path: 'amend/:section',
     children: [
       {
         path: '',
-        data: { pageTitle: 'Amend information' },
+        data: { pageTitle: 'Amend information', backlink: '../../', hideBreadcrumb: true },
         component: AmendComponent,
         canActivate: [AmendGuard],
         canDeactivate: [PendingRequestGuard],
       },
       {
         path: 'summary',
-        data: { pageTitle: 'Amend information - Summary page', breadcrumb: 'Amend information' },
+        data: { pageTitle: 'Amend information - Summary page', backlink: '../../../', hideBreadcrumb: true },
         component: AmendSummaryComponent,
         canActivate: [AmendSummaryGuard],
       },

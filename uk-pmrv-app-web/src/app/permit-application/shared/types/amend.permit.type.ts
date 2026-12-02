@@ -16,7 +16,7 @@ export type PermitAmendGroupStatusKey = `${typeof PERMIT_AMEND_STATUS_PREFIX}${P
 
 export const permitAmendGroupReviewGroupsMap: Record<
   PermitAmendGroup,
-  PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group'][]
+  PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group'][] //| MmpGroupKeys
 > = {
   'permit-type': ['PERMIT_TYPE'],
   details: ['INSTALLATION_DETAILS'],
@@ -33,7 +33,15 @@ export const permitAmendGroupReviewGroupsMap: Record<
     'UNCERTAINTY_ANALYSIS',
   ],
   'management-procedures': ['MANAGEMENT_PROCEDURES'],
-  'monitoring-methodology-plan': ['MONITORING_METHODOLOGY_PLAN'],
+  'monitoring-methodology-plan': [
+    'MONITORING_METHODOLOGY_PLAN',
+    'MMP_INSTALLATION_DESCRIPTION',
+    'MMP_SUB_INSTALLATION',
+    'MMP_PROCEDURES',
+    'MMP_METHODS',
+    'MMP_ENERGY_FLOWS',
+  ],
+
   'additional-info': ['ADDITIONAL_INFORMATION'],
   confidentiality: ['CONFIDENTIALITY_STATEMENT'],
 };

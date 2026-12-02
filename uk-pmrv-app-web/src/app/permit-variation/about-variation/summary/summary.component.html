@@ -1,5 +1,7 @@
-<app-permit-task [breadcrumb]="true" reviewGroupTitle="About variation" reviewGroupUrl="about">
-  <div class="govuk-grid-row" *ngIf="notificationBanner">
+@let vm = this.vm();
+
+<app-permit-task returnLink="../../">
+  <div class="govuk-grid-row" *ngIf="vm.notificationBanner">
     <div class="govuk-grid-column-full">
       <govuk-notification-banner type="success">
         <h1 class="govuk-notification-banner__heading">Details updated</h1>
@@ -10,12 +12,22 @@
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-full">
       <app-page-heading>About the variation</app-page-heading>
-      <app-about-variation-summary-details
-        [showChangeLink]="(store.isEditable$ | async) === true"
-        [permitVariationDetails]="permitVariationDetails$ | async"
-      ></app-about-variation-summary-details>
+
+      <app-permit-variation-about-variation-summary-details
+        [showChangeLink]="vm.isEditable"
+        [permitVariationDetails]="vm.permitVariationDetails"></app-permit-variation-about-variation-summary-details>
+
+      @if (vm.isReviewTask) {
+        <app-review-group-decision-container
+          [canEdit]="vm.isEditable"
+          [groupKey]="vm.groupKey"></app-review-group-decision-container>
+      } @else {
+        @if (vm.isEditable && !vm.permitVariationDetailsCompleted) {
+          <div class="govuk-button-group">
+            <button appPendingButton govukButton type="button" (click)="confirm()">Confirm and complete</button>
+          </div>
+        }
+      }
     </div>
   </div>
-
-  <app-list-return-link reviewGroupTitle="About the variation" reviewGroupUrl="about"></app-list-return-link>
 </app-permit-task>

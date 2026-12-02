@@ -7,9 +7,9 @@
 @if (vm(); as vm) {
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-full flex-space-between">
-      <app-page-heading size="xl">Emission factors</app-page-heading>
+      <app-page-heading size="xl">Calculation factors</app-page-heading>
       @if (vm.canExecute) {
-        <a govukButton routerLink="upload">Add emission factors</a>
+        <a govukButton routerLink="upload">Add calculation factors</a>
       }
     </div>
 
@@ -18,7 +18,7 @@
         <govuk-table
           [columns]="vm.columns"
           [data]="vm.rows"
-          emptyTableText="No emission factor files have been uploaded yet."
+          emptyTableText="No calculation factor files have been uploaded yet."
           (sort)="onSort($event)">
           <ng-template let-column="column" let-row="row">
             @switch (column.field) {

@@ -1,0 +1,71 @@
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-three-quarters">
+    <app-permit-task
+      returnLink="../../"
+      *ngIf="(isDeleteConfirmationDisplayed$ | async) === false; else deleteConfirmation">
+      <app-wizard-step
+        (formSubmit)="onSubmit()"
+        [formGroup]="form"
+        caption="Installation details"
+        heading="Select the regulated activities carried out at the installation"
+        submitText="Continue"
+        [hideSubmit]="!isEditable()">
+        <ng-container *ngIf="activityGroups() as activityGroups">
+          <div
+            *ngFor="let group of activityGroups | keyvalue: originalOrder"
+            [formControlName]="group.key"
+            [label]="group.key | i18nSelect: activityGroupMap"
+            govuk-checkboxes
+            labelSize="medium">
+            <ng-container *ngFor="let activity of group.value">
+              <govuk-checkbox [hint]="activity | i18nSelect: activityHintMap" [value]="activity">
+                <ng-container govukLabel>
+                  {{ activity | regulatedActivityType }}
+                  ({{ activity | gas }})
+                </ng-container>
+                <div govukConditionalContent *ngIf="activity !== 'UPSTREAM_GHG_REMOVAL'">
+                  <div class="govuk-grid-row">
+                    <div class="govuk-grid-column-one-half">
+                      <div
+                        [formControlName]="activity + '_CAPACITY'"
+                        govuk-text-input
+                        inputType="number"
+                        label="Total capacity"></div>
+                    </div>
+                    <div class="govuk-grid-column-one-half">
+                      <div [formControlName]="activity + '_CAPACITY_UNIT'" govuk-select label="Unit">
+                        <option *ngFor="let option of unitOptions" [value]="option">
+                          {{ option | capacityUnit }}
+                        </option>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </govuk-checkbox>
+            </ng-container>
+          </div>
+        </ng-container>
+      </app-wizard-step>
+    </app-permit-task>
+
+    <ng-template #deleteConfirmation>
+      <app-page-heading size="xl">
+        Are you sure you want to delete
+        <br />
+        <ng-container *ngFor="let activity of uncheckedRegulatedActivities; let isLast = last">
+          {{ activity.type | regulatedActivityType }}{{ isLast ? '?' : ', ' }}
+        </ng-container>
+      </app-page-heading>
+
+      <p class="govuk-body">
+        Any reference to {{ uncheckedRegulatedActivities.length > 1 ? 'these items' : 'this item' }} will be removed
+        from your application.
+      </p>
+
+      <div class="govuk-button-group">
+        <button type="button" (click)="confirmSubmit()" appPendingButton govukWarnButton>Yes, delete</button>
+        <a (click)="isDeleteConfirmationDisplayed$.next(false)" govukLink routerLink=".">Cancel</a>
+      </div>
+    </ng-template>
+  </div>
+</div>

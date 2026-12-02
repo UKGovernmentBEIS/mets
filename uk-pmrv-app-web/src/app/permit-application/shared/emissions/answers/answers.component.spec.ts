@@ -13,7 +13,6 @@ import {
 import { ActivatedRouteStub, BasePage, mockClass } from '../../../../../testing';
 import { PermitIssuanceStore } from '../../../../permit-issuance/store/permit-issuance.store';
 import { SharedModule } from '../../../../shared/shared.module';
-import { MeasurementModule } from '../../../approaches/measurement/measurement.module';
 import { N2oModule } from '../../../approaches/n2o/n2o.module';
 import { PermitApplicationState } from '../../../store/permit-application.state';
 import { PermitApplicationStore } from '../../../store/permit-application.store';
@@ -72,7 +71,7 @@ describe('AnswersComponent', () => {
       );
       beforeEach(async () => {
         await TestBed.configureTestingModule({
-          imports: [RouterTestingModule, N2oModule, MeasurementModule, SharedModule],
+          imports: [RouterTestingModule, N2oModule, SharedModule],
           providers: [
             { provide: ActivatedRoute, useValue: route },
             { provide: TasksService, useValue: tasksService },

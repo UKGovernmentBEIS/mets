@@ -19,7 +19,7 @@ import { PendingRequestService } from '@core/guards/pending-request.service';
 import { DestroySubject } from '@core/services/destroy-subject.service';
 import { WizardStepComponent } from '@shared/wizard/wizard-step.component';
 
-import { typeOptions } from '../../../../measurement-devices/measurement-device-details/measurement-device-details-form.provider';
+import { typeOptions } from '../../../../fuels-and-equipment/measurement-devices/measurement-device-details/measurement-device-details-form.provider';
 import { PERMIT_TASK_FORM } from '../../../../shared/permit-task-form.token';
 import { PermitApplicationState } from '../../../../store/permit-application.state';
 import { PermitApplicationStore } from '../../../../store/permit-application.store';

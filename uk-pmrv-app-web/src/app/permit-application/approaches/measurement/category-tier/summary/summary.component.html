@@ -1,18 +1,68 @@
-<ng-container
-  *ngIf="
-    ('MEASUREMENT_CO2' | monitoringApproachTask | async).emissionPointCategoryAppliedTiers[index$ | async] as tier
-  ">
-  <app-permit-task
-    [notification]="notification"
-    [breadcrumb]="[
-      { text: 'MEASUREMENT_CO2' | monitoringApproachDescription, link: ['measurement'] },
-      { text: tier | emissionPointCategoryName | async, link: ['measurement', 'category-tier', index$ | async] },
-    ]">
-    <app-page-heading
-      caption="{{ 'MEASUREMENT_CO2' | monitoringApproachDescription }}, {{ tier | emissionPointCategoryName | async }}">
-      {{ statusKey | subtaskName }}
-    </app-page-heading>
-    <app-measurement-category-tier-subtasks-summary-template></app-measurement-category-tier-subtasks-summary-template>
-    <a govukLink routerLink="../..">Return to: {{ tier | emissionPointCategoryName | async }}</a>
-  </app-permit-task>
-</ng-container>
+@let vm = this.vm();
+
+<app-permit-task returnLink="../../../" [notification]="vm.notification" returnLinkSubtext="Measurement CO2">
+  <app-page-heading [caption]="'MEASUREMENT_CO2' | monitoringApproachDescription">
+    @let addCategoryText = 'Add a source stream category';
+
+    @if (vm.data?.emissionPointCategoryAppliedTiers; as tiers) {
+      @if (tiers && tiers[vm.index]) {
+        {{ tiers[vm.index] | emissionPointCategoryName | async }}
+        @if (vm.isEditable) {
+          <button routerLink="../delete" govukSecondaryButton type="button">Delete</button>
+        }
+      } @else {
+        {{ addCategoryText }}
+      }
+    } @else {
+      {{ addCategoryText }}
+    }
+  </app-page-heading>
+
+  @let appliedTier = (vm.data?.emissionPointCategoryAppliedTiers ?? [])[vm.index];
+  @let originalAppliedTier = (vm.originalData?.emissionPointCategoryAppliedTiers ?? [])[vm.index];
+
+  <h2 class="govuk-heading-m govuk-!-margin-bottom-2">Emission point category</h2>
+  <app-permit-measurement-category-summary-overview
+    [data]="appliedTier?.emissionPointCategory"
+    [originalData]="originalAppliedTier?.emissionPointCategory"
+    [isEditable]="vm.isEditable"></app-permit-measurement-category-summary-overview>
+
+  <h2 class="govuk-heading-m govuk-!-margin-bottom-2">Measured emissions</h2>
+  <app-permit-measurement-category-tier-emissions-summary-template
+    [data]="appliedTier?.measuredEmissions"
+    [originalData]="originalAppliedTier?.measuredEmissions"
+    [isEditable]="vm.isEditable"></app-permit-measurement-category-tier-emissions-summary-template>
+
+  <h2 class="govuk-heading-m govuk-!-margin-bottom-2">Applied standard</h2>
+  <app-permit-measurement-tier-applied-standard-summary-template
+    [data]="appliedTier?.appliedStandard"
+    [originalData]="originalAppliedTier?.appliedStandard"
+    [isEditable]="vm.isEditable"></app-permit-measurement-tier-applied-standard-summary-template>
+
+  <h2 class="govuk-heading-m govuk-!-margin-bottom-2">Biomass fraction</h2>
+  <app-permit-calculation-category-tier-subtasks-summary-template
+    [data]="$any(appliedTier?.biomassFraction)"
+    [originalData]="$any(originalAppliedTier?.biomassFraction)"
+    statusKey="MEASUREMENT_CO2_Biomass_Fraction"
+    [link]="['../', 'biomass-fraction']"
+    cssClass="govuk-!-margin-bottom-0"
+    [isEditable]="vm.isEditable"></app-permit-calculation-category-tier-subtasks-summary-template>
+
+  @if (appliedTier?.biomassFraction?.analysisMethodUsed || originalAppliedTier?.biomassFraction?.analysisMethodUsed) {
+    <div class="govuk-!-margin-bottom-9">
+      <h2 class="govuk-heading-m govuk-!-margin-bottom-2">Analysis method for biomass fraction</h2>
+      <app-permit-calculation-category-tier-analysis-method-list-template
+        [data]="$any(appliedTier?.biomassFraction?.analysisMethods)"
+        [originalData]="$any(originalAppliedTier?.biomassFraction?.analysisMethods)"
+        [isEditable]="vm.isEditable"
+        statusKey="MEASUREMENT_CO2_Biomass_Fraction"
+        [link]="['../']"></app-permit-calculation-category-tier-analysis-method-list-template>
+    </div>
+  }
+
+  @if (vm.displayConfirmBtn) {
+    <div class="govuk-button-group">
+      <button govukButton type="button" (click)="onSubmit()">Confirm and complete</button>
+    </div>
+  }
+</app-permit-task>

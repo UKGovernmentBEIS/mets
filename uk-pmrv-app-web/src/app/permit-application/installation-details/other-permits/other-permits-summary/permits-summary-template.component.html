@@ -1,0 +1,49 @@
+@if (combinedEnvPermitOrLicences().length > 0) {
+  <govuk-table [columns]="columns" [data]="combinedEnvPermitOrLicences()" [class.no-bottom-border]="!hasBottomBorder()">
+    <ng-template let-column="column" let-row="row">
+      @switch (column.field) {
+        @case ('change') {
+          <a
+            *ngIf="isEditable()"
+            govukLink
+            [routerLink]="changeLink()"
+            [state]="{ changing: true }"
+            [hidden-text]="row?.current?.['type'] ? (row?.current?.['type'] | lowercase) : 'type'">
+            Change
+          </a>
+        }
+        @default {
+          <span
+            htmlDiff
+            [isSingleToken]="true"
+            [current]="row?.current?.[column.field]"
+            [previous]="row?.previous?.[column.field]"></span>
+        }
+      }
+    </ng-template>
+  </govuk-table>
+}
+@if (combinedExist()?.current === false) {
+  <dl govuk-summary-list>
+    <div govukSummaryListRow>
+      <dt govukSummaryListRowKey>Any other environmental permits or licences</dt>
+      <dd
+        govukSummaryListRowValue
+        htmlDiff
+        [isSingleToken]="true"
+        [previous]="combinedExist()?.previous ? 'Yes' : 'No'"
+        [current]="combinedExist()?.current ? 'Yes' : 'No'"></dd>
+      @if (this.isEditable()) {
+        <dd govukSummaryListRowActions>
+          <a
+            govukLink
+            [routerLink]="this.isEditable() ? this.changeLink() : null"
+            [state]="{ changing: true }"
+            hidden-text="any other environmental permits or licences">
+            Change
+          </a>
+        </dd>
+      }
+    </div>
+  </dl>
+}

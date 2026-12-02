@@ -11,7 +11,8 @@ export const REGIONAL_COLUMNS: GovukTableColumn<EmissionFactorsRegionalNaturalGa
 
 export const NATIONAL_INVENTORY_COLUMNS: GovukTableColumn<EmissionFactorsNationalInventoryEntryDTO>[] = [
   { field: 'sectorName', header: 'CRT category', isHeader: true },
-  { field: 'ukGhgFuel', header: 'UK GHG fuel' },
+  { field: 'fuel', header: 'UK GHG fuel' },
+  { field: 'emissionFactor', header: 'Emission factor (tCO2/TJ net)', isNumeric: true },
   { field: 'netCalorificValue', header: 'Net calorific value', isNumeric: true },
   { field: 'ncvMeasurementUnit', header: 'Unit' },
   { field: 'oxidationFactor', header: 'Oxidation factor', isNumeric: true },

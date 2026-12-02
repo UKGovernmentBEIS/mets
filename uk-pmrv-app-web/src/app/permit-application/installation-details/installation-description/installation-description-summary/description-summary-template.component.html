@@ -1,0 +1,40 @@
+@if (installationDescription()) {
+  <dl govuk-summary-list [class.summary-list--edge-border]="hasBottomBorder()">
+    <div govukSummaryListRow>
+      <dt govukSummaryListRowKey>Which activities take place at the installation?</dt>
+      <dd
+        class="pre-wrap"
+        govukSummaryListRowValue
+        htmlDiff
+        [current]="installationDescription().mainActivitiesDesc"
+        [previous]="originalInstallationDescription()?.mainActivitiesDesc"></dd>
+      @if (changeLink() && isEditable()) {
+        <dd govukSummaryListRowActions>
+          <a
+            govukLink
+            [routerLink]="[changeLink()]"
+            [state]="{ changing: true }"
+            hidden-text="activities take place at the installation">
+            Change
+          </a>
+        </dd>
+      }
+    </div>
+    <div govukSummaryListRow>
+      <dt govukSummaryListRowKey>Description of the site</dt>
+      <dd
+        class="pre-wrap"
+        govukSummaryListRowValue
+        htmlDiff
+        [current]="installationDescription().siteDescription"
+        [previous]="originalInstallationDescription()?.siteDescription"></dd>
+      @if (changeLink() && isEditable()) {
+        <dd govukSummaryListRowActions>
+          <a govukLink [routerLink]="[changeLink()]" [state]="{ changing: true }" hidden-text="description of the site">
+            Change
+          </a>
+        </dd>
+      }
+    </div>
+  </dl>
+}

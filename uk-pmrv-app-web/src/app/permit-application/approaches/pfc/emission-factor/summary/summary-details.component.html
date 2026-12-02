@@ -35,9 +35,9 @@
   <ng-template #scheduleMeasurements>
     <h3 class="govuk-heading-s">Schedule of measurements</h3>
   </ng-template>
-  <app-procedure-form-summary
+  <app-permit-procedure-form-summary
     [details]="emissionFactor.scheduleMeasurements"
-    [class]="cssClass"></app-procedure-form-summary>
+    [class]="cssClass"></app-permit-procedure-form-summary>
   <ng-container *ngIf="changePerStage; else determinationInstallation">
     <app-summary-header
       (changeClick)="changeClick('determination-installation')"
@@ -49,8 +49,8 @@
   <ng-template #determinationInstallation>
     <h3 class="govuk-heading-s">Determination of installation specific emission factors</h3>
   </ng-template>
-  <app-procedure-form-summary
+  <app-permit-procedure-form-summary
     [details]="emissionFactor.determinationInstallation"
     [class]="cssClass"
-    [hasBottomBorder]="hasBottomBorder"></app-procedure-form-summary>
+    [hasBottomBorder]="hasBottomBorder"></app-permit-procedure-form-summary>
 </ng-container>

@@ -1,16 +1,11 @@
-<app-permit-task
-  reviewGroupTitle="Monitoring methodology"
-  reviewGroupUrl="monitoring-methodology-plan"
-  [breadcrumb]="true"
->
+<app-permit-task returnLink="../">
   <app-wizard-step
     (formSubmit)="onContinue()"
     [formGroup]="form"
     caption="Monitoring Methodology Plan"
     heading="Assignment of responsibilities"
     submitText="Continue"
-    [hideSubmit]="(store.isEditable$ | async) === false"
-  >
+    [hideSubmit]="(store.isEditable$ | async) === false">
     <div class="govuk-!-width-two-thirds">
       <p class="govuk-body">
         Provide a reference to the procedure for managing the assignment of responsibilities for monitoring and
@@ -20,9 +15,4 @@
       <app-mmp-procedure-form></app-mmp-procedure-form>
     </div>
   </app-wizard-step>
-
-  <app-list-return-link
-    reviewGroupTitle="Monitoring methodology"
-    reviewGroupUrl="monitoring-methodology-plan"
-  ></app-list-return-link>
 </app-permit-task>

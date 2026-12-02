@@ -55,6 +55,11 @@ export const mockPermitVariationCompleteAcceptedReviewGroupDecisions = {
   TRANSFERRED_CO2_N2O: { type: 'ACCEPTED', variationScheduleItems: [] },
   INHERENT_CO2: { type: 'ACCEPTED', variationScheduleItems: [] },
   UNCERTAINTY_ANALYSIS: { type: 'ACCEPTED', variationScheduleItems: [] },
+  MMP_ENERGY_FLOWS: { type: 'ACCEPTED', variationScheduleItems: [] },
+  MMP_INSTALLATION_DESCRIPTION: { type: 'ACCEPTED', variationScheduleItems: [] },
+  MMP_METHODS: { type: 'ACCEPTED', variationScheduleItems: [] },
+  MMP_PROCEDURES: { type: 'ACCEPTED', variationScheduleItems: [] },
+  MMP_SUB_INSTALLATION: { type: 'ACCEPTED', variationScheduleItems: [] },
 };
 
 export const mockPermitVariationRegulatorLedPayload: PermitVariationState = {

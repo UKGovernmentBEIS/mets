@@ -1,11 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideRouter } from '@angular/router';
 
-import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
 import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
 import { mockStateBuild } from '@permit-application/testing/mock-state';
 import { PermitIssuanceStore } from '@permit-issuance/store/permit-issuance.store';
-import { SharedModule } from '@shared/shared.module';
 import { BasePage } from '@testing';
 
 import { MmpInstallationDescriptionSummaryTemplateComponent } from './mmp-installation-description-summary-template.component';
@@ -25,13 +23,13 @@ describe('MmpInstallationDescriptionSummaryTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MmpInstallationDescriptionSummaryTemplateComponent],
-      imports: [RouterTestingModule, SharedModule, SharedPermitModule],
+      imports: [MmpInstallationDescriptionSummaryTemplateComponent],
       providers: [
         {
           provide: PermitApplicationStore,
           useExisting: PermitIssuanceStore,
         },
+        provideRouter([]),
       ],
     }).compileComponents();
   });
@@ -59,6 +57,8 @@ describe('MmpInstallationDescriptionSummaryTemplateComponent', () => {
       ),
     );
     fixture = TestBed.createComponent(MmpInstallationDescriptionSummaryTemplateComponent);
+    fixture.componentRef.setInput('installationDescription', []);
+    fixture.componentRef.setInput('originalInstallationDescription', []);
     component = fixture.componentInstance;
     page = new Page(fixture);
     fixture.detectChanges();
@@ -70,8 +70,7 @@ describe('MmpInstallationDescriptionSummaryTemplateComponent', () => {
 
   it('should show summary', () => {
     expect(page.summaryListValues).toEqual([
-      ['description', 'Change  description of the installation and its main processes'],
-      ['', 'Change  uploaded files'],
+      ['Not provided', 'Change  description of the installation and its main processes'],
     ]);
   });
 });

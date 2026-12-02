@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
-  selector: 'app-hint',
-  standalone: false,
+  selector: 'app-permit-measurement-hint',
   template: `
     <p class="govuk-body">Include:</p>
     <ul class="govuk-list govuk-list--bullet">
@@ -23,4 +22,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HintComponent {}
+export class PermitMeasurementHintComponent {}

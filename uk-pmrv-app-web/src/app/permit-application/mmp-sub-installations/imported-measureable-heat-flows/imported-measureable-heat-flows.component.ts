@@ -8,15 +8,18 @@ import { PendingRequestService } from '@core/guards/pending-request.service';
 import { PendingRequest } from '@core/interfaces/pending-request.interface';
 import { PERMIT_TASK_FORM } from '@permit-application/shared/permit-task-form.token';
 import { ProductBenchmarkComponent } from '@permit-application/shared/product-benchmark/product-benchmark.component';
+import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
 import { PermitApplicationState } from '@permit-application/store/permit-application.state';
 import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
+import { SharedModule } from '@shared/shared.module';
 
 import { isProductBenchmark } from '../mmp-sub-installations-status';
+import { IncludeAnswerDetailsComponent } from '../shared/include-answer-details.component';
 import { importedMeasureableHeatFlowsAddFormFactory } from './imported-measureable-heat-flows-form.provider';
 
 @Component({
   selector: 'app-imported-measureable-heat-flows',
-  standalone: false,
+  imports: [SharedModule, SharedPermitModule, IncludeAnswerDetailsComponent],
   templateUrl: './imported-measureable-heat-flows.component.html',
   providers: [importedMeasureableHeatFlowsAddFormFactory],
   changeDetection: ChangeDetectionStrategy.OnPush,

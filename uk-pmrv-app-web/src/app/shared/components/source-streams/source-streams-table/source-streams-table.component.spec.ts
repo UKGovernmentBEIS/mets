@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideRouter } from '@angular/router';
 
 import { PipesModule } from '@shared/pipes/pipes.module';
 import { BasePage } from '@testing';
@@ -69,7 +69,8 @@ describe('SourceStreamsTableComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [TestComponent],
-      imports: [CommonModule, GovukComponentsModule, PipesModule, RouterTestingModule, SourceStreamsTableComponent],
+      imports: [CommonModule, GovukComponentsModule, PipesModule, SourceStreamsTableComponent],
+      providers: [provideRouter([])],
     }).compileComponents();
   });
 
@@ -84,8 +85,8 @@ describe('SourceStreamsTableComponent', () => {
 
     expect(page.rows).toEqual([
       [],
-      ['Rerum facere dolore', 'Scrap Tyres', 'Combustion: Commercial standard fuels', 'Change', 'Delete'],
-      ['Quia voluptate conse', 'Acetylene', 'Refineries: Catalytic cracker regeneration', 'Change', 'Delete'],
+      ['Rerum facere dolore', 'Scrap Tyres', 'Combustion: Commercial standard fuels', 'ChangeDelete'],
+      ['Quia voluptate conse', 'Acetylene', 'Refineries: Catalytic cracker regeneration', 'ChangeDelete'],
     ]);
 
     expect(page.changeLinks.length).toBe(2);

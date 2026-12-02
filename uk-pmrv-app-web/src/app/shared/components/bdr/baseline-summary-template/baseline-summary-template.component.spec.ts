@@ -63,7 +63,7 @@ describe('BaselineSummaryTemplateComponent', () => {
 
     expect(page.pageContents).toEqual([
       'Uploaded supporting files',
-      '100.png  200.png',
+      '100.png200.png',
       'Change supporting files',
       'Are you applying for free allocation?',
       'No',

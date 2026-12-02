@@ -83,7 +83,6 @@ describe('CalculationSynthesisGasComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CalculationSynthesisGasComponent],
       imports: [SharedModule, SharedPermitModule, PermitApplicationModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },

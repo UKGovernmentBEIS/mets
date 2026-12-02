@@ -7,6 +7,7 @@ import { BehaviorSubject, combineLatest, first, iif, map, Observable, of, switch
 import { isAllSectionsApproved } from '@aviation/request-task/aer/shared/util/aer.util';
 import { PendingRequestService } from '@core/guards/pending-request.service';
 import { DestroySubject } from '@core/services/destroy-subject.service';
+import { buildPermitDownloadFilename } from '@permit-application/shared/utils';
 import { hasRelatedViewActions } from '@shared/components/related-actions/request-task-allowed-actions.map';
 import { DocumentFilenameAndDocumentType } from '@shared/interfaces/previewDocumentFilenameAndDocumentType';
 import { TaskSection } from '@shared/task-list/task-list.interface';
@@ -63,6 +64,7 @@ interface ViewModel {
   decisionNotification: DecisionNotification;
   previewDocuments: DocumentFilenameAndDocumentType[];
   isManualPushToRegistryAvailable: boolean;
+  customDownloadFilename: string;
 }
 
 @Component({
@@ -122,6 +124,11 @@ export class RequestTaskPageComponent implements OnInit {
         isCompleteReportDisplayed: isAllSectionsApproved(payload, requestTask.type),
         decisionNotification: { signatory: requestTask.assigneeUserId },
         previewDocuments: getPreviewDocumentsInfo(requestTask.type, payload),
+        customDownloadFilename: buildPermitDownloadFilename(
+          requestInfo.competentAuthority,
+          'AVIATION',
+          requestInfo.accountId,
+        ),
       } as ViewModel;
     }),
   );

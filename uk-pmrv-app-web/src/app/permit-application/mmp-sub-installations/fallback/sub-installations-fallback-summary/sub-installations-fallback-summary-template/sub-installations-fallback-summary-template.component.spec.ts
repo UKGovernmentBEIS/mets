@@ -20,10 +20,10 @@ import { SubInstallationsFallbackSummaryTemplateComponent } from './sub-installa
 const expected = [
   [
     'Process emissions exposed to carbon leakage',
-    'Change  sub-installation type',
+    'Change sub-installation type',
     'description',
     'Change  description the system boundaries of this sub-installation',
-    '',
+    'Not provided',
     'Change  sub-installation details supporting files',
   ],
   [
@@ -31,7 +31,7 @@ const expected = [
     'Change  annual activity levels description of methodology applied for each data source',
     'description',
     'Change  description of the methodology used for keeping track of the products produced',
-    '',
+    'Not provided',
     'Change  annual activity levels supporting files',
   ],
 ];
@@ -39,14 +39,14 @@ const expected = [
 const expectedHeat = [
   [
     'Heat benchmark exposed to carbon leakage',
-    'Change  sub-installation type',
+    'Change sub-installation type',
     'description',
     'Change  description the system boundaries of this sub-installation',
-    '',
+    'Not provided',
     'Change  sub-installation details supporting files',
   ],
   [
-    'Quantification of measurable heat flows:  4.5.(a) Readings of measuring instruments subject to national legal metrological control or measuring instruments compliant with the requirements of the Directive 2014/31/EU or Directive 2014/32/EU  Net measurable heat flows:  7.2. Method 1: Using measurements',
+    'Quantification of measurable heat flows: 4.5.(a) Readings of measuring instruments subject to national legal metrological control or measuring instruments compliant with the requirements of the Directive 2014/31/EU or Directive 2014/32/EU Net measurable heat flows: 7.2. Method 1: Using measurements',
     'Change  annual activity levels data source',
     'description',
     'Change  annual activity levels description of methodology applied for each data source',
@@ -54,13 +54,13 @@ const expectedHeat = [
     'Change  if the hierarchical order has been followed, annual activity levels',
     'description',
     'Change  description of the methodology used for keeping track of the products produced',
-    '',
+    'Not provided',
     'Change  annual activity levels supporting files',
   ],
   [
     'attribution',
     'Change  attribution of directly attributable emissions',
-    '',
+    'Not provided',
     'Change  directly attributable emissions supporting files',
   ],
   [
@@ -68,31 +68,31 @@ const expectedHeat = [
     'Change  fuel input and relevant emission factor',
     'Yes',
     'Change  if there is any fuel input from waste gases',
-    'Fuel input:  4.4.(a) Methods in accordance with the monitoring plan approved under Regulation (EU) No. 601/2012  Net calorific value:  4.6.(a) Methods for determining calculation factors in accordance with the monitoring plan approved under Regulation (EU) No. 601/2012  Weighted emission factor:  4.6.(a) Methods for determining calculation factors in accordance with the monitoring plan approved under Regulation (EU) No. 601/2012  Fuel input from waste gases:  4.4.(a) Methods in accordance with the monitoring plan approved under Regulation (EU) No. 601/2012  Net calorific value for waste gas:  4.6.(a) Methods for determining calculation factors in accordance with the monitoring plan approved under Regulation (EU) No. 601/2012  Emission factor:  4.6.(a) Methods for determining calculation factors in accordance with the monitoring plan approved under Regulation (EU) No. 601/2012',
+    'Fuel input: 4.4.(a) Methods in accordance with the monitoring plan approved under Regulation (EU) No. 601/2012 Net calorific value: 4.6.(a) Methods for determining calculation factors in accordance with the monitoring plan approved under Regulation (EU) No. 601/2012 Weighted emission factor: 4.6.(a) Methods for determining calculation factors in accordance with the monitoring plan approved under Regulation (EU) No. 601/2012 Fuel input from waste gases: 4.4.(a) Methods in accordance with the monitoring plan approved under Regulation (EU) No. 601/2012 Net calorific value for waste gas: 4.6.(a) Methods for determining calculation factors in accordance with the monitoring plan approved under Regulation (EU) No. 601/2012 Emission factor: 4.6.(a) Methods for determining calculation factors in accordance with the monitoring plan approved under Regulation (EU) No. 601/2012',
     'Change  fuel input and relevant emission factor data source',
     'description',
     'Change  fuel input and relevant emission factor description of methodology applied for each data source',
     'Yes',
     'Change  if the hierarchical order has been followed, fuel input and relevant emission factor',
-    '',
+    'Not provided',
     'Change  fuel input and relevant emission factor supporting files',
   ],
   [
     'Yes',
     'Change  if measurable heat is produced at this sub-installation',
-    'Heat produced:  4.5.(a) Readings of measuring instruments subject to national legal metrological control or measuring instruments compliant with the requirements of the Directive 2014/31/EU or Directive 2014/32/EU',
+    'Heat produced: 4.5.(a) Readings of measuring instruments subject to national legal metrological control or measuring instruments compliant with the requirements of the Directive 2014/31/EU or Directive 2014/32/EU',
     'Change  measurable heat produced data source',
     'description',
     'Change  measurable heat produced description of methodology applied for each data source',
     'Yes',
     'Change  if the hierarchical order has been followed, measurable heat produced',
-    '',
+    'Not provided',
     'Change  measurable heat produced supporting files',
   ],
   [
     'Imported from other sources',
     'Change  if any measurable heat is imported to this sub-installation',
-    'Imported from other sources:  4.5.(a) Readings of measuring instruments subject to national legal metrological control or measuring instruments compliant with the requirements of the Directive 2014/31/EU or Directive 2014/32/EU  Net measurable heat flows imported from other sources:  7.2. Method 1: Using measurements',
+    'Imported from other sources: 4.5.(a) Readings of measuring instruments subject to national legal metrological control or measuring instruments compliant with the requirements of the Directive 2014/31/EU or Directive 2014/32/EU Net measurable heat flows imported from other sources: 7.2. Method 1: Using measurements',
     'Change  measurable heat imported data source',
     'description',
     'Change  measurable heat imported description of methodology applied for each data source',
@@ -100,7 +100,7 @@ const expectedHeat = [
     'Change  if the hierarchical order has been followed, measurable heat imported',
     'description',
     'Change  description of the methodology for determination of the relevant attributable emission factors',
-    '',
+    'Not provided',
     'Change  measurable heat imported supporting files',
   ],
 ];
@@ -122,7 +122,6 @@ describe('SubInstallationsFallbackSummaryTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SubInstallationsFallbackSummaryTemplateComponent],
       imports: [RouterTestingModule, SharedModule, SharedPermitModule, PermitApplicationModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },

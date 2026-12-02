@@ -61,11 +61,11 @@
 
 @if (sourceStreamEmission?.transfer; as transfer) {
   <h2 class="govuk-heading-m">Transferred CO2</h2>
-  <app-transfer-installation-summary-template
-    [transfer]="sourceStreamEmission.transfer"
+  <app-permit-transfer-installation-summary-template
+    [data]="sourceStreamEmission.transfer"
     [hasBorders]="true"
     [isEditable]="isEditable"
-    cssClass="cssClass"></app-transfer-installation-summary-template>
+    cssClass="cssClass"></app-permit-transfer-installation-summary-template>
 }
 
 @if (sourceStreamEmission?.parameterCalculationMethod; as parameterCalculationMethod) {

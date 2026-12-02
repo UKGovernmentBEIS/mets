@@ -83,7 +83,6 @@ describe('CalculationHydrogenComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CalculationHydrogenComponent],
       imports: [SharedModule, SharedPermitModule, PermitApplicationModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },

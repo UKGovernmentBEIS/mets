@@ -38,8 +38,8 @@ describe('PendingButtonDirective', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PendingButtonDirective, TestComponent],
-      imports: [GovukComponentsModule],
+      declarations: [TestComponent],
+      imports: [GovukComponentsModule, PendingButtonDirective],
     }).compileComponents();
   });
 

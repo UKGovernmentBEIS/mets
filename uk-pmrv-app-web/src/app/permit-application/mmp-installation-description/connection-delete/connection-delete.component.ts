@@ -1,19 +1,19 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { combineLatest, first, map, switchMap } from 'rxjs';
 
 import { PendingRequestService } from '@core/guards/pending-request.service';
 import { PendingRequest } from '@core/interfaces/pending-request.interface';
+import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
+import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
+import { SharedModule } from '@shared/shared.module';
 
 import { InstallationConnection } from 'pmrv-api';
 
-import { PermitApplicationState } from '../../store/permit-application.state';
-import { PermitApplicationStore } from '../../store/permit-application.store';
-
 @Component({
-  selector: 'app-connection-delete',
-  standalone: false,
+  selector: 'app-permit-mmp-connection-delete',
+  imports: [SharedModule, SharedPermitModule, RouterLink],
   templateUrl: './connection-delete.component.html',
   styles: `
     .nowrap {
@@ -22,7 +22,12 @@ import { PermitApplicationStore } from '../../store/permit-application.store';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ConnectionDeleteComponent implements PendingRequest {
+export class PermitMmpConnectionDeleteComponent implements PendingRequest {
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly store = inject(PermitApplicationStore<PermitApplicationState>);
+  readonly pendingRequest = inject(PendingRequestService);
+
   permitTask$ = this.route.data.pipe(map((x) => x?.permitTask));
 
   connection$ = combineLatest([this.store.getTask('monitoringMethodologyPlans'), this.route.paramMap]).pipe(
@@ -32,13 +37,6 @@ export class ConnectionDeleteComponent implements PendingRequest {
       ),
     ),
   );
-
-  constructor(
-    private readonly route: ActivatedRoute,
-    private readonly router: Router,
-    private readonly store: PermitApplicationStore<PermitApplicationState>,
-    readonly pendingRequest: PendingRequestService,
-  ) {}
 
   delete(): void {
     combineLatest([this.permitTask$, this.store])
@@ -60,7 +58,7 @@ export class ConnectionDeleteComponent implements PendingRequest {
                 },
               },
             },
-            false,
+            true,
             'mmpInstallationDescription',
           ),
         ),

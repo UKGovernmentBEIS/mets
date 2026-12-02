@@ -1,34 +1,39 @@
-<app-permit-task
-  [breadcrumb]="true"
-  reviewGroupTitle="Monitoring methodology"
-  reviewGroupUrl="monitoring-methodology-plan"
->
-  <app-page-heading caption="Monitoring methodology plan">Check your answers</app-page-heading>
+@let vm = this.vm();
 
-  <app-mmp-installation-description-summary-template> </app-mmp-installation-description-summary-template>
+<app-permit-task returnLink="../../" [notification]="vm.notification">
+  <app-page-heading caption="Monitoring methodology plan">Installation description</app-page-heading>
 
-  <h2 class="govuk-heading-m">Connections to other ETS installations or non-ETS entities</h2>
+  <h2 class="govuk-heading-m">Installation details</h2>
+  <app-mmp-installation-description-summary-template
+    [installationDescription]="vm.installationDescription"
+    [originalInstallationDescription]="
+      vm.originalInstallationDescription
+    "></app-mmp-installation-description-summary-template>
 
-  <app-connection-list-summary-template
-    [connections]="('monitoringMethodologyPlans' | task | async)?.digitizedPlan?.installationDescription?.connections"
-    [isEditable]="store.isEditable$ | async"
-    baseLink="../connections/"
-  >
-  </app-connection-list-summary-template>
+  @if (vm.connections?.length > 0 || vm.originalConnections?.length > 0) {
+    <h2 class="govuk-heading-m">Connections to other ETS installations or non-ETS entities</h2>
+    <app-permit-connection-list-summary-template
+      [connections]="vm.connections"
+      [originalConnections]="vm.originalConnections"
+      [isEditable]="vm.isEditable"
+      baseLink="../connections/"></app-permit-connection-list-summary-template>
+  }
 
-  <ng-container
-    *ngIf="
-      (store.isEditable$ | async) === true &&
-      ('monitoringMethodologyPlans' | task | async)?.digitizedPlan?.installationDescription?.connections?.length < 10
-    "
-  >
-    <button govukSecondaryButton routerLink="../connections/add" type="button">Add an installation or entity</button>
-  </ng-container>
-  <div class="govuk-button-group" *ngIf="(hideSubmit$ | async) === false">
-    <button (click)="onSubmit()" appPendingButton govukButton type="button">Confirm and complete</button>
-  </div>
+  @if (vm.isEditable && vm.installationDescription?.connections?.length < 10) {
+    <div class="govuk-button-group">
+      <button govukSecondaryButton routerLink="../connections/add" type="button">Add an installation or entity</button>
+    </div>
+  }
+
+  @if (vm.isEditable && !vm.isSubtaskCompleted && !vm.isReviewTask) {
+    <div class="govuk-button-group">
+      <button (click)="onSubmit()" appPendingButton govukButton type="button">Confirm and complete</button>
+    </div>
+  }
+
+  @if (vm.isReviewTask) {
+    <app-review-group-decision-container
+      [canEdit]="vm.isEditable"
+      [groupKey]="vm.groupKey"></app-review-group-decision-container>
+  }
 </app-permit-task>
-<app-list-return-link
-  reviewGroupTitle="Monitoring methodology"
-  reviewGroupUrl="monitoring-methodology-plan"
-></app-list-return-link>

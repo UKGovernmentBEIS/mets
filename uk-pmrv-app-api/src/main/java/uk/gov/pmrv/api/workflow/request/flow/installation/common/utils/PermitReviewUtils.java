@@ -1,8 +1,12 @@
 package uk.gov.pmrv.api.workflow.request.flow.installation.common.utils;
 
+import java.util.Collections;
+import java.util.Optional;
 import lombok.experimental.UtilityClass;
 import uk.gov.pmrv.api.permit.domain.Permit;
+import uk.gov.pmrv.api.permit.domain.monitoringmethodologyplan.MonitoringMethodologyPlans;
 import uk.gov.pmrv.api.workflow.request.flow.installation.common.domain.permit.PermitReviewGroup;
+import uk.gov.pmrv.api.workflow.request.flow.installation.permitissuance.review.mapper.PermitReviewGroupMmpMapper;
 import uk.gov.pmrv.api.workflow.request.flow.installation.permitissuance.review.mapper.PermitReviewGroupMonitoringApproachMapper;
 
 import java.util.Collection;
@@ -19,8 +23,12 @@ public class PermitReviewUtils {
 				.map(PermitReviewGroupMonitoringApproachMapper::getPermitReviewGroupFromMonitoringApproach)
 				.collect(Collectors.toSet());
 
-        return Stream.of(
+		final Set<PermitReviewGroup> mmpReviewGroups =
+			PermitReviewGroupMmpMapper.getPermitReviewGroupsFromMonitoringMethodologyPlans(permit.getMonitoringMethodologyPlans());
+
+		return Stream.of(
         		PermitReviewGroup.getStandardReviewGroups(),
+				mmpReviewGroups,
         		permitMonitoringReviewGroups)
                 .flatMap(Collection::stream)
                 .collect(Collectors.toSet());

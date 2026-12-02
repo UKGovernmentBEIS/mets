@@ -1,4 +1,4 @@
-<app-permit-task [breadcrumb]="true">
+<app-permit-task>
   <app-page-heading caption="Apply">Submit your {{ permitType$ | async }} Permit application</app-page-heading>
   <ng-container *ngIf="(allowSubmission$ | async) === true && (permitType$ | async); else submissionNotAllowed">
     <p class="govuk-body">
@@ -33,5 +33,4 @@
   <ng-template #submissionNotAllowed>
     <p class="govuk-body"><span>All tasks must be completed before you can submit your application.</span></p>
   </ng-template>
-  <a govukLink routerLink="..">Return to: Apply for a permit</a>
 </app-permit-task>

@@ -19,11 +19,26 @@ public enum PermitReviewGroup {
 	UNCERTAINTY_ANALYSIS,
 	MANAGEMENT_PROCEDURES,
 	MONITORING_METHODOLOGY_PLAN,
+	MMP_INSTALLATION_DESCRIPTION,
+	MMP_SUB_INSTALLATION,
+	MMP_METHODS,
+	MMP_PROCEDURES,
+	MMP_ENERGY_FLOWS,
 	ADDITIONAL_INFORMATION,
     CONFIDENTIALITY_STATEMENT,
     
     ;
 	
+	public static Set<PermitReviewGroup> getMmpReviewGroups() {
+		return Set.of(
+				PermitReviewGroup.MMP_INSTALLATION_DESCRIPTION,
+				PermitReviewGroup.MMP_SUB_INSTALLATION,
+				PermitReviewGroup.MMP_METHODS,
+				PermitReviewGroup.MMP_PROCEDURES,
+				PermitReviewGroup.MMP_ENERGY_FLOWS
+				);
+	}
+
 	public static Set<PermitReviewGroup> getStandardReviewGroups(){
 		return Set.of(
 				PermitReviewGroup.PERMIT_TYPE,
