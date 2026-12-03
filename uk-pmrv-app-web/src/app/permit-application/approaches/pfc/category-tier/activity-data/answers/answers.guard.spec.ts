@@ -1,11 +1,9 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Router, UrlSegment, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom, Observable } from 'rxjs';
-
-import { ActivatedRouteSnapshotStub } from '@testing';
 
 import { PFCSourceStreamCategory } from 'pmrv-api';
 
@@ -20,16 +18,9 @@ describe('AnswersGuard', () => {
   let guard: AnswersGuard;
   let router: Router;
 
-  const activatedRouteSnapshot = new ActivatedRouteSnapshotStub({
-    taskId: '333',
-    index: '0',
-  });
-  Object.defineProperty(activatedRouteSnapshot, 'data', {
-    value: { statusKey: 'CALCULATION_PFC_Activity_Data' },
-  });
-  Object.defineProperty(activatedRouteSnapshot, 'pathFromRoot', {
-    value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('333', {})] }],
-  });
+  const activatedRouteSnapshot = new ActivatedRouteSnapshot();
+  activatedRouteSnapshot.params = { taskId: 333, index: 0 };
+  activatedRouteSnapshot.data = { statusKey: 'CALCULATION_PFC_Activity_Data' };
 
   const sourceStreamCategory = {
     sourceStream: '16236817394240.1574963093314663',
@@ -88,7 +79,11 @@ describe('AnswersGuard', () => {
 
     await expect(
       firstValueFrom(guard.canActivate(activatedRouteSnapshot) as Observable<true | UrlTree>),
-    ).resolves.toEqual(router.parseUrl(`/permit-issuance/333/pfc/category-tier/0/activity-data`));
+    ).resolves.toEqual(
+      router.parseUrl(
+        `/permit-issuance/${activatedRouteSnapshot.params.taskId}/pfc/category-tier/${activatedRouteSnapshot.params.index}/activity-data`,
+      ),
+    );
   });
 
   it('should redirect to activity data if task not started', async () => {
@@ -114,7 +109,11 @@ describe('AnswersGuard', () => {
 
     await expect(
       firstValueFrom(guard.canActivate(activatedRouteSnapshot) as Observable<true | UrlTree>),
-    ).resolves.toEqual(router.parseUrl(`/permit-issuance/333/pfc/category-tier/0/activity-data`));
+    ).resolves.toEqual(
+      router.parseUrl(
+        `/permit-issuance/${activatedRouteSnapshot.params.taskId}/pfc/category-tier/${activatedRouteSnapshot.params.index}/activity-data`,
+      ),
+    );
   });
 
   it('should activate if task in progress', async () => {
@@ -168,6 +167,10 @@ describe('AnswersGuard', () => {
 
     await expect(
       firstValueFrom(guard.canActivate(activatedRouteSnapshot) as Observable<true | UrlTree>),
-    ).resolves.toEqual(router.parseUrl(`/permit-issuance/333/pfc/category-tier/0/activity-data/summary`));
+    ).resolves.toEqual(
+      router.parseUrl(
+        `/permit-issuance/${activatedRouteSnapshot.params.taskId}/pfc/category-tier/${activatedRouteSnapshot.params.index}/activity-data/summary`,
+      ),
+    );
   });
 });

@@ -2,7 +2,6 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 import { map, Observable, switchMap } from 'rxjs';
 
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 import { CategoryTypeNamePipe } from '@shared/pipes/category-type-name.pipe';
 import { SourceStreamDescriptionPipe } from '@shared/pipes/source-streams-description.pipe';
 
@@ -12,10 +11,13 @@ import {
   PFCSourceStreamCategoryAppliedTier,
 } from 'pmrv-api';
 
+import { PermitApplicationState } from '../../store/permit-application.state';
+import { PermitApplicationStore } from '../../store/permit-application.store';
 import { FindSourceStreamPipe } from './find-source-stream.pipe';
 
 @Pipe({
   name: 'sourceStreamCategoryName',
+  standalone: false,
 })
 export class SourceStreamCategoryNamePipe implements PipeTransform {
   constructor(

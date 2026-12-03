@@ -4,11 +4,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { combineLatest, first, map, switchMap } from 'rxjs';
 
-import { SourceStreamDetailsTemplateComponent } from '@shared/components/source-streams/source-stream-details/source-streams-details-template.component';
-import { SharedModule } from '@shared/shared.module';
 import { AerService } from '@tasks/aer/core/aer.service';
 import { AER_TASK_FORM } from '@tasks/aer/core/aer-task-form.token';
-import { AerSharedModule } from '@tasks/aer/shared/aer-shared.module';
 
 import { AerApplicationSubmitRequestTaskPayload, CalculationOfCO2Emissions, SourceStreamTypeCategory } from 'pmrv-api';
 
@@ -16,7 +13,7 @@ import { sourceStreamFormProvider } from './source-stream-form.provider';
 
 @Component({
   selector: 'app-source-streams-details',
-  imports: [AerSharedModule, SharedModule, SourceStreamDetailsTemplateComponent],
+  standalone: false,
   template: `
     <app-aer-task>
       <app-source-streams-details-template

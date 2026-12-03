@@ -11,18 +11,15 @@ export function MEASUREMENTStatus(state: PermitApplicationState): TaskItemStatus
   const tiersStatuses =
     tiers?.length > 0 ? tiers.map((_, index) => MEASUREMENTCategoryTierStatus(state, index)) : ['not started'];
 
-  const subtasksStatus =
-    measurementStaticStatuses.every((status) => state.permitSectionsCompleted[status]?.[0]) &&
+  return measurementStaticStatuses.every((status) => state.permitSectionsCompleted[status]?.[0]) &&
     tiersStatuses.every((status) => status === 'complete')
-      ? 'complete'
-      : tiersStatuses.some((status) => status === 'needs review')
-        ? 'needs review'
-        : measurementStaticStatuses.some((status) => state.permitSectionsCompleted[status]?.[0]) ||
-            tiersStatuses.some((status) => status === 'in progress' || status === 'complete')
-          ? 'in progress'
-          : 'not started';
-
-  return subtasksStatus;
+    ? 'complete'
+    : tiersStatuses.some((status) => status === 'needs review')
+      ? 'needs review'
+      : measurementStaticStatuses.some((status) => state.permitSectionsCompleted[status]?.[0]) ||
+          tiersStatuses.some((status) => status === 'in progress' || status === 'complete')
+        ? 'in progress'
+        : 'not started';
 }
 
 function isCategoryTierBiomassFractionExist(state: PermitApplicationState, index: number): boolean {
@@ -32,10 +29,8 @@ function isCategoryTierBiomassFractionExist(state: PermitApplicationState, index
 
 /** Returns the status of emission point category applier tier */
 export function MEASUREMENTCategoryTierStatus(state: PermitApplicationState, index: number): TaskItemStatus {
-  let measurementCategoryTierStatusesForWaste: readonly MeasurementCategoryTierStatus[] = [
-    ...measurementCategoryTierStatuses,
-    'MEASUREMENT_CO2_Category_Tier',
-  ];
+  let measurementCategoryTierStatusesForWaste: readonly MeasurementCategoryTierStatus[] =
+    measurementCategoryTierStatuses;
 
   // Check if the waste permit feature is enabled
   // and add the biomass fraction status if it is
@@ -43,29 +38,14 @@ export function MEASUREMENTCategoryTierStatus(state: PermitApplicationState, ind
     measurementCategoryTierStatusesForWaste = [
       ...measurementCategoryTierStatuses,
       ...measurementCategoryTierStatusesBiomassFraction,
-      'MEASUREMENT_CO2_Category_Tier',
     ];
-  }
-
-  const measurementTierStatuses = measurementCategoryTierStatusesForWaste.map(
-    (section) => state.permitSectionsCompleted[section]?.[index],
-  );
-
-  const completedStatuses = measurementTierStatuses.filter((status) => !!status);
-  const indexOfUndefinedStatus = measurementTierStatuses.findIndex((status) => status === undefined);
-
-  if (
-    indexOfUndefinedStatus === measurementTierStatuses.length - 1 &&
-    completedStatuses.length === measurementTierStatuses.length - 1
-  ) {
-    measurementTierStatuses[measurementTierStatuses.length - 1] = true;
   }
 
   return isMeasurementCategoryValid(state, index) &&
     MEASUREMENTCategoryTierSubtaskStatus(state, 'MEASUREMENT_CO2_Measured_Emissions', index) !== 'needs review'
-    ? measurementTierStatuses.every((status) => !!status)
+    ? measurementCategoryTierStatusesForWaste.every((status) => state.permitSectionsCompleted[status]?.[index])
       ? 'complete'
-      : measurementTierStatuses.some((status) => !!status)
+      : measurementCategoryTierStatusesForWaste.some((status) => state.permitSectionsCompleted[status]?.[index])
         ? 'in progress'
         : 'not started'
     : 'needs review';
@@ -180,8 +160,7 @@ export type MeasurementStatuses =
 
 type MeasurementCategoryTierStatus =
   | (typeof measurementCategoryTierStatuses)[number]
-  | (typeof measurementCategoryTierStatusesBiomassFraction)[number]
-  | 'MEASUREMENT_CO2_Category_Tier';
+  | (typeof measurementCategoryTierStatusesBiomassFraction)[number];
 
 /** Returns true if reference state is valid and all ids used in stream category exist */
 function isMeasurementCategoryValid(state: PermitApplicationState, index: number): boolean {
@@ -190,16 +169,16 @@ function isMeasurementCategoryValid(state: PermitApplicationState, index: number
       (stream) =>
         stream.id ===
         (state.permit.monitoringApproaches.MEASUREMENT_CO2 as MeasurementOfCO2MonitoringApproach)
-          ?.emissionPointCategoryAppliedTiers?.[index]?.emissionPointCategory?.emissionPoint,
+          .emissionPointCategoryAppliedTiers[index]?.emissionPointCategory?.emissionPoint,
     ) &&
     (
       state.permit.monitoringApproaches.MEASUREMENT_CO2 as MeasurementOfCO2MonitoringApproach
-    )?.emissionPointCategoryAppliedTiers?.[index]?.emissionPointCategory?.sourceStreams?.every((id) =>
+    ).emissionPointCategoryAppliedTiers[index]?.emissionPointCategory?.sourceStreams?.every((id) =>
       state.permit.sourceStreams?.map((source) => source.id).includes(id),
     ) &&
     (
       state.permit.monitoringApproaches.MEASUREMENT_CO2 as MeasurementOfCO2MonitoringApproach
-    )?.emissionPointCategoryAppliedTiers?.[index]?.emissionPointCategory?.emissionSources?.every((id) =>
+    ).emissionPointCategoryAppliedTiers[index]?.emissionPointCategory?.emissionSources?.every((id) =>
       state.permit.emissionSources?.map((source) => source.id).includes(id),
     )
   );

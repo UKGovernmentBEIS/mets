@@ -320,7 +320,7 @@ describe('SiteContactsComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(page.assignees.map((assignee) => assignee.textContent.trim())).toEqual(['Unassigned', 'Bob Squarepants']);
+    expect(page.assignees.map((assignee) => assignee.textContent)).toEqual(['Unassigned', 'Bob Squarepants']);
   });
 
   it('should display only active regulators', async () => {

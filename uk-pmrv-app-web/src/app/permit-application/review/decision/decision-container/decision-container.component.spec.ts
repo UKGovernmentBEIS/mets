@@ -1,8 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload } from 'pmrv-api';
 
@@ -12,6 +10,9 @@ import {
   mockPermitVariationRegulatorLedPayload,
   mockPermitVariationReviewOperatorLedPayload,
 } from '../../../../permit-variation/testing/mock';
+import { SharedModule } from '../../../../shared/shared.module';
+import { PermitApplicationState } from '../../../store/permit-application.state';
+import { PermitApplicationStore } from '../../../store/permit-application.store';
 import { mockState } from '../../../testing/mock-state';
 import { DecisionContainerComponent } from './decision-container.component';
 
@@ -25,13 +26,15 @@ describe('DecisionContainerComponent', () => {
     standalone: false,
     template: `
       <app-review-group-decision-container
+        [groupKey]="groupKey"
         [canEdit]="canEdit"
-        [groupKey]="groupKey"></app-review-group-decision-container>
+        (notification)="notification = true"></app-review-group-decision-container>
     `,
   })
   class TestComponent {
     canEdit = true;
     groupKey: PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group'] = 'MONITORING_METHODOLOGY_PLAN';
+    notification = false;
   }
 
   @Component({
@@ -95,10 +98,14 @@ describe('DecisionContainerComponent', () => {
   describe('permit issuance', () => {
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [DecisionContainerComponent],
-        declarations: [TestComponent, MockDecisionRegulatorLedComponent, MockDecisionComponent],
+        imports: [SharedModule, RouterTestingModule],
+        declarations: [
+          TestComponent,
+          DecisionContainerComponent,
+          MockDecisionRegulatorLedComponent,
+          MockDecisionComponent,
+        ],
         providers: [
-          provideRouter([]),
           {
             provide: PermitApplicationStore,
             useExisting: PermitIssuanceStore,
@@ -121,7 +128,7 @@ describe('DecisionContainerComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    xit('should display decision info', () => {
+    it('should display decision info', () => {
       expect(hostElement.textContent).toContain('Review group decision component.');
       expect(hostElement.textContent).toContain('Key:MONITORING_METHODOLOGY_PLAN');
     });
@@ -130,15 +137,15 @@ describe('DecisionContainerComponent', () => {
   describe('permit variation operator led', () => {
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [DecisionContainerComponent],
+        imports: [SharedModule, RouterTestingModule],
         declarations: [
           TestComponent,
+          DecisionContainerComponent,
           MockDecisionRegulatorLedComponent,
           MockDecisionOperatorLedComponent,
           MockDecisionComponent,
         ],
         providers: [
-          provideRouter([]),
           {
             provide: PermitApplicationStore,
             useExisting: PermitVariationStore,
@@ -160,7 +167,7 @@ describe('DecisionContainerComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    xit('should display regulator led decision info', () => {
+    it('should display regulator led decision info', () => {
       expect(hostElement.textContent).toContain('Review group decision operator led component.');
       expect(hostElement.textContent).toContain('Key:MONITORING_METHODOLOGY_PLAN');
     });
@@ -169,10 +176,14 @@ describe('DecisionContainerComponent', () => {
   describe('permit variation regulator led', () => {
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [DecisionContainerComponent],
-        declarations: [TestComponent, MockDecisionRegulatorLedComponent, MockDecisionComponent],
+        imports: [SharedModule, RouterTestingModule],
+        declarations: [
+          TestComponent,
+          DecisionContainerComponent,
+          MockDecisionRegulatorLedComponent,
+          MockDecisionComponent,
+        ],
         providers: [
-          provideRouter([]),
           {
             provide: PermitApplicationStore,
             useExisting: PermitVariationStore,
@@ -194,7 +205,7 @@ describe('DecisionContainerComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    xit('should display regulator led decision info', () => {
+    it('should display regulator led decision info', () => {
       expect(hostElement.textContent).toContain('Review group decision regulator led component.');
       expect(hostElement.textContent).toContain('Key:MONITORING_METHODOLOGY_PLAN');
     });

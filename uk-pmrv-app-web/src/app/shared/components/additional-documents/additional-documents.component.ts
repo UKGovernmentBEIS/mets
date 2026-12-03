@@ -3,8 +3,7 @@ import {
   Component,
   ElementRef,
   EventEmitter,
-  inject,
-  input,
+  Input,
   OnInit,
   Output,
   ViewChild,
@@ -27,14 +26,10 @@ import { WizardStepComponent } from '../../wizard/wizard-step.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdditionalDocumentsSharedComponent implements OnInit, PendingRequest {
-  readonly caption = input('Additional information');
-  readonly submitText = input('Confirm and complete');
-  readonly isEditable = input<boolean>();
-  readonly downloadUrl = input<string>();
-  readonly form = input<UntypedFormGroup>();
-
-  private readonly destroy$ = inject(DestroySubject);
-  readonly pendingRequest = inject(PendingRequestService);
+  @Input() submitText = 'Confirm and complete';
+  @Input() form: UntypedFormGroup;
+  @Input() isEditable: boolean;
+  @Input() downloadUrl: string;
 
   @ViewChild(WizardStepComponent, { read: ElementRef, static: true }) wizardStep: ElementRef<HTMLElement>;
 
@@ -42,27 +37,34 @@ export class AdditionalDocumentsSharedComponent implements OnInit, PendingReques
 
   isFileUploaded$: Observable<boolean>;
 
-  ngOnInit(): void {
-    this.isFileUploaded$ = this.form()
-      .get('documents')
-      .valueChanges.pipe(
-        startWith(this.form().get('documents').value),
-        map((value) => value?.length > 0),
-      );
+  constructor(
+    readonly pendingRequest: PendingRequestService,
+    private readonly destroy$: DestroySubject,
+  ) {}
 
-    this.form()
+  ngOnInit(): void {
+    this.isFileUploaded$ = this.form.get('documents').valueChanges.pipe(
+      startWith(this.form.get('documents').value),
+      map((value) => value?.length > 0),
+    );
+
+    this.form
       .get('exist')
-      .valueChanges.pipe(takeUntil(this.destroy$), startWith(this.form().value.exist))
+      .valueChanges.pipe(takeUntil(this.destroy$), startWith(this.form.value.exist))
       .subscribe((exist) => {
         if (exist) {
-          this.form().get('documents').enable();
+          this.form.get('documents').enable();
         } else {
-          this.form().get('documents').disable();
+          this.form.get('documents').disable();
         }
       });
   }
 
   onSubmit(): void {
-    this.formSubmit.emit(this.form());
+    this.formSubmit.emit(this.form);
+  }
+
+  getDownloadUrl() {
+    return this.downloadUrl;
   }
 }

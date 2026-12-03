@@ -1,5 +1,5 @@
 @if (productBenchmarkTypes$ | async; as productBenchmarkTypes) {
-  <app-permit-task returnLink="../../">
+  <app-permit-task [breadcrumb]="breadcrumb$ | async">
     <app-wizard-step
       (formSubmit)="onSubmit()"
       [formGroup]="form"
@@ -71,5 +71,7 @@
           hint="In complex cases a detailed flow diagram can be uploaded for this sub-installation."></app-multiple-file-input>
       </div>
     </app-wizard-step>
+
+    <a govukLink routerLink="../">Return to: Sub-installations</a>
   </app-permit-task>
 }

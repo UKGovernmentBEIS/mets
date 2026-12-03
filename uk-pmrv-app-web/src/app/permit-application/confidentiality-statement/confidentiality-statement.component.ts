@@ -13,10 +13,6 @@ import {
 import { UntypedFormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
-import { getPermitWizardStep } from '@permit-application/shared/utils';
-import { SharedModule } from '@shared/shared.module';
-
 import { PendingRequestService } from '../../core/guards/pending-request.service';
 import { DestroySubject } from '../../core/services/destroy-subject.service';
 import { WizardStepComponent } from '../../shared/wizard/wizard-step.component';
@@ -27,22 +23,22 @@ import { PermitApplicationStore } from '../store/permit-application.store';
 import { confidentialityStatementFormProvider } from './confidentiality-statement-form.provider';
 
 @Component({
-  selector: 'app-permit-confidentiality-statement',
-  imports: [SharedPermitModule, SharedModule],
+  selector: 'app-confidentiality-statement',
+  standalone: false,
   template: `
-    <app-permit-task returnLink="../">
+    <app-permit-task reviewGroupTitle="Confidentiality" reviewGroupUrl="confidentiality" [breadcrumb]="true">
       <app-confidentiality-statement-template
         (formSubmit)="onSubmit()"
         [form]="form"
         [isEditable]="store.isEditable$ | async"
-        caption="Confidentiality statement"
-        submitText="Continue"></app-confidentiality-statement-template>
+        caption="Confidentiality statement"></app-confidentiality-statement-template>
+      <app-list-return-link reviewGroupTitle="Confidentiality" reviewGroupUrl="confidentiality"></app-list-return-link>
     </app-permit-task>
   `,
   providers: [confidentialityStatementFormProvider, DestroySubject],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PermitConfidentialityStatementComponent extends SectionComponent implements AfterContentChecked {
+export class ConfidentialityStatementComponent extends SectionComponent implements AfterContentChecked {
   @ViewChild(WizardStepComponent, { read: ElementRef, static: true }) wizardStep: ElementRef<HTMLElement>;
   @ViewChild(WizardStepComponent) wizardStepComponent: WizardStepComponent;
   @ViewChildren('removeButton') removeButtons: QueryList<ElementRef<HTMLButtonElement>>;
@@ -63,11 +59,9 @@ export class PermitConfidentialityStatementComponent extends SectionComponent im
   }
 
   onSubmit(): void {
-    const { next } = getPermitWizardStep('confidentiality-statement', null);
-
     this.store
       .postTask('confidentialityStatement', this.form.value, true)
       .pipe(this.pendingRequest.trackRequest())
-      .subscribe(() => this.router.navigate([next], { relativeTo: this.route, state: { notification: true } }));
+      .subscribe(() => this.navigateSubmitSection('summary', 'confidentiality'));
   }
 }

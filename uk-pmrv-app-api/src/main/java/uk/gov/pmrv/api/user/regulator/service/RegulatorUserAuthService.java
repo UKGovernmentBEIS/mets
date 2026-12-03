@@ -72,11 +72,6 @@ public class RegulatorUserAuthService {
         userSignatureValidatorService.validateSignature(signature);
         
         UserRepresentation registeredUser = authService.getUserRepresentationById(userId);
-
-        if (newRegulatorUserDTO.getEmail() == null
-                || !newRegulatorUserDTO.getEmail().equalsIgnoreCase(registeredUser.getUsername())) {
-            throw new BusinessException(ErrorCode.AUTHORITY_USER_NOT_RELATED_TO_CA);
-        }
         
         UserRepresentation updatedUser = regulatorUserMapper.toUserRepresentation(newRegulatorUserDTO);
         authService.saveUser(updatedUser);

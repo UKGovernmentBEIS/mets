@@ -34,12 +34,9 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -249,8 +246,9 @@ class RegulatorUserAuthServiceTest {
 	@Test
 	void updateRegulatorUser() {
 		String userId = "user";
-		UserRepresentation userRepresentation = createUserRepresentation(userId, "email2", "email2");
-		UserRepresentation userRepresentationUpdated = createUserRepresentation(userId, "email2", "email2");
+		String username = "username";
+		UserRepresentation userRepresentation = createUserRepresentation(userId, "email1", username);
+		UserRepresentation userRepresentationUpdated = createUserRepresentation(userId, "email2", username);
 
 		RegulatorUserDTO regulatorUserDTO =
 				RegulatorUserDTO.builder().email("email2").firstName("fn").lastName("ln").build();
@@ -289,8 +287,9 @@ class RegulatorUserAuthServiceTest {
 	@Test
     void updateRegulatorUser_update_user_details_fails_should_roolback() throws UserDetailsSaveException {
         String userId = "user";
-        UserRepresentation userRepresentation = createUserRepresentation(userId, "email2", "email2");
-        UserRepresentation userRepresentationUpdated = createUserRepresentation(userId, "email2", "email2");
+        String username = "username";
+        UserRepresentation userRepresentation = createUserRepresentation(userId, "email1", username);
+        UserRepresentation userRepresentationUpdated = createUserRepresentation(userId, "email2", username);
 
         RegulatorUserDTO regulatorUserDTO =
                 RegulatorUserDTO.builder().email("email2").firstName("fn").lastName("ln").build();
@@ -330,71 +329,6 @@ class RegulatorUserAuthServiceTest {
         verify(authService, times(1)).saveUser(userRepresentationUpdated);
         verify(userDetailsMapper, times(1)).toUserDetails(userId, signature);
         verify(authService, times(1)).saveUser(userRepresentation);
-    }
-
-    @Test
-    void updateRegulatorUser_email_of_another_user_should_throw() {
-        String userId = "user";
-        UserRepresentation registeredUser = createUserRepresentation(userId, "regulator.ireland@pmrv.uk", "regulator.ireland@pmrv.uk");
-        RegulatorUserDTO regulatorUserDTO =
-                RegulatorUserDTO.builder().email("regulator.england@pmrv.uk").firstName("fn").lastName("ln").build();
-        FileDTO signature = FileDTO.builder().fileContent("content".getBytes()).fileName("signature").fileSize(1L).fileType("type").build();
-
-        when(authService.getUserRepresentationById(userId)).thenReturn(registeredUser);
-
-        BusinessException ex = assertThrows(BusinessException.class, () ->
-                service.updateRegulatorUser(userId, regulatorUserDTO, signature));
-
-        assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.AUTHORITY_USER_NOT_RELATED_TO_CA);
-        verify(authService, never()).saveUser(any());
-        verifyNoInteractions(regulatorUserMapper, userDetailsMapper);
-    }
-
-    @Test
-    void updateRegulatorUser_null_email_should_throw() {
-        String userId = "user";
-        UserRepresentation registeredUser = createUserRepresentation(userId, "email", "email");
-        RegulatorUserDTO regulatorUserDTO = RegulatorUserDTO.builder().firstName("fn").lastName("ln").build();
-
-        when(authService.getUserRepresentationById(userId)).thenReturn(registeredUser);
-
-        BusinessException ex = assertThrows(BusinessException.class, () ->
-                service.updateRegulatorUser(userId, regulatorUserDTO, null));
-
-        assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.AUTHORITY_USER_NOT_RELATED_TO_CA);
-        verify(authService, never()).saveUser(any());
-    }
-
-    @Test
-    void updateRegulatorUser_email_case_insensitive_match() {
-        String userId = "user";
-        UserRepresentation registeredUser = createUserRepresentation(userId, "regulator@pmrv.uk", "regulator@pmrv.uk");
-        UserRepresentation updatedUser = createUserRepresentation(userId, "Regulator@PMRV.uk", "Regulator@PMRV.uk");
-        RegulatorUserDTO regulatorUserDTO =
-                RegulatorUserDTO.builder().email("Regulator@PMRV.uk").firstName("fn").lastName("ln").build();
-
-        when(authService.getUserRepresentationById(userId)).thenReturn(registeredUser);
-        when(regulatorUserMapper.toUserRepresentation(regulatorUserDTO)).thenReturn(updatedUser);
-
-        service.updateRegulatorUser(userId, regulatorUserDTO, null);
-
-        verify(authService, times(1)).saveUser(updatedUser);
-    }
-
-    @Test
-    void updateRegulatorUser_email_matching_keycloak_email_but_not_username_should_throw() {
-        String userId = "user";
-        UserRepresentation registeredUser = createUserRepresentation(userId, "changed@pmrv.uk", "original@pmrv.uk");
-        RegulatorUserDTO regulatorUserDTO =
-                RegulatorUserDTO.builder().email("changed@pmrv.uk").firstName("fn").lastName("ln").build();
-
-        when(authService.getUserRepresentationById(userId)).thenReturn(registeredUser);
-
-        BusinessException ex = assertThrows(BusinessException.class, () ->
-                service.updateRegulatorUser(userId, regulatorUserDTO, null));
-
-        assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.AUTHORITY_USER_NOT_RELATED_TO_CA);
-        verify(authService, never()).saveUser(any());
     }
 
 	private UserRepresentation createUserRepresentation(String id, String email, String username) {

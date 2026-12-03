@@ -73,7 +73,7 @@ export class ViewCustomReportComponent {
     this.isErrorSummaryDisplayed$.next(false);
 
     this.miReportsService
-      .previewCustomReport({ sqlQuery }, this.reportId)
+      .previewCustomReport({ sqlQuery })
       .pipe(catchPreviewQueryErrors(queryControl, this.isErrorSummaryDisplayed$), this.pendingRequest.trackRequest())
       .subscribe((result) => this.previewResult$.next(result ? toCustomReportPreview(result) : null));
   }
@@ -118,7 +118,7 @@ export class ViewCustomReportComponent {
     this.isErrorSummaryDisplayed$.next(false);
 
     this.miReportsService
-      .generateCustomReport({ sqlQuery }, this.reportId)
+      .generateCustomReport({ sqlQuery })
       .pipe(
         catchBadRequest(ErrorCodes.REPORT1001, (res) => {
           this.form.controls.sqlQuery.setErrors({

@@ -1,20 +1,24 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 import { PermitIssuanceStore } from '@permit-issuance/store/permit-issuance.store';
+import { SharedModule } from '@shared/shared.module';
 import { ActivatedRouteStub, BasePage, mockClass } from '@testing';
 
 import { TasksService } from 'pmrv-api';
 
+import { PermitApplicationState } from '../../../../store/permit-application.state';
+import { PermitApplicationStore } from '../../../../store/permit-application.store';
 import { mockPostBuild, mockStateBuild } from '../../../../testing/mock-state';
-import { PermitMeasurementCo2AppliedStandardComponent } from './applied-standard.component';
+import { MeasurementModule } from '../../measurement.module';
+import { AppliedStandardComponent } from './applied-standard.component';
 
 describe('AppliedStandardComponent', () => {
-  let fixture: ComponentFixture<PermitMeasurementCo2AppliedStandardComponent>;
-  let component: PermitMeasurementCo2AppliedStandardComponent;
+  let fixture: ComponentFixture<AppliedStandardComponent>;
+  let component: AppliedStandardComponent;
   let page: Page;
   let store: PermitApplicationStore<PermitApplicationState>;
   const tasksService = mockClass(TasksService);
@@ -25,7 +29,7 @@ describe('AppliedStandardComponent', () => {
   let router: Router;
   let activatedRoute: ActivatedRoute;
 
-  class Page extends BasePage<PermitMeasurementCo2AppliedStandardComponent> {
+  class Page extends BasePage<AppliedStandardComponent> {
     get caption() {
       return this.query<HTMLElement>('.govuk-caption-l');
     }
@@ -80,7 +84,7 @@ describe('AppliedStandardComponent', () => {
   }
 
   const createComponent = () => {
-    fixture = TestBed.createComponent(PermitMeasurementCo2AppliedStandardComponent);
+    fixture = TestBed.createComponent(AppliedStandardComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
     router = TestBed.inject(Router);
@@ -91,7 +95,7 @@ describe('AppliedStandardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PermitMeasurementCo2AppliedStandardComponent],
+      imports: [SharedModule, MeasurementModule, RouterTestingModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
@@ -118,8 +122,8 @@ describe('AppliedStandardComponent', () => {
           },
           {
             sourceStreams: [false],
-            MEASUREMENT_CO2_Category: [false],
-            MEASUREMENT_CO2_Applied_Standard: [false],
+            MEASUREMENT_CO2_Category: [],
+            MEASUREMENT_CO2_Applied_Standard: [],
           },
         ),
       );
@@ -128,6 +132,15 @@ describe('AppliedStandardComponent', () => {
 
     it('should create', () => {
       expect(component).toBeTruthy();
+    });
+
+    it('should display the not started page', () => {
+      expect(page.caption.textContent.trim()).toEqual('Monitoring approach, Measurement');
+      expect(
+        page.paragraphs.find((p) => p.textContent.trim() === 'Other tasks must be completed before you can start:'),
+      ).toBeTruthy();
+
+      expect(page.ulists.find((ul) => ul.textContent.trim() === 'Emission point category')).toBeTruthy();
     });
   });
 
@@ -159,7 +172,7 @@ describe('AppliedStandardComponent', () => {
             emissionSources: [true],
             emissionPoints: [true],
             MEASUREMENT_CO2_Category: [true],
-            MEASUREMENT_CO2_Applied_Standard: [false],
+            MEASUREMENT_CO2_Applied_Standard: [],
           },
         ),
       );
@@ -317,7 +330,7 @@ describe('AppliedStandardComponent', () => {
           { ...store.getState().permitSectionsCompleted, MEASUREMENT_CO2_Applied_Standard: [true] },
         ),
       );
-      expect(navigateSpy).toHaveBeenCalledWith(['../entry-step'], {
+      expect(navigateSpy).toHaveBeenCalledWith(['summary'], {
         relativeTo: activatedRoute,
         state: { notification: true },
       });

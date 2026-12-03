@@ -17,9 +17,6 @@ export class MMPSubInstallationsStepGuard {
 
   canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
     const subInstallationNo = Number(route.paramMap.get('subInstallationNo'));
-    const isReview = this.router.getCurrentNavigation().finalUrl?.toString().split('/').slice(1).includes('review');
-    const taskId = Number(route.paramMap.get('taskId'));
-    const baseUrl = this.getUrlUntilTaskId(route, taskId);
 
     return (
       this.router.getCurrentNavigation().extras?.state?.changing ||
@@ -30,19 +27,11 @@ export class MMPSubInstallationsStepGuard {
               state?.permit?.monitoringMethodologyPlans?.digitizedPlan?.subInstallations?.[subInstallationNo],
             ) ||
             this.router.parseUrl(
-              `/${baseUrl}${isReview ? '/review' : ''}/mmp-sub-installations/${subInstallationNo}/summary`,
+              `/${this.store.urlRequestType}/${route.paramMap.get('taskId')}/mmp-sub-installations/${subInstallationNo}/summary`,
             )
           );
         }),
       )
     );
-  }
-
-  getUrlUntilTaskId(route: ActivatedRouteSnapshot, taskId: string | number): string {
-    const segments = route.pathFromRoot.flatMap((snapshot) => snapshot.url).map((segment) => segment.path);
-
-    const taskIdPosition = segments.indexOf(taskId.toString());
-
-    return `/${segments.slice(0, taskIdPosition + 1).join('/')}`;
   }
 }

@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
@@ -10,7 +11,7 @@ import { PermitIssuanceStore } from '../../../../permit-issuance/store/permit-is
 import { SharedModule } from '../../../../shared/shared.module';
 import { ApproachReturnLinkComponent } from '../../../shared/approach-return-link/approach-return-link.component';
 import { PermitTaskComponent } from '../../../shared/permit-task/permit-task.component';
-import { PermitProcedureFormComponent } from '../../../shared/procedure-form/procedure-form.component';
+import { ProcedureFormComponent } from '../../../shared/procedure-form/procedure-form.component';
 import { PermitApplicationState } from '../../../store/permit-application.state';
 import { PermitApplicationStore } from '../../../store/permit-application.store';
 import { mockPermitApplyPayload } from '../../../testing/mock-permit-apply-action';
@@ -70,8 +71,14 @@ describe('ProcedureComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedModule, PermitTaskComponent],
-      declarations: [ProcedureComponent, TemplateComponent, ApproachReturnLinkComponent, PermitProcedureFormComponent],
+      imports: [RouterTestingModule, SharedModule],
+      declarations: [
+        ProcedureComponent,
+        TemplateComponent,
+        ApproachReturnLinkComponent,
+        PermitTaskComponent,
+        ProcedureFormComponent,
+      ],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
@@ -166,7 +173,6 @@ describe('ProcedureComponent', () => {
           {
             ...mockPermitApplyPayload.permitSectionsCompleted,
             n2oEmission: [true],
-            MEASUREMENT_N2O: [false],
           },
         ),
       );
@@ -226,7 +232,6 @@ describe('ProcedureComponent', () => {
           {
             ...mockPermitApplyPayload.permitSectionsCompleted,
             n2oEmission: [true],
-            MEASUREMENT_N2O: [false],
           },
         ),
       );

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom } from 'rxjs';
@@ -57,5 +58,24 @@ describe('CategoryTierGuard', () => {
     await expect(
       firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '23', index: '0' }))),
     ).resolves.toEqual(true);
+  });
+
+  it('should redirect to FALLBACK view', async () => {
+    store.setState(mockState);
+
+    await expect(
+      firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '23', index: '2' }))),
+    ).resolves.toEqual(TestBed.inject(Router).parseUrl('/permit-issuance/23/fall-back'));
+
+    store.setState({
+      ...mockStateBuild({
+        monitoringApproaches: {
+          FALLBACK: {},
+        },
+      }),
+    });
+    await expect(
+      firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '23', index: '1' }))),
+    ).resolves.toEqual(TestBed.inject(Router).parseUrl('/permit-issuance/23/fall-back'));
   });
 });

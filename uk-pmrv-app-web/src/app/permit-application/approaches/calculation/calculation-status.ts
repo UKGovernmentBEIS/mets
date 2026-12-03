@@ -5,54 +5,36 @@ import { StatusKey } from '../../shared/types/permit-task.type';
 import { PermitApplicationState } from '../../store/permit-application.state';
 
 /** Returns the status of the whole monitoring approach task */
-export function CALCULATIONStatus(state: PermitApplicationState): TaskItemStatus {
+export function status(state: PermitApplicationState): TaskItemStatus {
   const tiers = (state.permit.monitoringApproaches?.CALCULATION_CO2 as CalculationOfCO2MonitoringApproach)
     ?.sourceStreamCategoryAppliedTiers;
 
-  const tiersStatuses =
-    tiers?.length > 0 ? tiers.map((_, index) => CALCULATIONCategoryTierStatus(state, index)) : ['not started'];
+  const tiersStatuses = tiers?.length > 0 ? tiers.map((_, index) => categoryTierStatus(state, index)) : ['not started'];
 
-  const subtasksStatus =
-    staticStatuses.every((status) => state.permitSectionsCompleted[status]?.[0]) &&
+  return staticStatuses.every((status) => state.permitSectionsCompleted[status]?.[0]) &&
     tiersStatuses.every((status) => status === 'complete')
-      ? 'complete'
-      : tiersStatuses.some((status) => status === 'needs review')
-        ? 'needs review'
-        : staticStatuses.some((status) => state.permitSectionsCompleted[status]?.[0]) ||
-            tiersStatuses.some((status) => status === 'in progress' || status === 'complete')
-          ? 'in progress'
-          : 'not started';
-
-  return subtasksStatus;
+    ? 'complete'
+    : tiersStatuses.some((status) => status === 'needs review')
+      ? 'needs review'
+      : staticStatuses.some((status) => state.permitSectionsCompleted[status]?.[0]) ||
+          tiersStatuses.some((status) => status === 'in progress' || status === 'complete')
+        ? 'in progress'
+        : 'not started';
 }
 
 /** Returns the status of source stream category applier tier with given index */
-export function CALCULATIONCategoryTierStatus(state: PermitApplicationState, index: number): TaskItemStatus {
-  const newCategoryTierStatuses = [...categoryTierStatuses, 'CALCULATION_CO2_Category_Tier'];
-  const calculationTierStatuses = newCategoryTierStatuses.map(
-    (section) => state.permitSectionsCompleted[section]?.[index],
-  );
-  const completedStatuses = calculationTierStatuses.filter((status) => !!status);
-  const indexOfUndefinedStatus = calculationTierStatuses.findIndex((status) => status === undefined);
-
-  if (
-    indexOfUndefinedStatus === calculationTierStatuses.length - 1 &&
-    completedStatuses.length === newCategoryTierStatuses.length - 1
-  ) {
-    calculationTierStatuses[calculationTierStatuses.length - 1] = true;
-  }
-
+export function categoryTierStatus(state: PermitApplicationState, index: number): TaskItemStatus {
   return isCategoryValid(state, index) && areActivityDataValid(state, index)
-    ? calculationTierStatuses.every((status) => !!status)
+    ? categoryTierStatuses.every((status) => state.permitSectionsCompleted[status]?.[index])
       ? 'complete'
-      : calculationTierStatuses.some((status) => !!status)
+      : categoryTierStatuses.some((status) => state.permitSectionsCompleted[status]?.[index])
         ? 'in progress'
         : 'not started'
     : 'needs review';
 }
 
 /** Returns the status of the given source stream category applied tier subtask */
-export function CALCULATIONCategoryTierSubtaskStatus(
+export function categoryTierSubtaskStatus(
   state: PermitApplicationState,
   key: StatusKey,
   index: number,
@@ -67,7 +49,7 @@ export function CALCULATIONCategoryTierSubtaskStatus(
           : 'in progress'
         : 'not started';
     case 'CALCULATION_CO2_Emission_Factor':
-      return CALCULATIONCategoryTierSubtaskStatus(state, 'CALCULATION_CO2_Category', index) === 'not started'
+      return categoryTierSubtaskStatus(state, 'CALCULATION_CO2_Category', index) === 'not started'
         ? 'cannot start yet'
         : isCategoryTierEmissionFactorExist(state, index)
           ? state.permitSectionsCompleted[key]?.[index]
@@ -75,7 +57,7 @@ export function CALCULATIONCategoryTierSubtaskStatus(
             : 'in progress'
           : 'not started';
     case 'CALCULATION_CO2_Calorific':
-      return CALCULATIONCategoryTierSubtaskStatus(state, 'CALCULATION_CO2_Category', index) === 'not started'
+      return categoryTierSubtaskStatus(state, 'CALCULATION_CO2_Category', index) === 'not started'
         ? 'cannot start yet'
         : isCategoryTierCalorificValueExist(state, index)
           ? state.permitSectionsCompleted[key]?.[index]
@@ -83,7 +65,7 @@ export function CALCULATIONCategoryTierSubtaskStatus(
             : 'in progress'
           : 'not started';
     case 'CALCULATION_CO2_Oxidation_Factor':
-      return CALCULATIONCategoryTierSubtaskStatus(state, 'CALCULATION_CO2_Category', index) === 'not started'
+      return categoryTierSubtaskStatus(state, 'CALCULATION_CO2_Category', index) === 'not started'
         ? 'cannot start yet'
         : isCategoryTierOxidationFactorExist(state, index)
           ? state.permitSectionsCompleted[key]?.[index]
@@ -91,7 +73,7 @@ export function CALCULATIONCategoryTierSubtaskStatus(
             : 'in progress'
           : 'not started';
     case 'CALCULATION_CO2_Biomass_Fraction':
-      return CALCULATIONCategoryTierSubtaskStatus(state, 'CALCULATION_CO2_Category', index) === 'not started'
+      return categoryTierSubtaskStatus(state, 'CALCULATION_CO2_Category', index) === 'not started'
         ? 'cannot start yet'
         : isCategoryTierBiomassFractionExist(state, index)
           ? state.permitSectionsCompleted[key]?.[index]
@@ -99,7 +81,7 @@ export function CALCULATIONCategoryTierSubtaskStatus(
             : 'in progress'
           : 'not started';
     case 'CALCULATION_CO2_Carbon_Content':
-      return CALCULATIONCategoryTierSubtaskStatus(state, 'CALCULATION_CO2_Category', index) === 'not started'
+      return categoryTierSubtaskStatus(state, 'CALCULATION_CO2_Category', index) === 'not started'
         ? 'cannot start yet'
         : isCategoryTierCarbonContentExist(state, index)
           ? state.permitSectionsCompleted[key]?.[index]
@@ -107,7 +89,7 @@ export function CALCULATIONCategoryTierSubtaskStatus(
             : 'in progress'
           : 'not started';
     case 'CALCULATION_CO2_Conversion_Factor':
-      return CALCULATIONCategoryTierSubtaskStatus(state, 'CALCULATION_CO2_Category', index) === 'not started'
+      return categoryTierSubtaskStatus(state, 'CALCULATION_CO2_Category', index) === 'not started'
         ? 'cannot start yet'
         : isCategoryTierConversionFactorExist(state, index)
           ? state.permitSectionsCompleted[key]?.[index]
@@ -180,7 +162,7 @@ function isCategoryValid(state: PermitApplicationState, index: number): boolean 
       (stream) =>
         stream.id ===
         (state.permit.monitoringApproaches.CALCULATION_CO2 as CalculationOfCO2MonitoringApproach)
-          .sourceStreamCategoryAppliedTiers?.[index]?.sourceStreamCategory?.sourceStream,
+          .sourceStreamCategoryAppliedTiers[index]?.sourceStreamCategory?.sourceStream,
     ) &&
     (
       state.permit.monitoringApproaches.CALCULATION_CO2 as CalculationOfCO2MonitoringApproach
@@ -193,7 +175,7 @@ function isCategoryValid(state: PermitApplicationState, index: number): boolean 
 function areActivityDataPrerequisitesMet(state: PermitApplicationState, index: number): boolean {
   return (
     state.permitSectionsCompleted.measurementDevicesOrMethods?.[0] &&
-    CALCULATIONCategoryTierSubtaskStatus(state, 'CALCULATION_CO2_Category', index) === 'complete'
+    categoryTierSubtaskStatus(state, 'CALCULATION_CO2_Category', index) === 'complete'
   );
 }
 
@@ -213,7 +195,7 @@ export function areActivityDataValid(state: PermitApplicationState, index: numbe
   );
 }
 
-export function CALCULATIONPlanStatus(state: PermitApplicationState): TaskItemStatus {
+export function planStatus(state: PermitApplicationState): TaskItemStatus {
   const plan = (state.permit.monitoringApproaches?.CALCULATION_CO2 as CalculationOfCO2MonitoringApproach)?.samplingPlan;
   return state.permitSectionsCompleted.CALCULATION_CO2_Plan?.[0]
     ? 'complete'
@@ -235,6 +217,6 @@ export const categoryTierStatuses = [
 
 export const staticStatuses = ['CALCULATION_CO2_Description', 'CALCULATION_CO2_Plan'] as const;
 export type statuses =
+  | 'CALCULATION_CO2_Category_Tier'
   | (typeof staticStatuses)[number]
-  | (typeof categoryTierStatuses)[number]
-  | 'CALCULATION_CO2_Category_Tier';
+  | (typeof categoryTierStatuses)[number];

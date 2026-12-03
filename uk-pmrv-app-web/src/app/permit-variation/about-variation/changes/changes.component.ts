@@ -1,12 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { first, switchMap } from 'rxjs';
-
-import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
-import { getPermitWizardStep } from '@permit-application/shared/utils';
-import { SharedModule } from '@shared/shared.module';
 
 import { PendingRequestService } from '../../../core/guards/pending-request.service';
 import { PERMIT_TASK_FORM } from '../../../permit-application/shared/permit-task-form.token';
@@ -16,21 +12,13 @@ import { nonSignificantChanges, significantChangesMonitoringPlan } from '../abou
 import { changesFormProvider } from './changes-form.provider';
 
 @Component({
-  selector: 'app-permit-variation-changes',
-  imports: [SharedModule, SharedPermitModule],
+  selector: 'app-changes',
+  standalone: false,
   templateUrl: './changes.component.html',
   providers: [changesFormProvider],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PermitVariationChangesComponent {
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
-  private readonly pendingRequest = inject(PendingRequestService);
-  readonly store = inject(PermitVariationStore);
-  readonly form = inject<UntypedFormGroup>(PERMIT_TASK_FORM);
-
-  private readonly changing: boolean = this.router.currentNavigation()?.extras?.state?.changing;
-
+export class ChangesComponent {
   nonSignificantChanges = nonSignificantChanges;
   nonSignificantChangesKeys = Object.keys(nonSignificantChanges);
 
@@ -42,25 +30,31 @@ export class PermitVariationChangesComponent {
 
   isVariationRegulatorLed = this.store.isVariationRegulatorLedRequest;
 
-  onContinue(): void {
-    const { next } = getPermitWizardStep('about-variation', 'changes', this.changing);
+  constructor(
+    readonly store: PermitVariationStore,
+    @Inject(PERMIT_TASK_FORM) readonly form: UntypedFormGroup,
+    private readonly router: Router,
+    private readonly route: ActivatedRoute,
+    private readonly pendingRequest: PendingRequestService,
+  ) {}
 
+  onContinue(): void {
     this.store
       .pipe(
         first(),
         switchMap((state) => {
           return this.store.postVariationDetails({
             ...state.permitVariationDetails,
-            modifications: this.buildData() as any,
+            modifications: this.buildData(),
           });
         }),
         this.pendingRequest.trackRequest(),
       )
-      .subscribe(() => this.router.navigate([next], { relativeTo: this.route, state: { notification: true } }));
+      .subscribe(() => this.router.navigate(['../answers'], { relativeTo: this.route }));
   }
 
   private buildData() {
-    const result: Array<{ type: string; otherSummary?: any }> = [];
+    const result = [];
 
     Object.entries(this.form.value).forEach(([key, values]) => {
       if (key === 'nonSignificantChanges') {

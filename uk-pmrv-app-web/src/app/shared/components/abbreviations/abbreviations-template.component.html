@@ -1,34 +1,34 @@
 <app-wizard-step
   (formSubmit)="onSubmit()"
-  [formGroup]="form()"
-  [caption]="caption()"
+  [formGroup]="form"
+  [caption]="caption"
   heading="Definitions of abbreviations, acronyms and terminology"
-  [submitText]="submitText()"
-  [hideSubmit]="!isEditable()">
+  [submitText]="submitText"
+  [hideSubmit]="!isEditable">
   <app-boolean-radio-group
     controlName="exist"
     legend="Are you using any abbreviations, acronyms or terminology in your permit application which may require definition?">
     <div govukConditionalContent>
       <div formArrayName="abbreviationDefinitions">
-        @for (abbreviationDef of abbreviationDefs.controls; track $index) {
-          <fieldset [formGroupName]="$index" govukFieldset id="abbreviation-def-{{ $index }}">
-            <legend govukLegend legendSize="medium">Definition {{ $index + 1 }}</legend>
-
-            @if (abbreviationDefs.length > 1) {
-              <button
-                (click)="abbreviationDefs.removeAt($index)"
-                [heading]="heading"
-                appAddAnother
-                govukSecondaryButton
-                type="button"
-                #removeButton>
-                Remove
-              </button>
-            }
-            <div formControlName="abbreviation" govuk-text-input label="Abbreviation, acronym or terminology"></div>
-            <div formControlName="definition" govuk-text-input label="Definition"></div>
-          </fieldset>
-        }
+        <fieldset
+          *ngFor="let abbreviationDef of abbreviationDefs.controls; index as i"
+          [formGroupName]="i"
+          govukFieldset
+          id="abbreviation-def-{{ i }}">
+          <legend govukLegend legendSize="medium">Definition {{ i + 1 }}</legend>
+          <button
+            (click)="abbreviationDefs.removeAt(i)"
+            *ngIf="abbreviationDefs.length > 1"
+            [heading]="heading"
+            appAddAnother
+            govukSecondaryButton
+            type="button"
+            #removeButton>
+            Remove
+          </button>
+          <div formControlName="abbreviation" govuk-text-input label="Abbreviation, acronym or terminology"></div>
+          <div formControlName="definition" govuk-text-input label="Definition"></div>
+        </fieldset>
 
         <button #addAnother (click)="addAbbreviationDef()" govukSecondaryButton type="button">Add another</button>
       </div>

@@ -76,6 +76,7 @@ describe('WasteGasBalanceComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      declarations: [WasteGasBalanceComponent],
       imports: [RouterTestingModule, SharedModule, SharedPermitModule, PermitApplicationModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },

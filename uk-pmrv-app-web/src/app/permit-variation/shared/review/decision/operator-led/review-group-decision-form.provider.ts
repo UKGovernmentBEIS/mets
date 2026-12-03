@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup, ValidatorFn } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 
 import { createAnotherRequiredChange } from '@permit-application/shared/decision/review-group-decision-form-utils';
@@ -67,8 +67,17 @@ export const reviewGroupDecisionFormProvider = {
         ),
       },
       {
+        validators: [sectionCompleted(reviewGroupTasksStatuses)],
         updateOn: 'change',
       },
     );
   },
 };
+
+function sectionCompleted(groupTaskStatuses: TaskItemStatus[]): ValidatorFn {
+  return GovukValidators.builder('All sections must be completed', () => {
+    return groupTaskStatuses.some((status) => status !== 'complete')
+      ? { atLeastOne: 'All sections must be completed' }
+      : null;
+  });
+}

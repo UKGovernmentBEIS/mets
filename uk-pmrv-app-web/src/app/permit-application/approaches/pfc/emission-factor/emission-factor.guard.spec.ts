@@ -1,11 +1,9 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Router, UrlSegment, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom, Observable } from 'rxjs';
-
-import { ActivatedRouteSnapshotStub } from '@testing';
 
 import { PermitIssuanceStore } from '../../../../permit-issuance/store/permit-issuance.store';
 import { PermitApplicationState } from '../../../store/permit-application.state';
@@ -18,12 +16,8 @@ describe('EmissionFactorGuard', () => {
   let router: Router;
   let store: PermitApplicationStore<PermitApplicationState>;
 
-  const activatedRouteSnapshot = new ActivatedRouteSnapshotStub({
-    taskId: '276',
-  });
-  Object.defineProperty(activatedRouteSnapshot, 'pathFromRoot', {
-    value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('276', {})] }],
-  });
+  const activatedRouteSnapshot = new ActivatedRouteSnapshot();
+  activatedRouteSnapshot.params = { taskId: 276 };
 
   beforeEach(() => {
     TestBed.configureTestingModule({

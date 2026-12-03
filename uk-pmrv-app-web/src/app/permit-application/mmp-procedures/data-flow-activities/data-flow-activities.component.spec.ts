@@ -65,14 +65,8 @@ describe('DataFlowActivitiesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [],
-      imports: [
-        RouterTestingModule,
-        SharedModule,
-        SharedPermitModule,
-        DataFlowActivitiesComponent,
-        MmpProcedureFormComponent,
-      ],
+      declarations: [DataFlowActivitiesComponent, MmpProcedureFormComponent],
+      imports: [RouterTestingModule, SharedModule, SharedPermitModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
@@ -153,7 +147,6 @@ describe('DataFlowActivitiesComponent', () => {
 
           {
             ...mockState.permitSectionsCompleted,
-            MMP_PROCEDURES: [false],
             monitoringMethodologyPlans: [true],
             mmpProcedures: [false],
           },
@@ -163,9 +156,6 @@ describe('DataFlowActivitiesComponent', () => {
       expect(navigateSpy).toHaveBeenCalledTimes(1);
       expect(navigateSpy).toHaveBeenCalledWith(['../control-activities'], {
         relativeTo: activatedRoute,
-        state: {
-          notification: true,
-        },
       });
     });
   });

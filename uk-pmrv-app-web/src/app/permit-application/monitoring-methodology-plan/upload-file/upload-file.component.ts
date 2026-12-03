@@ -39,14 +39,10 @@ export class UploadFileComponent {
       .pipe(
         first(),
         switchMap(([permitTask, state]) =>
-          this.store.postTask(
-            permitTask,
-            {
-              ...state.permit.monitoringMethodologyPlans,
-              plans: this.form.value.files?.map((file) => file.uuid),
-            },
-            true,
-          ),
+          this.store.postTask(permitTask, {
+            ...state.permit.monitoringMethodologyPlans,
+            plans: this.form.value.files?.map((file) => file.uuid),
+          }),
         ),
         switchMap(() => this.store),
         first(),
@@ -62,7 +58,7 @@ export class UploadFileComponent {
         this.pendingRequest.trackRequest(),
       )
       .subscribe(() => {
-        this.router.navigate(['../summary'], { relativeTo: this.route, state: { notification: true } });
+        this.router.navigate(['../answers'], { relativeTo: this.route });
       });
   }
 

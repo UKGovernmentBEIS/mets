@@ -1,113 +1,35 @@
-@let data = this.data();
-@let originalData = this.originalData();
-@let isEditable = this.isEditable();
-
-<dl govuk-summary-list [class]="`${cssClass()} govuk-!-margin-bottom-9`" [hasBorders]="true">
+<dl govuk-summary-list [class]="cssClass" [hasBorders]="false">
   <div govukSummaryListRow>
-    @let sourceStream = data?.sourceStream | findSourceStream | async;
-    @let originalSourceStream = originalData?.sourceStream | findSourceStream | async;
-
     <dt govukSummaryListRowKey>Source stream category</dt>
-    <dd
-      govukSummaryListRowValue
-      htmlDiff
-      [current]="data ? (sourceStream | tierSourceStreamName: data) : null"
-      [previous]="originalData ? (originalSourceStream | tierSourceStreamName: originalData) : null"
-      [isSingleToken]="true"></dd>
-    @if (isEditable) {
-      <dd govukSummaryListRowActions>
-        <a govukLink [routerLink]="['./category']" hidden-text="source stream category" [state]="{ changing: true }">
-          Change
-        </a>
-      </dd>
-    }
+    <dd govukSummaryListRowValue>
+      <ng-container *ngIf="sourceStreamCategory.sourceStream | findSourceStream | async as sourceStream">
+        {{ sourceStream | tierSourceStreamName: sourceStreamCategory }}
+      </ng-container>
+    </dd>
   </div>
   <div govukSummaryListRow>
     <dt govukSummaryListRowKey>Emission sources</dt>
     <dd govukSummaryListRowValue>
-      @for (emissionSourceId of mergeTables(data?.emissionSources, originalData?.emissionSources); track $index) {
-        @let currentEmissionSource = 'emissionSources' | task | async | emissionSource: emissionSourceId?.current;
-        @let previousEmissionSource = 'emissionSources' | task | async | emissionSource: emissionSourceId?.previous;
-
-        @let currentEmissionSourceText =
-          currentEmissionSource
-            ? `${currentEmissionSource?.reference} ${currentEmissionSource?.description + (!$last ? ', ' : '')}`
-            : null;
-        @let previousEmissionSourceText =
-          previousEmissionSource
-            ? `${previousEmissionSource?.reference || ''} ${previousEmissionSource?.description || '' + (!$last ? ', ' : '')}`
-            : null;
-
-        <span
-          htmlDiff
-          [current]="currentEmissionSourceText"
-          [previous]="previousEmissionSourceText"
-          [isSingleToken]="true"></span>
-      }
+      <ng-container *ngFor="let emissionSourceId of sourceStreamCategory.emissionSources; let isLast = last">
+        <ng-container *ngIf="'emissionSources' | task | async | emissionSource: emissionSourceId as emissionSource">
+          {{ emissionSource.reference }}
+          {{ emissionSource.description + (!isLast ? ', ' : '') }}
+        </ng-container>
+      </ng-container>
     </dd>
-    @if (isEditable) {
-      <dd govukSummaryListRowActions>
-        <a govukLink [routerLink]="['./category']" hidden-text="emission sources" [state]="{ changing: true }">
-          Change
-        </a>
-      </dd>
-    }
   </div>
   <div govukSummaryListRow>
     <dt govukSummaryListRowKey>Estimated CO2 emitted</dt>
-    <dd
-      govukSummaryListRowValue
-      htmlDiff
-      [current]="data?.annualEmittedCO2Tonnes ? `${(data?.annualEmittedCO2Tonnes | number)} tonnes` : null"
-      [previous]="
-        originalData?.annualEmittedCO2Tonnes ? `${(originalData?.annualEmittedCO2Tonnes | number)} tonnes` : null
-      "
-      [isSingleToken]="true"></dd>
-    @if (isEditable) {
-      <dd govukSummaryListRowActions>
-        <a govukLink [routerLink]="['./category']" hidden-text="estimated CO2 emitted" [state]="{ changing: true }">
-          Change
-        </a>
-      </dd>
-    }
+    <dd govukSummaryListRowValue>{{ sourceStreamCategory.annualEmittedCO2Tonnes | number }} tonnes</dd>
   </div>
   <div govukSummaryListRow>
     <dt govukSummaryListRowKey>Calculation method</dt>
-    <dd
-      govukSummaryListRowValue
-      htmlDiff
-      [current]="
-        data?.calculationMethod
-          ? data?.calculationMethod === 'STANDARD'
-            ? 'Standard calculation'
-            : 'Mass balance'
-          : null
-      "
-      [previous]="
-        originalData?.calculationMethod
-          ? originalData?.calculationMethod === 'STANDARD'
-            ? 'Standard calculation'
-            : 'Mass balance'
-          : null
-      "
-      [isSingleToken]="true"></dd>
-    @if (isEditable) {
-      <dd govukSummaryListRowActions>
-        <a govukLink [routerLink]="['./category']" hidden-text="calculation method" [state]="{ changing: true }">
-          Change
-        </a>
-      </dd>
-    }
+    <dd govukSummaryListRowValue>
+      {{ sourceStreamCategory.calculationMethod === 'STANDARD' ? 'Standard calculation' : 'Mass balance' }}
+    </dd>
   </div>
 </dl>
-@if (data?.transfer || originalData?.transfer) {
-  <h2 class="govuk-heading-m">Transferred CO2</h2>
-  <app-permit-transfer-installation-summary-template
-    [data]="data?.transfer"
-    [originalData]="originalData?.transfer"
-    [isEditable]="isEditable"
-    cssClass="cssClass()"
-    [hasBorders]="true"
-    changeLinkForGuardQuestion="./category"
-    changeLinkForOtherFields="./category/tranferred-co2-details"></app-permit-transfer-installation-summary-template>
-}
+<ng-container *ngIf="sourceStreamCategory.transfer">
+  <app-transfer-installation-summary-template [transfer]="sourceStreamCategory.transfer" cssClass="cssClass">
+  </app-transfer-installation-summary-template>
+</ng-container>

@@ -1,4 +1,4 @@
-<app-permit-task returnLink="../../../">
+<app-permit-task [breadcrumb]="breadcrumb$ | async">
   <app-wizard-step
     (formSubmit)="onSubmit()"
     [formGroup]="form"
@@ -258,4 +258,6 @@
       </div>
     </div>
   </app-wizard-step>
+
+  <a govukLink routerLink="../../">Return to: Sub-installations</a>
 </app-permit-task>

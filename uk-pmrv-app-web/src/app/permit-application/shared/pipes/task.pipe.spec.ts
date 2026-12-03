@@ -1,13 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom } from 'rxjs';
-
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 
 import { SourceStream, TasksService } from 'pmrv-api';
 
 import { mockClass } from '../../../../testing';
 import { PermitIssuanceStore } from '../../../permit-issuance/store/permit-issuance.store';
+import { PermitApplicationState } from '../../store/permit-application.state';
+import { PermitApplicationStore } from '../../store/permit-application.store';
 import { TaskPipe } from './task.pipe';
 
 describe('TaskPipe', () => {
@@ -16,7 +17,8 @@ describe('TaskPipe', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TaskPipe],
+      imports: [RouterTestingModule],
+      declarations: [TaskPipe],
       providers: [
         { provide: TasksService, useValue: mockClass(TasksService) },
         {

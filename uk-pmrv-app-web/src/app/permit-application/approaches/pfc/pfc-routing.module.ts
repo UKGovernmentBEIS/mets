@@ -54,6 +54,7 @@ const routes: PermitRoute[] = [
         path: '',
         data: {
           pageTitle: 'Monitoring approaches - Perfluorocarbons (PFC) source stream category tier',
+          backlink: '../..',
         },
         component: CategoryTierComponent,
         canActivate: [CategoryTierGuard],

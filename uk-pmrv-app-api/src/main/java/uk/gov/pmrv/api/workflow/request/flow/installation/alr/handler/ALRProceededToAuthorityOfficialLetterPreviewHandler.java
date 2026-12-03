@@ -66,7 +66,7 @@ public class ALRProceededToAuthorityOfficialLetterPreviewHandler extends Preview
 
     @Override
     protected List<RequestTaskType> getTaskTypes() {
-        return List.of(RequestTaskType.ALR_APPLICATION_REGULATOR_REVIEW_SUBMIT,RequestTaskType.ALR_APPLICATION_PEER_REVIEW);
+        return List.of(RequestTaskType.ALR_APPLICATION_REGULATOR_REVIEW_SUBMIT);
     }
 
     public Map<String, Object> constructParams(ALRApplicationRegulatorReviewSubmitRequestTaskPayload requestTaskPayload) {

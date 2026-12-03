@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
@@ -64,7 +65,8 @@ describe('ControlActivitiesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedModule, SharedPermitModule, ControlActivitiesComponent, MmpProcedureFormComponent],
+      declarations: [ControlActivitiesComponent, MmpProcedureFormComponent],
+      imports: [RouterTestingModule, SharedModule, SharedPermitModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
@@ -89,7 +91,7 @@ describe('ControlActivitiesComponent', () => {
           },
           {
             monitoringMethodologyPlans: [true],
-            mmpProcedures: [true],
+            mmpProcedures: [false],
           },
         ),
       );
@@ -142,11 +144,11 @@ describe('ControlActivitiesComponent', () => {
               },
             },
           },
+
           {
             ...mockState.permitSectionsCompleted,
-            MMP_PROCEDURES: [false],
             monitoringMethodologyPlans: [true],
-            mmpProcedures: [true],
+            mmpProcedures: [false],
           },
         ),
       );
@@ -154,7 +156,6 @@ describe('ControlActivitiesComponent', () => {
       expect(navigateSpy).toHaveBeenCalledTimes(1);
       expect(navigateSpy).toHaveBeenCalledWith(['../summary'], {
         relativeTo: activatedRoute,
-        state: { notification: true },
       });
     });
   });

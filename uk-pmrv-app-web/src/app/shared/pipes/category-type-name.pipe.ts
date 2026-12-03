@@ -4,6 +4,7 @@ import { AirImprovement, MeasurementOfCO2EmissionPointCategory, MeasurementOfN2O
 
 @Pipe({
   name: 'categoryTypeName',
+  standalone: false,
 })
 export class CategoryTypeNamePipe implements PipeTransform {
   transform(

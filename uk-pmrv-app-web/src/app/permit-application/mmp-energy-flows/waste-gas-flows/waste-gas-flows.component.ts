@@ -32,7 +32,6 @@ export class WasteGasFlowsComponent implements PendingRequest {
 
   isEditing$ = this.route.paramMap.pipe(map((paramMap) => paramMap.get('subInstallationNo') != null));
   permitTask$ = this.route.data.pipe(map((x) => x?.permitTask));
-  private readonly changing: boolean = this.router.currentNavigation()?.extras?.state?.changing;
 
   readonly isFileUploaded$: Observable<boolean> = this.form.get('supportingFiles')?.valueChanges?.pipe(
     startWith(this.form.get('supportingFiles')?.value),
@@ -121,7 +120,7 @@ export class WasteGasFlowsComponent implements PendingRequest {
                   },
                 },
               },
-              !!this.changing,
+              false,
               'mmpEnergyFlows',
             )
             .pipe(this.pendingRequest.trackRequest());
@@ -140,7 +139,7 @@ export class WasteGasFlowsComponent implements PendingRequest {
           },
         });
 
-        this.router.navigate(['../electricity-flows'], { relativeTo: this.route, state: { notification: true } });
+        this.router.navigate(['../electricity-flows'], { relativeTo: this.route });
       });
   }
 }

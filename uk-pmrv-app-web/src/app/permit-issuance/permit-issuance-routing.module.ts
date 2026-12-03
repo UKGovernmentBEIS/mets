@@ -16,7 +16,7 @@ import { PermitIssuanceTaskGuard } from './permit-issuance-task.guard';
 import { DecisionSummaryComponent } from './review/decision-summary/decision-summary.component';
 import { ReviewSectionsContainerComponent } from './review/sections-container/review-sections-container.component';
 import { SectionsContainerComponent } from './sections-container/sections-container.component';
-import { PermitIssuanceSummaryComponent } from './summary/summary.component';
+import { SummaryComponent } from './summary/summary.component';
 
 const routes: PermitRoute[] = [
   {
@@ -66,8 +66,7 @@ const routes: PermitRoute[] = [
           },
           {
             path: 'summary',
-            data: { pageTitle: 'Submit application', backlink: '../', hideBreadcrumb: true },
-            component: PermitIssuanceSummaryComponent,
+            component: SummaryComponent,
           },
           {
             path: 'application-submitted',

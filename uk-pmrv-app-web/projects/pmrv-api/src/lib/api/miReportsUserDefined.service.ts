@@ -400,38 +400,30 @@ export class MiReportsUserDefinedService {
   /**
    * Generates custom mi report user defined
    * @param customMiReportQuery
-   * @param id The optional id of the user defined mi report
    * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
    * @param reportProgress flag to report request and response progress.
    */
+  public generateCustomReport(customMiReportQuery: CustomMiReportQuery): Observable<MiReportUserDefinedResult>;
   public generateCustomReport(
     customMiReportQuery: CustomMiReportQuery,
-    id?: number,
-  ): Observable<MiReportUserDefinedResult>;
-  public generateCustomReport(
-    customMiReportQuery: CustomMiReportQuery,
-    id: number,
     observe: 'response',
     reportProgress?: boolean,
     options?: { httpHeaderAccept?: 'application/json' },
   ): Observable<HttpResponse<MiReportUserDefinedResult>>;
   public generateCustomReport(
     customMiReportQuery: CustomMiReportQuery,
-    id: number,
     observe: 'events',
     reportProgress?: boolean,
     options?: { httpHeaderAccept?: 'application/json' },
   ): Observable<HttpEvent<MiReportUserDefinedResult>>;
   public generateCustomReport(
     customMiReportQuery: CustomMiReportQuery,
-    id: number,
     observe: 'body',
     reportProgress?: boolean,
     options?: { httpHeaderAccept?: 'application/json' },
   ): Observable<MiReportUserDefinedResult>;
   public generateCustomReport(
     customMiReportQuery: CustomMiReportQuery,
-    id?: number,
     observe: any = 'body',
     reportProgress: boolean = false,
     options?: { httpHeaderAccept?: 'application/json' },
@@ -440,11 +432,6 @@ export class MiReportsUserDefinedService {
       throw new Error(
         'Required parameter customMiReportQuery was null or undefined when calling generateCustomReport.',
       );
-    }
-
-    let queryParameters = new HttpParams({ encoder: this.encoder });
-    if (id !== undefined && id !== null) {
-      queryParameters = this.addToHttpParams(queryParameters, <any>id, 'id');
     }
 
     let headers = this.defaultHeaders;
@@ -481,7 +468,6 @@ export class MiReportsUserDefinedService {
       `${this.configuration.basePath}/v1.0/mireports/user-defined/generate-custom`,
       customMiReportQuery,
       {
-        params: queryParameters,
         responseType: <any>responseType_,
         withCredentials: this.configuration.withCredentials,
         headers: headers,
@@ -907,49 +893,36 @@ export class MiReportsUserDefinedService {
   /**
    * Previews custom mi report user defined
    * @param customMiReportQuery
-   * @param id The optional id of the user defined mi report
    * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
    * @param reportProgress flag to report request and response progress.
    */
+  public previewCustomReport(customMiReportQuery: CustomMiReportQuery): Observable<MiReportUserDefinedResult>;
   public previewCustomReport(
     customMiReportQuery: CustomMiReportQuery,
-    id?: number,
-  ): Observable<MiReportUserDefinedResult>;
-  public previewCustomReport(
-    customMiReportQuery: CustomMiReportQuery,
-    id: number,
     observe: 'response',
     reportProgress?: boolean,
     options?: { httpHeaderAccept?: 'application/json' },
   ): Observable<HttpResponse<MiReportUserDefinedResult>>;
   public previewCustomReport(
     customMiReportQuery: CustomMiReportQuery,
-    id: number,
     observe: 'events',
     reportProgress?: boolean,
     options?: { httpHeaderAccept?: 'application/json' },
   ): Observable<HttpEvent<MiReportUserDefinedResult>>;
   public previewCustomReport(
     customMiReportQuery: CustomMiReportQuery,
-    id: number,
     observe: 'body',
     reportProgress?: boolean,
     options?: { httpHeaderAccept?: 'application/json' },
   ): Observable<MiReportUserDefinedResult>;
   public previewCustomReport(
     customMiReportQuery: CustomMiReportQuery,
-    id?: number,
     observe: any = 'body',
     reportProgress: boolean = false,
     options?: { httpHeaderAccept?: 'application/json' },
   ): Observable<any> {
     if (customMiReportQuery === null || customMiReportQuery === undefined) {
       throw new Error('Required parameter customMiReportQuery was null or undefined when calling previewCustomReport.');
-    }
-
-    let queryParameters = new HttpParams({ encoder: this.encoder });
-    if (id !== undefined && id !== null) {
-      queryParameters = this.addToHttpParams(queryParameters, <any>id, 'id');
     }
 
     let headers = this.defaultHeaders;
@@ -986,7 +959,6 @@ export class MiReportsUserDefinedService {
       `${this.configuration.basePath}/v1.0/mireports/user-defined/preview`,
       customMiReportQuery,
       {
-        params: queryParameters,
         responseType: <any>responseType_,
         withCredentials: this.configuration.withCredentials,
         headers: headers,

@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
@@ -14,19 +15,19 @@ import { PermitApplicationState } from '../store/permit-application.state';
 import { PermitApplicationStore } from '../store/permit-application.store';
 import { mockPermitApplyPayload } from '../testing/mock-permit-apply-action';
 import { mockPostBuild, mockStateBuild } from '../testing/mock-state';
-import { PermitConfidentialityStatementComponent } from './confidentiality-statement.component';
+import { ConfidentialityStatementComponent } from './confidentiality-statement.component';
 
 describe('ConfidentialityStatementComponent', () => {
   let page: Page;
   let router: Router;
   let store: PermitApplicationStore<PermitApplicationState>;
   let activatedRoute: ActivatedRoute;
-  let component: PermitConfidentialityStatementComponent;
-  let fixture: ComponentFixture<PermitConfidentialityStatementComponent>;
+  let component: ConfidentialityStatementComponent;
+  let fixture: ComponentFixture<ConfidentialityStatementComponent>;
 
   const tasksService = mockClass(TasksService);
 
-  class Page extends BasePage<PermitConfidentialityStatementComponent> {
+  class Page extends BasePage<ConfidentialityStatementComponent> {
     get existRadios() {
       return this.queryAll<HTMLInputElement>('input[name$="exist"]');
     }
@@ -82,7 +83,7 @@ describe('ConfidentialityStatementComponent', () => {
       }),
     );
 
-    fixture = TestBed.createComponent(PermitConfidentialityStatementComponent);
+    fixture = TestBed.createComponent(ConfidentialityStatementComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
     fixture.detectChanges();
@@ -90,9 +91,9 @@ describe('ConfidentialityStatementComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedModule, SharedPermitModule],
+      declarations: [ConfidentialityStatementComponent],
+      imports: [RouterTestingModule, SharedModule, SharedPermitModule],
       providers: [
-        provideRouter([]),
         { provide: TasksService, useValue: tasksService },
         {
           provide: PermitApplicationStore,
@@ -138,7 +139,7 @@ describe('ConfidentialityStatementComponent', () => {
       ),
     );
 
-    expect(navigateSpy).toHaveBeenCalledWith(['./summary'], {
+    expect(navigateSpy).toHaveBeenCalledWith(['summary'], {
       relativeTo: activatedRoute,
       state: { notification: true },
     });

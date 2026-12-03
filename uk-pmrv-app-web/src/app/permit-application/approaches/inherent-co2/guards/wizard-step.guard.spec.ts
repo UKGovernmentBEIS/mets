@@ -1,11 +1,9 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Router, UrlSegment, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom, Observable } from 'rxjs';
-
-import { ActivatedRouteSnapshotStub } from '@testing';
 
 import { PermitIssuanceStore } from '../../../../permit-issuance/store/permit-issuance.store';
 import { PermitApplicationState } from '../../../store/permit-application.state';
@@ -18,16 +16,9 @@ describe('WizardStepGuard', () => {
   let guard: WizardStepGuard;
   let router: Router;
 
-  const route0 = new ActivatedRouteSnapshotStub({
-    taskId: '1',
-    index: '0',
-  });
-  Object.defineProperty(route0, 'data', {
-    value: { statusKey: 'INHERENT_CO2' },
-  });
-  Object.defineProperty(route0, 'pathFromRoot', {
-    value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('1', {})] }],
-  });
+  const activatedRouteSnapshot = new ActivatedRouteSnapshot();
+  activatedRouteSnapshot.params = { taskId: 1, index: 0 };
+  activatedRouteSnapshot.data = { statusKey: 'INHERENT_CO2' };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -62,13 +53,14 @@ describe('WizardStepGuard', () => {
       }),
     );
 
-    await expect(firstValueFrom(guard.canActivate(route0) as Observable<true | UrlTree>)).resolves.toEqual(true);
+    await expect(
+      firstValueFrom(guard.canActivate(activatedRouteSnapshot) as Observable<true | UrlTree>),
+    ).resolves.toEqual(true);
   });
 
   it('should activate if task is changing', async () => {
     jest.spyOn(router, 'getCurrentNavigation').mockReturnValue({ extras: { state: { changing: true } } } as any);
-
-    await expect(guard.canActivate(route0)).toEqual(true);
+    await expect(guard.canActivate(activatedRouteSnapshot)).toEqual(true);
   });
 
   it('should redirect to items list if wizard is complete', async () => {
@@ -76,8 +68,8 @@ describe('WizardStepGuard', () => {
 
     store.setState(mockState);
 
-    await expect(firstValueFrom(guard.canActivate(route0) as Observable<true | UrlTree>)).resolves.toEqual(
-      router.parseUrl(`/permit-issuance/1/inherent-co2`),
-    );
+    await expect(
+      firstValueFrom(guard.canActivate(activatedRouteSnapshot) as Observable<true | UrlTree>),
+    ).resolves.toEqual(router.parseUrl(`/permit-issuance/${activatedRouteSnapshot.params.taskId}/inherent-co2`));
   });
 });

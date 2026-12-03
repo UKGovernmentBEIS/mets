@@ -1,14 +1,10 @@
-import { ChangeDetectionStrategy, Component, OnInit, PipeTransform } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { distinctUntilChanged, first, map, Observable, take } from 'rxjs';
+import { first, map, Observable, take } from 'rxjs';
 
-import { TaskStatusPipe } from '@permit-application/shared/pipes/task-status.pipe';
 import { permitTypeMapLowercase } from '@permit-application/shared/utils/permit';
-import {
-  buildPermitDownloadFilename,
-  getPreviewDocumentsInfo,
-} from '@permit-application/shared/utils/previewDocuments.utils';
+import { getPreviewDocumentsInfo } from '@permit-application/shared/utils/previewDocuments.utils';
 
 import { RequestActionsService, RequestItemsService } from 'pmrv-api';
 
@@ -24,8 +20,6 @@ import { PermitIssuanceStore } from '../store/permit-issuance.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SectionsContainerComponent extends SectionsContainerAbstractComponent implements OnInit {
-  statusResolverPipe: PipeTransform;
-
   isTaskTypeAmendsSubmit$ = this.store.pipe(
     map((state) => state.requestTaskType),
     map((requestTaskType) => requestTaskType === 'PERMIT_ISSUANCE_APPLICATION_AMENDS_SUBMIT'),
@@ -48,10 +42,6 @@ export class SectionsContainerComponent extends SectionsContainerAbstractCompone
       return getPreviewDocumentsInfo(state.requestTaskType, null, state.permitType);
     }),
   );
-  customDownloadFilename$ = this.store.pipe(
-    map((state) => buildPermitDownloadFilename(state.competentAuthority, 'INSTALLATION', state.accountId)),
-    distinctUntilChanged(),
-  );
 
   constructor(
     protected readonly store: PermitIssuanceStore,
@@ -67,7 +57,6 @@ export class SectionsContainerComponent extends SectionsContainerAbstractCompone
 
   ngOnInit(): void {
     this.init();
-    this.statusResolverPipe = new TaskStatusPipe(this.store);
   }
 
   viewAmends(): void {

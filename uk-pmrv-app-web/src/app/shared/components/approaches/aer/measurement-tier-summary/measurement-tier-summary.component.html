@@ -63,12 +63,14 @@
   <h2 class="govuk-heading-m">
     {{ taskKey === 'MEASUREMENT_CO2' ? 'Transferred CO2' : 'Transferred N2O' }}
   </h2>
-  <app-permit-transfer-installation-summary-template
-    [data]="emissionPointEmission.transfer"
+  <app-transfer-installation-summary-template
+    [transfer]="emissionPointEmission.transfer"
     [N2Otype]="taskKey === 'MEASUREMENT_N2O'"
     [hasBorders]="true"
     [isEditable]="isEditable"
-    cssClass="cssClass"></app-permit-transfer-installation-summary-template>
+    cssClass="cssClass"
+  >
+  </app-transfer-installation-summary-template>
 </ng-container>
 
 <ng-container>
@@ -99,8 +101,7 @@
       <dt govukSummaryListRowKey>Reason</dt>
       <dd govukSummaryListRowValue>
         <ng-container *ngIf="reason?.type === 'DATA_GAP'">
-          Due to a data gap
-          <br />
+          Due to a data gap <br />
           <br />
           {{ reason?.reason }}
         </ng-container>
@@ -131,7 +132,8 @@
       govukSummaryListRow
       *ngIf="
         emissionPointEmission?.biomassPercentages?.nonSustainableBiomassPercentage as nonSustainableBiomassPercentage
-      ">
+      "
+    >
       <dt govukSummaryListRowKey>Non sustainable biomass percentage</dt>
       <dd govukSummaryListRowValue>{{ nonSustainableBiomassPercentage }}%</dd>
 
@@ -151,7 +153,8 @@
 
     <div
       govukSummaryListRow
-      *ngIf="emissionPointEmission?.annualHourlyAverageGHGConcentration as annualHourlyAverageGHGConcentration">
+      *ngIf="emissionPointEmission?.annualHourlyAverageGHGConcentration as annualHourlyAverageGHGConcentration"
+    >
       <dt govukSummaryListRowKey>Annual hourly average amount of CO2 in the flue gas</dt>
       <dd govukSummaryListRowValue>{{ annualHourlyAverageGHGConcentration }} hours</dd>
 
@@ -162,7 +165,8 @@
 
     <div
       govukSummaryListRow
-      *ngIf="emissionPointEmission?.annualHourlyAverageFlueGasFlow as annualHourlyAverageFlueGasFlow">
+      *ngIf="emissionPointEmission?.annualHourlyAverageFlueGasFlow as annualHourlyAverageFlueGasFlow"
+    >
       <dt govukSummaryListRowKey>Annual hourly average flue gas flow</dt>
       <dd govukSummaryListRowValue>{{ annualHourlyAverageFlueGasFlow }} (1000/Nm3)</dd>
 
@@ -257,7 +261,8 @@
       *ngIf="
         emissionPointEmission?.measurementAdditionalInformation
           ?.fossilEmissionsTotalEnergyContent as fossilEmissionsTotalEnergyContent
-      ">
+      "
+    >
       <dt govukSummaryListRowKey>Total energy content for fossil emissions</dt>
       <dd govukSummaryListRowValue>{{ fossilEmissionsTotalEnergyContent | bigNumber }} terajoules</dd>
       <dd govukSummaryListRowActions *ngIf="isEditable">
@@ -270,7 +275,8 @@
       *ngIf="
         emissionPointEmission?.measurementAdditionalInformation
           ?.biomassEmissionsTotalEnergyContent as biomassEmissionsTotalEnergyContent
-      ">
+      "
+    >
       <dt govukSummaryListRowKey>Total energy content for biomass emissions</dt>
       <dd govukSummaryListRowValue>{{ biomassEmissionsTotalEnergyContent | bigNumber }} terajoules</dd>
       <dd govukSummaryListRowActions *ngIf="isEditable">
@@ -283,7 +289,8 @@
       *ngIf="
         emissionPointEmission?.measurementAdditionalInformation
           ?.fossilEmissionsCorroboratingCalculation as fossilEmissionsCorroboratingCalculation
-      ">
+      "
+    >
       <dt govukSummaryListRowKey>Result of corroborating calculation for fossil emissions</dt>
       <dd govukSummaryListRowValue>{{ fossilEmissionsCorroboratingCalculation | bigNumber }} tonnes CO2e</dd>
       <dd govukSummaryListRowActions *ngIf="isEditable">
@@ -296,7 +303,8 @@
       *ngIf="
         emissionPointEmission?.measurementAdditionalInformation
           ?.biomassEmissionsCorroboratingCalculation as biomassEmissionsCorroboratingCalculation
-      ">
+      "
+    >
       <dt govukSummaryListRowKey>Result of corroborating calculation for biomass emissions</dt>
       <dd govukSummaryListRowValue>{{ biomassEmissionsCorroboratingCalculation | bigNumber }} tonnes CO2e</dd>
       <dd govukSummaryListRowActions *ngIf="isEditable">

@@ -59,6 +59,6 @@ describe('ReturnedForAmendsComponent', () => {
   it('should show summary details', () => {
     expect(page.heading).toEqual('Quarterly data report returned to operator');
     expect(page.summaryListValues).toHaveLength(1);
-    expect(page.summaryListValues).toEqual([['Changes required', '1. Reason 1 testFile.txt 2. Reason 2']]);
+    expect(page.summaryListValues).toEqual([['Changes required', '1. Reason 1  testFile.txt  2. Reason 2']]);
   });
 });

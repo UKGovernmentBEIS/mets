@@ -17,7 +17,6 @@ import { emissionPointDetailsFormProvider } from '@tasks/aer/submit/emission-poi
         (formSubmit)="onSubmit()"
         [form]="form"
         [isEditing]="isEditing$ | async"></app-emission-point-details-template>
-      <a govukLink routerLink="..">Return to: Emission points</a>
     </app-aer-task>
   `,
   providers: [emissionPointDetailsFormProvider],

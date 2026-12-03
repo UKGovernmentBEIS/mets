@@ -2,8 +2,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { PermitApplicationState } from '../../store/permit-application.state';
 import { PermitApplicationStore } from '../../store/permit-application.store';
+import { reviewRequestTaskTypes } from '../utils/permit';
 
-// TODO permit: after permit redesign this abstract class must be removed and replace contructors with inject classes in every component this abstract class is used.
 export abstract class SectionComponent {
   constructor(
     readonly store: PermitApplicationStore<PermitApplicationState>,
@@ -11,7 +11,11 @@ export abstract class SectionComponent {
     readonly route: ActivatedRoute,
   ) {}
 
-  navigateSubmitSection(target: string, reviewGroupUrl?: string, notification = true): void {
-    this.router.navigate([target], { relativeTo: this.route, state: { notification } });
+  navigateSubmitSection(target: string, reviewGroupUrl: string): void {
+    let url = target;
+    if (reviewRequestTaskTypes.includes(this.store.getState().requestTaskType)) {
+      url = `../review/${reviewGroupUrl}`;
+    }
+    this.router.navigate([url], { relativeTo: this.route, state: { notification: true } });
   }
 }

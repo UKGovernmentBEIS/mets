@@ -1,32 +1,34 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
-import { FindEmissionPointPipe } from '@permit-application/shared/pipes/find-emission-point.pipe';
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
-import { CategoryTypeNamePipe } from '@shared/pipes/category-type-name.pipe';
+import { SharedModule } from '@shared/shared.module';
 import { ActivatedRouteStub, BasePage, mockClass } from '@testing';
 
 import { MeasurementOfCO2MonitoringApproach, TasksService } from 'pmrv-api';
 
 import { PermitIssuanceStore } from '../../../../../permit-issuance/store/permit-issuance.store';
+import { PermitApplicationState } from '../../../../store/permit-application.state';
+import { PermitApplicationStore } from '../../../../store/permit-application.store';
 import { mockPostBuild, mockState } from '../../../../testing/mock-state';
-import { PermitMeasurementCategoryTierDeleteComponent } from './delete.component';
+import { MeasurementModule } from '../../measurement.module';
+import { DeleteComponent } from './delete.component';
 
 describe('DeleteComponent', () => {
   let page: Page;
   let router: Router;
   let store: PermitApplicationStore<PermitApplicationState>;
-  let component: PermitMeasurementCategoryTierDeleteComponent;
-  let fixture: ComponentFixture<PermitMeasurementCategoryTierDeleteComponent>;
+  let component: DeleteComponent;
+  let fixture: ComponentFixture<DeleteComponent>;
 
   const tasksService = mockClass(TasksService);
   const route = new ActivatedRouteStub({ taskId: '237', index: '0' }, null, {
     taskKey: 'monitoringApproaches.MEASUREMENT_CO2.emissionPointCategoryAppliedTiers',
   });
 
-  class Page extends BasePage<PermitMeasurementCategoryTierDeleteComponent> {
+  class Page extends BasePage<DeleteComponent> {
     get heading() {
       return this.query<HTMLHeadingElement>('h1');
     }
@@ -37,10 +39,8 @@ describe('DeleteComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PermitMeasurementCategoryTierDeleteComponent],
+      imports: [SharedModule, MeasurementModule, RouterTestingModule],
       providers: [
-        CategoryTypeNamePipe,
-        FindEmissionPointPipe,
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
         {
@@ -54,7 +54,7 @@ describe('DeleteComponent', () => {
   beforeEach(() => {
     store = TestBed.inject(PermitApplicationStore);
     store.setState(mockState);
-    fixture = TestBed.createComponent(PermitMeasurementCategoryTierDeleteComponent);
+    fixture = TestBed.createComponent(DeleteComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
     router = TestBed.inject(Router);

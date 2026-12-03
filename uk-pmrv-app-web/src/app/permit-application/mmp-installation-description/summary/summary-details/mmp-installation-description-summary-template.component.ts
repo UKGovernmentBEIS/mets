@@ -1,27 +1,36 @@
-import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
-import { SharedModule } from '@shared/shared.module';
+import { map } from 'rxjs';
 
-import { DigitizedMmpInstallationDescription } from 'pmrv-api';
+import { PermitApplicationState } from '@permit-application/store/permit-application.state';
+import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
 
 @Component({
   selector: 'app-mmp-installation-description-summary-template',
-  imports: [RouterLink, SharedModule, AsyncPipe],
+  standalone: false,
   templateUrl: './mmp-installation-description-summary-template.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MmpInstallationDescriptionSummaryTemplateComponent {
-  readonly installationDescription = input.required<DigitizedMmpInstallationDescription>();
-  readonly originalInstallationDescription = input.required<DigitizedMmpInstallationDescription>();
-  readonly isPreview = input<boolean>();
-  readonly hasBottomBorder = input(true);
+  @Input() showOriginal = false;
+  @Input() isPreview: boolean;
+  @Input() hasBottomBorder = true;
 
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
-  readonly store = inject(PermitApplicationStore<PermitApplicationState>);
+  readonly files$ = this.store.pipe(
+    map((state) => {
+      return this.showOriginal
+        ? ((state as any).originalPermitContainer.permit.monitoringMethodologyPlans?.digitizedPlan
+            ?.installationDescription?.flowDiagrams ?? [])
+        : (state.permit.monitoringMethodologyPlans?.digitizedPlan?.installationDescription?.flowDiagrams ?? []);
+    }),
+  );
+
+  constructor(
+    readonly store: PermitApplicationStore<PermitApplicationState>,
+    private readonly router: Router,
+    private readonly route: ActivatedRoute,
+  ) {}
 
   changeClick(wizardStep?: string): void {
     this.router.navigate(['../' + wizardStep], { relativeTo: this.route, state: { changing: true } });

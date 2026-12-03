@@ -144,7 +144,7 @@ describe('SiteContactsComponent', () => {
     hostComponent.contacts = contacts;
     fixture.detectChanges();
 
-    expect(page.assignees.map((assignee) => assignee.textContent.trim())).toEqual([
+    expect(page.assignees.map((assignee) => assignee.textContent)).toEqual([
       'Therion Path',
       'Unassigned',
       'Unassigned',

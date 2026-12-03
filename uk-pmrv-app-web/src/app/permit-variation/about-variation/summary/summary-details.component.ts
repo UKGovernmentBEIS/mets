@@ -1,14 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
-
-import {
-  LinkDirective,
-  SummaryListComponent,
-  SummaryListRowActionsDirective,
-  SummaryListRowDirective,
-  SummaryListRowKeyDirective,
-  SummaryListRowValueDirective,
-} from 'govuk-components';
+import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
 
 import { PermitVariationDetails } from 'pmrv-api';
 
@@ -16,30 +6,21 @@ import { significantChangesMonitoringMethodologyPlan } from '../about-variation'
 import { nonSignificantChanges, significantChangesMonitoringPlan } from '../about-variation';
 
 @Component({
-  selector: 'app-permit-variation-about-variation-summary-details',
-  imports: [
-    RouterLink,
-    SummaryListComponent,
-    SummaryListRowDirective,
-    SummaryListRowKeyDirective,
-    SummaryListRowValueDirective,
-    SummaryListRowActionsDirective,
-    LinkDirective,
-  ],
+  selector: 'app-about-variation-summary-details',
+  standalone: false,
   templateUrl: './summary-details.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PermitVariationAboutSummaryDetailsComponent implements OnInit {
-  readonly hasBottomBorder = input(true);
-  readonly showChangeLink = input<boolean>();
-  readonly permitVariationDetails = input<PermitVariationDetails>();
-
-  nonSignificantChangesText: Array<any> = [];
-  significantChangesMonitoringPlanText: Array<any> = [];
-  significantChangesMonitoringMethodologyPlanText: Array<any> = [];
+export class SummaryDetailsComponent implements OnInit {
+  @Input() hasBottomBorder = true;
+  @Input() showChangeLink: boolean;
+  @Input() permitVariationDetails: PermitVariationDetails;
+  nonSignificantChangesText = [];
+  significantChangesMonitoringPlanText = [];
+  significantChangesMonitoringMethodologyPlanText = [];
 
   ngOnInit(): void {
-    const modifications = this.permitVariationDetails()?.modifications ?? [];
+    const modifications = this.permitVariationDetails?.modifications ?? [];
 
     this.nonSignificantChangesText = modifications
       ?.filter((change) => Object.keys(nonSignificantChanges).includes(change.type))
@@ -63,6 +44,6 @@ export class PermitVariationAboutSummaryDetailsComponent implements OnInit {
   }
 
   permitVariationDetailsExists() {
-    return this.permitVariationDetails() !== undefined && Object.keys(this.permitVariationDetails())?.length > 0;
+    return this.permitVariationDetails !== undefined && Object.keys(this.permitVariationDetails)?.length > 0;
   }
 }

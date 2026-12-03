@@ -1,10 +1,6 @@
 import { MmpStatuses } from '@permit-application/monitoring-methodology-plan/mmp-status';
 
-import {
-  Permit,
-  PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload,
-  PermitMonitoringApproachSection,
-} from 'pmrv-api';
+import { Permit, PermitMonitoringApproachSection } from 'pmrv-api';
 
 import { statuses as CalculationStatuses } from '../../approaches/calculation/calculation-status';
 import { FallbackStatuses } from '../../approaches/fallback/fallback-status';
@@ -15,14 +11,10 @@ import { statuses as PFCStatuses } from '../../approaches/pfc/pfc-status';
 import { TransferredCo2Status } from '../../approaches/transferred-co2/transferred-co2-status';
 import { PermitAmendGroupStatusKey } from './amend.permit.type';
 
-export type MainTaskKey = keyof Permit | MmpStatuses;
+export type MainTaskKey = keyof Permit | 'monitoringApproachesPrepare' | MmpStatuses;
 export type PermitTaskType = MainTaskKey | PermitMonitoringApproachSection['type'] | 'permitType';
 export type SubTaskKey = PermitMonitoringApproachSection['type'];
-export type TaskKey =
-  | PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group']
-  | Path<Permit>
-  | 'MEASUREMENT_CO2_Category_Tier'
-  | 'CALCULATION_CO2_Category_Tier';
+export type TaskKey = 'monitoringApproachesPrepare' | Path<Permit>;
 export type StatusKey =
   | MainTaskKey
   | SubTaskKey

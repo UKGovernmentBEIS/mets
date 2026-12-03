@@ -1,8 +1,9 @@
+import { HttpClientModule } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
 
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 import { CategoryTypeNamePipe } from '@shared/pipes/category-type-name.pipe';
 import { SourceStreamDescriptionPipe } from '@shared/pipes/source-streams-description.pipe';
 import { TransferredCO2N2ODirectionsPipe } from '@shared/pipes/transferred-co2-n2o-directions.pipe';
@@ -11,13 +12,20 @@ import { CalculationOfCO2MonitoringApproach } from 'pmrv-api';
 
 import { BasePage } from '../../../../../../../testing';
 import { PermitIssuanceStore } from '../../../../../../permit-issuance/store/permit-issuance.store';
+import { SharedModule } from '../../../../../../shared/shared.module';
 import { EmissionPointPipe } from '../../../../../shared/pipes/emission-point.pipe';
+import { EmissionSourcePipe } from '../../../../../shared/pipes/emission-source.pipe';
+import { FindSourceStreamPipe } from '../../../../../shared/pipes/find-source-stream.pipe';
+import { TaskPipe } from '../../../../../shared/pipes/task.pipe';
+import { TierSourceStreamNamePipe } from '../../../../../shared/pipes/tier-source-stream-name.pipe';
+import { PermitApplicationState } from '../../../../../store/permit-application.state';
+import { PermitApplicationStore } from '../../../../../store/permit-application.store';
 import { mockPermitApplyPayload } from '../../../../../testing/mock-permit-apply-action';
 import { mockState } from '../../../../../testing/mock-state';
-import { PermitCalculationCategorySummaryOverviewComponent } from './category-summary-overview.component';
+import { CategorySummaryOverviewComponent } from './category-summary-overview.component';
 
 describe('CategorySummaryOverviewComponent', () => {
-  let component: PermitCalculationCategorySummaryOverviewComponent;
+  let component: CategorySummaryOverviewComponent;
   let fixture: ComponentFixture<TestComponent>;
   let page: Page;
   let store: PermitApplicationStore<PermitApplicationState>;
@@ -25,8 +33,7 @@ describe('CategorySummaryOverviewComponent', () => {
   @Component({
     standalone: false,
     template: `
-      <app-permit-calculation-category-summary-overview
-        [data]="sourceStream"></app-permit-calculation-category-summary-overview>
+      <app-category-summary-overview [sourceStreamCategory]="sourceStream"></app-category-summary-overview>
     `,
   })
   class TestComponent {
@@ -43,8 +50,18 @@ describe('CategorySummaryOverviewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PermitCalculationCategorySummaryOverviewComponent],
-      declarations: [TestComponent, EmissionPointPipe],
+      imports: [RouterTestingModule, HttpClientModule, SharedModule],
+      declarations: [
+        TestComponent,
+        FindSourceStreamPipe,
+        CategoryTypeNamePipe,
+        CategorySummaryOverviewComponent,
+        EmissionSourcePipe,
+        EmissionPointPipe,
+        TaskPipe,
+        TierSourceStreamNamePipe,
+        TransferredCO2N2ODirectionsPipe,
+      ],
       providers: [
         SourceStreamDescriptionPipe,
         CategoryTypeNamePipe,
@@ -61,9 +78,7 @@ describe('CategorySummaryOverviewComponent', () => {
     store = TestBed.inject(PermitApplicationStore);
     store.setState(mockState);
     fixture = TestBed.createComponent(TestComponent);
-    component = fixture.debugElement.query(
-      By.directive(PermitCalculationCategorySummaryOverviewComponent),
-    ).componentInstance;
+    component = fixture.debugElement.query(By.directive(CategorySummaryOverviewComponent)).componentInstance;
     page = new Page(fixture);
     fixture.detectChanges();
     jest.clearAllMocks();
@@ -79,8 +94,9 @@ describe('CategorySummaryOverviewComponent', () => {
       'S1 Boiler',
       '23.5 tonnes',
       'Standard calculation',
-      'YesExported out of our installation and used to produce precipitated calcium carbonate, in which the used CO2 is chemically bound',
-      'Installation emitter ID: 12345',
+      'Yes',
+      'Exported out of our installation and used to produce precipitated calcium carbonate, in which the used CO2 is chemically bound',
+      '12345',
       'test@beis.com',
     ]);
   });

@@ -45,7 +45,7 @@ export class AmendComponent implements PendingRequest {
       this.store
         .postAmendStatus(this.section)
         .pipe(this.pendingRequest.trackRequest())
-        .subscribe(() => this.router.navigate(['../../'], { relativeTo: this.route }));
+        .subscribe(() => this.router.navigate([`../../amend/${this.section}/summary`], { relativeTo: this.route }));
     }
   }
 }

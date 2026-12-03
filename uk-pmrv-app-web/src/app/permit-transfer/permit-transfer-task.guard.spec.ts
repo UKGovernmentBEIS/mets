@@ -61,7 +61,7 @@ describe('PermitTransferTaskGuard', () => {
     ).resolves.toBeTruthy();
   });
 
-  xit('should update the store upon task initialization', async () => {
+  it('should update the store upon task initialization', async () => {
     tasksService.getTaskItemInfoById.mockReturnValueOnce(
       of({
         allowedRequestTaskActions: ['PERMIT_TRANSFER_B_SAVE_APPLICATION'],

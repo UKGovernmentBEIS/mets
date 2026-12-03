@@ -4,6 +4,7 @@ import { EmissionSource } from 'pmrv-api';
 
 @Pipe({
   name: 'emissionSource',
+  standalone: false,
 })
 export class EmissionSourcePipe implements PipeTransform {
   transform(emissionSources: EmissionSource[], emissionSourceId: string): EmissionSource {

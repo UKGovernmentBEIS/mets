@@ -7,6 +7,7 @@ import { DestroySubject } from '../core/services/destroy-subject.service';
 
 @Directive({
   selector: 'button[appPendingButton]',
+  standalone: false,
   providers: [DestroySubject],
 })
 export class PendingButtonDirective implements OnInit {

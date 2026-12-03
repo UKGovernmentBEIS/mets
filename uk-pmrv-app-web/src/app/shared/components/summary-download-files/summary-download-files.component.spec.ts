@@ -34,10 +34,10 @@ describe('SummaryDownloadFilesComponent', () => {
       const store = TestBed.inject(PermitIssuanceStore);
       store.setState(mockState);
 
-      fixture.componentRef.setInput(
-        'files',
-        store.getDownloadUrlFiles(['2c30c8bf-3d5e-474d-98a0-123a87eb60dd', '60fe9548-ac65-492a-b057-60033b0fbbea']),
-      );
+      component.files = store.getDownloadUrlFiles([
+        '2c30c8bf-3d5e-474d-98a0-123a87eb60dd',
+        '60fe9548-ac65-492a-b057-60033b0fbbea',
+      ]);
 
       page = new Page(fixture);
       fixture.detectChanges();
@@ -74,10 +74,10 @@ describe('SummaryDownloadFilesComponent', () => {
         actionId: 1,
       });
 
-      fixture.componentRef.setInput(
-        'files',
-        store.getDownloadUrlFiles(['2c30c8bf-3d5e-474d-98a0-123a87eb60dd', '60fe9548-ac65-492a-b057-60033b0fbbea']),
-      );
+      component.files = store.getDownloadUrlFiles([
+        '2c30c8bf-3d5e-474d-98a0-123a87eb60dd',
+        '60fe9548-ac65-492a-b057-60033b0fbbea',
+      ]);
 
       page = new Page(fixture);
       fixture.detectChanges();
@@ -120,10 +120,10 @@ describe('SummaryDownloadFilesComponent', () => {
         },
       });
 
-      fixture.componentRef.setInput(
-        'files',
-        store.getDownloadUrlFiles(['2c30c8bf-3d5e-474d-98a0-123a87eb60dd', '60fe9548-ac65-492a-b057-60033b0fbbea']),
-      );
+      component.files = store.getDownloadUrlFiles([
+        '2c30c8bf-3d5e-474d-98a0-123a87eb60dd',
+        '60fe9548-ac65-492a-b057-60033b0fbbea',
+      ]);
 
       page = new Page(fixture);
       fixture.detectChanges();
@@ -161,10 +161,10 @@ describe('SummaryDownloadFilesComponent', () => {
         },
       });
 
-      fixture.componentRef.setInput(
-        'files',
-        store.getDownloadUrlFiles(['2c30c8bf-3d5e-474d-98a0-123a87eb60dd', '60fe9548-ac65-492a-b057-60033b0fbbea']),
-      );
+      component.files = store.getDownloadUrlFiles([
+        '2c30c8bf-3d5e-474d-98a0-123a87eb60dd',
+        '60fe9548-ac65-492a-b057-60033b0fbbea',
+      ]);
 
       page = new Page(fixture);
       fixture.detectChanges();
@@ -206,7 +206,7 @@ describe('SummaryDownloadFilesComponent', () => {
         sectionsCompleted: { SURRENDER_APPLY: false },
       });
 
-      fixture.componentRef.setInput('files', store.getDownloadUrlFiles(['e227ea8a-778b-4208-9545-e108ea66c114']));
+      component.files = store.getDownloadUrlFiles(['e227ea8a-778b-4208-9545-e108ea66c114']);
 
       page = new Page(fixture);
       fixture.detectChanges();
@@ -244,7 +244,7 @@ describe('SummaryDownloadFilesComponent', () => {
         sectionsCompleted: { SURRENDER_APPLY: false },
       });
 
-      fixture.componentRef.setInput('files', store.getDownloadUrlFiles([]));
+      component.files = store.getDownloadUrlFiles([]);
 
       page = new Page(fixture);
       fixture.detectChanges();

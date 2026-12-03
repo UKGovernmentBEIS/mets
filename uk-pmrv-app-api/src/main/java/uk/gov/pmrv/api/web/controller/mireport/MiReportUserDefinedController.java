@@ -29,10 +29,12 @@ import uk.gov.netz.api.authorization.core.domain.AppUser;
 import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedDTO;
 import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedResult;
 import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedResults;
+import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedService;
 import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedUpdateDTO;
 import uk.gov.netz.api.mireport.userdefined.category.MiReportUserDefinedCategoryDTO;
 import uk.gov.netz.api.mireport.userdefined.category.MiReportUserDefinedCategoryService;
 import uk.gov.netz.api.mireport.userdefined.custom.CustomMiReportQuery;
+import uk.gov.netz.api.mireport.userdefined.favourite.MiReportUserDefinedFavouriteService;
 import uk.gov.netz.api.mireport.userdefined.history.MiReportUserDefinedHistoryResults;
 import uk.gov.netz.api.mireport.userdefined.history.MiReportUserDefinedHistoryService;
 import uk.gov.netz.api.security.Authorized;
@@ -53,9 +55,11 @@ import static uk.gov.netz.api.common.constants.RoleTypeConstants.REGULATOR;
 @Validated
 public class MiReportUserDefinedController {
 
+    private final MiReportUserDefinedService miReportUserDefinedService;
     private final MiReportUserDefinedCategoryService miReportUserDefinedCategoryService;
     private final MiReportUserDefinedHistoryService miReportUserDefinedHistoryService;
     private final PmrvMiReportUserDefinedService pmrvMiReportUserDefinedService;
+    private final MiReportUserDefinedFavouriteService miReportUserDefinedFavouriteService;
 
     @PostMapping("/generate-custom")
     @Operation(summary = "Generates custom mi report user defined")
@@ -67,10 +71,9 @@ public class MiReportUserDefinedController {
             content = {@Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))})
     @AuthorizedRole(roleType = {REGULATOR})
 	public ResponseEntity<MiReportUserDefinedResult> generateCustomReport(@Parameter(hidden = true) AppUser appUser,
-			@RequestParam(value = "id", required = false) @Parameter(description = "The optional id of the user defined mi report") Long id,
 			@RequestBody @Parameter(description = "The parameters based on which the report will be generated", required = true) @Valid CustomMiReportQuery customQuery) {
-		MiReportUserDefinedResult reportResult = pmrvMiReportUserDefinedService
-				.generateCustomReport(appUser, id, customQuery);
+		MiReportUserDefinedResult reportResult = miReportUserDefinedService
+				.generateCustomReport(appUser.getCompetentAuthority(), customQuery);
 		return ResponseEntity.ok(reportResult);
 	}
 
@@ -86,10 +89,9 @@ public class MiReportUserDefinedController {
             content = {@Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))})
     @AuthorizedRole(roleType = {REGULATOR})
     public ResponseEntity<MiReportUserDefinedResult> previewCustomReport(@Parameter(hidden = true) AppUser appUser,
-                                                                          @RequestParam(value = "id", required = false) @Parameter(description = "The optional id of the user defined mi report") Long id,
                                                                           @RequestBody @Parameter(description = "The parameters based on which the report will be generated", required = true) @Valid CustomMiReportQuery customQuery) {
-        MiReportUserDefinedResult reportResult = pmrvMiReportUserDefinedService
-                .previewCustomReport(appUser, id, customQuery);
+        MiReportUserDefinedResult reportResult = miReportUserDefinedService
+                .previewCustomReport(appUser.getCompetentAuthority(), customQuery);
         return ResponseEntity.ok(reportResult);
     }
 
@@ -162,8 +164,8 @@ public class MiReportUserDefinedController {
     @AuthorizedRole(roleType = {REGULATOR})
     public ResponseEntity<MiReportUserDefinedDTO> getReport(@Parameter(hidden = true) AppUser appUser,
                                                             @RequestParam(value = "id")
-                                                            @NotNull @Parameter(description = "The unique identifier of the report") Long id){
-        MiReportUserDefinedDTO miReportUserDefinedDTO = pmrvMiReportUserDefinedService.findById(appUser, id);
+                                    @NotNull @Parameter(description = "The unique identifier of the report") Long id){
+        MiReportUserDefinedDTO miReportUserDefinedDTO = miReportUserDefinedService.findById(appUser, id);
         return ResponseEntity.ok(miReportUserDefinedDTO);
     }
 
@@ -177,10 +179,9 @@ public class MiReportUserDefinedController {
     @ApiResponse(responseCode = "500", description = SwaggerApiInfo.INTERNAL_SERVER_ERROR,
             content = {@Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))})
     @Authorized
-    public ResponseEntity<Void> deleteCustomReport(@Parameter(hidden = true) AppUser appUser,
-                                                   @RequestParam(value = "id")
+    public ResponseEntity<Void> deleteCustomReport(@RequestParam(value = "id")
                                     @NotNull @Parameter(description = "The unique identifier of the report") Long id) {
-        pmrvMiReportUserDefinedService.delete(id, appUser);
+        miReportUserDefinedService.delete(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
@@ -197,7 +198,7 @@ public class MiReportUserDefinedController {
     public ResponseEntity<Void> updateCustomReport(@Parameter(hidden = true) AppUser appUser,
                                              @RequestParam(value = "id") @NotNull @Parameter(description = "The unique identifier of the report") Long id,
                                              @RequestBody @Parameter(description = "The user defined query information container", required = true) @Valid MiReportUserDefinedUpdateDTO miReportUserDefinedUpdateDTO) {
-        pmrvMiReportUserDefinedService.update(id, appUser, miReportUserDefinedUpdateDTO);
+        miReportUserDefinedService.update(id, appUser, miReportUserDefinedUpdateDTO);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
@@ -232,7 +233,7 @@ public class MiReportUserDefinedController {
     @AuthorizedRole(roleType = {REGULATOR})
     public ResponseEntity<Void> createFavourite(@Parameter(hidden = true) AppUser appUser,
                                                 @RequestParam(value = "miReportId") @Parameter(description = "The id of the user defined mi report", required = true) Long miReportId) {
-        pmrvMiReportUserDefinedService.addFavourite(appUser, miReportId);
+        miReportUserDefinedFavouriteService.addFavourite(appUser, miReportId);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
@@ -248,7 +249,7 @@ public class MiReportUserDefinedController {
     @AuthorizedRole(roleType = {REGULATOR})
     public ResponseEntity<Void> deleteFavourite(@Parameter(hidden = true) AppUser appUser,
                                                 @RequestParam(value = "miReportId") @Parameter(description = "The id of the user defined mi report", required = true) Long miReportId) {
-        pmrvMiReportUserDefinedService.removeFavourite(appUser, miReportId);
+        miReportUserDefinedFavouriteService.removeFavourite(appUser, miReportId);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 

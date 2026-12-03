@@ -73,7 +73,7 @@ describe('AviationEmissionsSummaryComponent', () => {
 
       ['Total aviation emissions', '2000 tCO2'],
       ['How have you calculated the emissions?', 'Explain how you calculated the emissions for another data source'],
-      ['Supporting documents', 'Not provided'],
+      ['Supporting documents', ''],
 
       ['Do you need to charge the operator a fee?', 'Yes'],
       ['Billable hours', '2000.2 hours'],

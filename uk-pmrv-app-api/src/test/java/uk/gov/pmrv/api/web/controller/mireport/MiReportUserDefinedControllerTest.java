@@ -36,11 +36,13 @@ import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedDTO;
 import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedGeneratorDelegator;
 import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedResult;
 import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedResults;
+import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedService;
 import uk.gov.netz.api.mireport.userdefined.MiReportUserDefinedUpdateDTO;
 import uk.gov.netz.api.mireport.userdefined.category.MiReportUserDefinedCategoryDTO;
 import uk.gov.netz.api.mireport.userdefined.category.MiReportUserDefinedCategoryService;
 import uk.gov.netz.api.mireport.userdefined.custom.CustomMiReportQuery;
 import uk.gov.netz.api.mireport.userdefined.custom.ValidSqlQueryValidator;
+import uk.gov.netz.api.mireport.userdefined.favourite.MiReportUserDefinedFavouriteService;
 import uk.gov.netz.api.mireport.userdefined.history.MiReportUserDefinedHistoryResults;
 import uk.gov.netz.api.mireport.userdefined.history.MiReportUserDefinedHistoryService;
 import uk.gov.netz.api.security.AppSecurityComponent;
@@ -85,6 +87,9 @@ class MiReportUserDefinedControllerTest {
     private RoleAuthorizationService roleAuthorizationService;
 
     @Mock
+    private MiReportUserDefinedService miReportUserDefinedService;
+
+    @Mock
     private MiReportUserDefinedCategoryService miReportUserDefinedCategoryService;
 
     @Mock
@@ -95,6 +100,9 @@ class MiReportUserDefinedControllerTest {
 
     @Mock
     private MiReportUserDefinedHistoryService miReportUserDefinedHistoryService;
+
+    @Mock
+    private MiReportUserDefinedFavouriteService miReportUserDefinedFavouriteService;
 
     @Mock
     private AppUserAuthorizationService appUserAuthorizationService;
@@ -171,10 +179,9 @@ class MiReportUserDefinedControllerTest {
 				.build();
 		
 		when(appSecurityComponent.getAuthenticatedUser()).thenReturn(appUser);
-		when(pmrvMiReportUserDefinedService.generateCustomReport(appUser, 1L, query)).thenReturn(result);
+		when(miReportUserDefinedService.generateCustomReport(CompetentAuthorityEnum.ENGLAND, query)).thenReturn(result);
 
 		mockMvc.perform(MockMvcRequestBuilders.post(MI_REPORT_QUERY_BASE_CONTROLLER_PATH + "/generate-custom")
-				.param("id", "1")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(objectMapper.writeValueAsString(query)))
 					.andExpect(status().isOk())
@@ -182,7 +189,7 @@ class MiReportUserDefinedControllerTest {
 
 
 		verify(appSecurityComponent, times(1)).getAuthenticatedUser();
-		verify(pmrvMiReportUserDefinedService, times(1)).generateCustomReport(appUser, 1L, query);
+		verify(miReportUserDefinedService, times(1)).generateCustomReport(appUser.getCompetentAuthority(), query);
 	}
 
     @Test
@@ -365,7 +372,7 @@ class MiReportUserDefinedControllerTest {
                 .build();
 
         when(appSecurityComponent.getAuthenticatedUser()).thenReturn(appUser);
-        when(pmrvMiReportUserDefinedService.findById(appUser, id)).thenReturn(dto);
+        when(miReportUserDefinedService.findById(appUser, id)).thenReturn(dto);
 
         mockMvc.perform(MockMvcRequestBuilders.get(MI_REPORT_QUERY_BASE_CONTROLLER_PATH)
                         .param("id", String.valueOf(id))
@@ -374,7 +381,7 @@ class MiReportUserDefinedControllerTest {
                 .andExpect(jsonPath("$.reportName").value("My report"));
 
         verify(appSecurityComponent, times(1)).getAuthenticatedUser();
-        verify(pmrvMiReportUserDefinedService, times(1)).findById(appUser, id);
+        verify(miReportUserDefinedService, times(1)).findById(appUser, id);
     }
 
     @Test
@@ -391,7 +398,7 @@ class MiReportUserDefinedControllerTest {
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isForbidden());
 
-        verifyNoInteractions(pmrvMiReportUserDefinedService);
+        verifyNoInteractions(miReportUserDefinedService);
     }
 
     @Test
@@ -401,7 +408,7 @@ class MiReportUserDefinedControllerTest {
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
 
-        verifyNoInteractions(pmrvMiReportUserDefinedService);
+        verifyNoInteractions(miReportUserDefinedService);
     }
 
     @Test
@@ -416,7 +423,7 @@ class MiReportUserDefinedControllerTest {
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNoContent());
 
-        verify(pmrvMiReportUserDefinedService, times(1)).delete(id, appUser);
+        verify(miReportUserDefinedService, times(1)).delete(id);
     }
 
     @Test
@@ -433,7 +440,7 @@ class MiReportUserDefinedControllerTest {
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isForbidden());
 
-        verifyNoInteractions(pmrvMiReportUserDefinedService);
+        verifyNoInteractions(miReportUserDefinedService);
     }
 
     @Test
@@ -443,7 +450,7 @@ class MiReportUserDefinedControllerTest {
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
 
-        verifyNoInteractions(pmrvMiReportUserDefinedService);
+        verifyNoInteractions(miReportUserDefinedService);
     }
 
     @Test
@@ -468,7 +475,7 @@ class MiReportUserDefinedControllerTest {
                 .andExpect(status().isNoContent());
 
         verify(appSecurityComponent, times(1)).getAuthenticatedUser();
-        verify(pmrvMiReportUserDefinedService, times(1))
+        verify(miReportUserDefinedService, times(1))
                 .update(id, appUser, miReportUserDefinedDTO);
     }
 
@@ -495,7 +502,7 @@ class MiReportUserDefinedControllerTest {
                         .content(objectMapper.writeValueAsString(miReportUserDefinedDTO)))
                 .andExpect(status().isForbidden());
 
-        verifyNoInteractions(pmrvMiReportUserDefinedService);
+        verifyNoInteractions(miReportUserDefinedService);
     }
 
     @Test
@@ -514,7 +521,7 @@ class MiReportUserDefinedControllerTest {
                         .content(objectMapper.writeValueAsString(miReportUserDefinedDTO)))
                 .andExpect(status().isBadRequest());
 
-        verifyNoInteractions(pmrvMiReportUserDefinedService);
+        verifyNoInteractions(miReportUserDefinedService);
     }
 
     @Test
@@ -597,7 +604,7 @@ class MiReportUserDefinedControllerTest {
                 .andExpect(status().isNoContent());
 
         verify(appSecurityComponent, times(1)).getAuthenticatedUser();
-        verify(pmrvMiReportUserDefinedService, times(1)).addFavourite(appUser, miReportId);
+        verify(miReportUserDefinedFavouriteService, times(1)).addFavourite(appUser, miReportId);
     }
 
     @Test
@@ -614,7 +621,7 @@ class MiReportUserDefinedControllerTest {
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isForbidden());
 
-        verifyNoInteractions(pmrvMiReportUserDefinedService);
+        verifyNoInteractions(miReportUserDefinedFavouriteService);
     }
 
     @Test
@@ -623,7 +630,7 @@ class MiReportUserDefinedControllerTest {
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
 
-        verifyNoInteractions(pmrvMiReportUserDefinedService);
+        verifyNoInteractions(miReportUserDefinedFavouriteService);
     }
 
     @Test
@@ -639,7 +646,7 @@ class MiReportUserDefinedControllerTest {
                 .andExpect(status().isNoContent());
 
         verify(appSecurityComponent, times(1)).getAuthenticatedUser();
-        verify(pmrvMiReportUserDefinedService, times(1)).removeFavourite(appUser, miReportId);
+        verify(miReportUserDefinedFavouriteService, times(1)).removeFavourite(appUser, miReportId);
     }
 
     @Test
@@ -656,7 +663,7 @@ class MiReportUserDefinedControllerTest {
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isForbidden());
 
-        verifyNoInteractions(pmrvMiReportUserDefinedService);
+        verifyNoInteractions(miReportUserDefinedFavouriteService);
     }
 
     @Test
@@ -665,7 +672,7 @@ class MiReportUserDefinedControllerTest {
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
 
-        verifyNoInteractions(pmrvMiReportUserDefinedService);
+        verifyNoInteractions(miReportUserDefinedFavouriteService);
     }
 
     @Test
@@ -679,7 +686,7 @@ class MiReportUserDefinedControllerTest {
                 .build();
 
         when(appSecurityComponent.getAuthenticatedUser()).thenReturn(appUser);
-        when(pmrvMiReportUserDefinedService.previewCustomReport(appUser, null, query)).thenReturn(result);
+        when(miReportUserDefinedService.previewCustomReport(CompetentAuthorityEnum.ENGLAND, query)).thenReturn(result);
 
         mockMvc.perform(MockMvcRequestBuilders.post(MI_REPORT_QUERY_BASE_CONTROLLER_PATH + "/preview")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -688,7 +695,7 @@ class MiReportUserDefinedControllerTest {
                 .andExpect(jsonPath("$.columnNames[0]").value("col1"));
 
         verify(appSecurityComponent, times(1)).getAuthenticatedUser();
-        verify(pmrvMiReportUserDefinedService, times(1)).previewCustomReport(appUser, null, query);
+        verify(miReportUserDefinedService, times(1)).previewCustomReport(appUser.getCompetentAuthority(), query);
     }
 
     @Test
@@ -706,7 +713,7 @@ class MiReportUserDefinedControllerTest {
                         .content(objectMapper.writeValueAsString(query)))
                 .andExpect(status().isForbidden());
 
-        verifyNoInteractions(pmrvMiReportUserDefinedService);
+        verifyNoInteractions(miReportUserDefinedService);
     }
 
     @Test

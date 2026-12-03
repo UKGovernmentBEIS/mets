@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 
 import { createPhysicalPartsListForm } from '@permit-application/mmp-methods/mmp-methods';
-import { mockDigitizedPlanDetails, mockMethodTask } from '@permit-application/mmp-sub-installations/testing/mock';
+import { mockDigitizedPlanDetails } from '@permit-application/mmp-sub-installations/testing/mock';
 import { PermitApplicationState } from '@permit-application/store/permit-application.state';
 import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
 import { mockStateBuild } from '@permit-application/testing/mock-state';
@@ -18,7 +18,6 @@ describe('MethodsSummaryTemplateComponent', () => {
   let fixture: ComponentFixture<MethodsSummaryTemplateComponent>;
   let store: PermitApplicationStore<PermitApplicationState>;
   let page: Page;
-  const methodTask = mockMethodTask;
 
   const state = mockStateBuild(
     {
@@ -78,7 +77,6 @@ describe('MethodsSummaryTemplateComponent', () => {
     component.hasTwoOrMoreSubInstallationsCompleted = true;
     component.form = createPhysicalPartsListForm(state);
     component.isEditable = true;
-    fixture.componentInstance.methodTask = methodTask;
     page = new Page(fixture);
     fixture.detectChanges();
   });

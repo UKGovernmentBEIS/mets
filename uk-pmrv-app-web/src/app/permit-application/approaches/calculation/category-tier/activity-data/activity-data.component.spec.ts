@@ -1,25 +1,25 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
-
-import { ApproachTaskPipe } from '@permit-application/approaches/approach-task.pipe';
-import { FindSourceStreamPipe } from '@permit-application/shared/pipes/find-source-stream.pipe';
-import { MeasurementDevicesTypePipe } from '@permit-application/shared/pipes/measurement-devices-type.pipe';
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 
 import { CalculationOfCO2MonitoringApproach, TasksService } from 'pmrv-api';
 
 import { ActivatedRouteStub, BasePage, mockClass } from '../../../../../../testing';
 import { PermitIssuanceStore } from '../../../../../permit-issuance/store/permit-issuance.store';
+import { SharedModule } from '../../../../../shared/shared.module';
+import { PermitApplicationState } from '../../../../store/permit-application.state';
+import { PermitApplicationStore } from '../../../../store/permit-application.store';
 import { mockPermitApplyPayload } from '../../../../testing/mock-permit-apply-action';
 import { mockPostBuild, mockStateBuild } from '../../../../testing/mock-state';
-import { PermitCalculationActivityDataComponent } from './activity-data.component';
+import { CalculationModule } from '../../calculation.module';
+import { ActivityDataComponent } from './activity-data.component';
 
 describe('ActivityDataComponent', () => {
   let store: PermitApplicationStore<PermitApplicationState>;
-  let component: PermitCalculationActivityDataComponent;
-  let fixture: ComponentFixture<PermitCalculationActivityDataComponent>;
+  let component: ActivityDataComponent;
+  let fixture: ComponentFixture<ActivityDataComponent>;
   let page: Page;
   let router: Router;
   const tasksService = mockClass(TasksService);
@@ -31,7 +31,7 @@ describe('ActivityDataComponent', () => {
     mockPermitApplyPayload.permit.monitoringApproaches.CALCULATION_CO2 as CalculationOfCO2MonitoringApproach
   ).sourceStreamCategoryAppliedTiers[0].sourceStreamCategory;
 
-  class Page extends BasePage<PermitCalculationActivityDataComponent> {
+  class Page extends BasePage<ActivityDataComponent> {
     get paragraphs() {
       return this.queryAll<HTMLParagraphElement>('p');
     }
@@ -52,8 +52,16 @@ describe('ActivityDataComponent', () => {
       return this.queryAll<HTMLInputElement>('input[name$="tier"]');
     }
 
-    get isHighestTierRequiredOptions() {
-      return this.queryAll<HTMLInputElement>('input[name$="isHighestRequiredTier"]');
+    get isHighestTierRequiredT1Options() {
+      return this.queryAll<HTMLInputElement>('input[name$="isHighestRequiredTierT1"]');
+    }
+
+    get isHighestTierRequiredT2Options() {
+      return this.queryAll<HTMLInputElement>('input[name$="isHighestRequiredTierT2"]');
+    }
+
+    get isHighestTierRequiredT3Options() {
+      return this.queryAll<HTMLInputElement>('input[name$="isHighestRequiredTierT3"]');
     }
 
     get continueButton() {
@@ -72,7 +80,7 @@ describe('ActivityDataComponent', () => {
   }
 
   const createComponent = () => {
-    fixture = TestBed.createComponent(PermitCalculationActivityDataComponent);
+    fixture = TestBed.createComponent(ActivityDataComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
     router = TestBed.inject(Router);
@@ -82,11 +90,8 @@ describe('ActivityDataComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PermitCalculationActivityDataComponent],
+      imports: [CalculationModule, RouterTestingModule, SharedModule],
       providers: [
-        ApproachTaskPipe,
-        FindSourceStreamPipe,
-        MeasurementDevicesTypePipe,
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
         {
@@ -211,11 +216,11 @@ describe('ActivityDataComponent', () => {
           },
           {
             ...store.getState().permitSectionsCompleted,
-            CALCULATION_CO2_Activity_Data: [true],
+            CALCULATION_CO2_Activity_Data: [false],
           },
         ),
       );
-      expect(navigateSpy).toHaveBeenCalledWith(['../'], { relativeTo: route });
+      expect(navigateSpy).toHaveBeenCalledWith(['justification'], { relativeTo: route });
     });
   });
 
@@ -266,7 +271,9 @@ describe('ActivityDataComponent', () => {
       expect(page.tierRadios[1].checked).toBeFalsy();
       expect(page.tierRadios[2].checked).toBeFalsy();
       expect(page.tierRadios[3].checked).toBeFalsy();
-      expect(page.isHighestTierRequiredOptions.length).toEqual(0);
+      expect(page.isHighestTierRequiredT1Options[0].checked).toBeFalsy();
+      expect(page.isHighestTierRequiredT2Options[1].checked).toBeFalsy();
+      expect(page.isHighestTierRequiredT3Options[0].checked).toBeFalsy();
     });
 
     it('should submit a valid form and navigate correctly', () => {
@@ -285,8 +292,8 @@ describe('ActivityDataComponent', () => {
       expect(page.errorSummary).toBeTruthy();
       expect(page.errorSummaryErrorList).toEqual(['Select yes or no']);
 
-      expect(page.isHighestTierRequiredOptions.length).toEqual(2);
-      page.isHighestTierRequiredOptions[0].click();
+      expect(page.isHighestTierRequiredT1Options.length).toEqual(2);
+      page.isHighestTierRequiredT3Options[0].click();
       page.continueButton.click();
       fixture.detectChanges();
 
@@ -316,11 +323,11 @@ describe('ActivityDataComponent', () => {
           },
           {
             ...store.getState().permitSectionsCompleted,
-            CALCULATION_CO2_Activity_Data: [true],
+            CALCULATION_CO2_Activity_Data: [false],
           },
         ),
       );
-      expect(navigateSpy).toHaveBeenCalledWith(['../'], { relativeTo: route });
+      expect(navigateSpy).toHaveBeenCalledWith(['justification'], { relativeTo: route });
     });
   });
 });

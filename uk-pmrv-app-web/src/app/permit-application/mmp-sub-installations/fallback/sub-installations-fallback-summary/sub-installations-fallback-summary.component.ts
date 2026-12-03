@@ -7,19 +7,15 @@ import { PendingRequestService } from '@core/guards/pending-request.service';
 import { PendingRequest } from '@core/interfaces/pending-request.interface';
 import { isFallbackApproach } from '@permit-application/mmp-sub-installations/mmp-sub-installations-status';
 import { ProductBenchmarkComponent } from '@permit-application/shared/product-benchmark/product-benchmark.component';
-import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
 import { reviewRequestTaskTypes } from '@permit-application/shared/utils/permit';
 import { PermitApplicationState } from '@permit-application/store/permit-application.state';
 import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
-import { SharedModule } from '@shared/shared.module';
 
 import { SubInstallation } from 'pmrv-api';
 
-import { SubInstallationsFallbackSummaryTemplateComponent } from './sub-installations-fallback-summary-template/sub-installations-fallback-summary-template.component';
-
 @Component({
   selector: 'app-sub-installations-fallback-summary',
-  imports: [SharedModule, SharedPermitModule, SubInstallationsFallbackSummaryTemplateComponent],
+  standalone: false,
   templateUrl: './sub-installations-fallback-summary.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -68,7 +64,6 @@ export class SubInstallationsFallbackSummaryComponent extends ProductBenchmarkCo
     combineLatest([this.store, this.route.paramMap, this.route.data])
       .pipe(
         first(),
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         switchMap(([state, paramMap, data]) => {
           const digitizedPlan = state.permit?.monitoringMethodologyPlans?.digitizedPlan;
           const subInstallations = digitizedPlan && digitizedPlan?.subInstallations;
@@ -86,6 +81,7 @@ export class SubInstallationsFallbackSummaryComponent extends ProductBenchmarkCo
               : state.permitSectionsCompleted?.['MMP_SUB_INSTALLATION_Fallback_Approach']
                 ? [...state.permitSectionsCompleted['MMP_SUB_INSTALLATION_Fallback_Approach'], true]
                 : [true],
+            data.permitTask,
           );
         }),
       )

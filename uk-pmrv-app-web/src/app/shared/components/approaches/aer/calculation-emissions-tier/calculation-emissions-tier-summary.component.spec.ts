@@ -277,7 +277,7 @@ describe('CalculationEmissionsTierSummaryComponent', () => {
       ['Date range for this entry', ['the whole year', 'Change']],
       [
         'Are the emissions from this source stream exported to, or received from another installation?',
-        ['No', 'Change  are the emissions from this source stream exported to, or received from another installation?'],
+        ['No', 'Change'],
       ],
       ['Calculation method', ['Use regional data for natural gas', 'Change']],
       ['Local delivery zone', ['South east', 'Change']],

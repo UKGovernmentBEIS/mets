@@ -8,10 +8,7 @@ import {
   model,
   TemplateRef,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
-import { LinkDirective } from '../../directives';
-import { SummaryListRowActionsDirective } from '../directives';
 import { SummaryListColumnDirective } from '../directives/summary-list-column.directive';
 import { SummaryListRowDirective } from '../directives/summary-list-row.directive';
 import { SummaryListRowKeyDirective } from '../directives/summary-list-row-key.directive';
@@ -20,15 +17,7 @@ import { SummaryItem } from './summary-list.interface';
 
 @Component({
   selector: 'dl[govuk-summary-list]',
-  imports: [
-    SummaryListRowDirective,
-    SummaryListRowKeyDirective,
-    NgTemplateOutlet,
-    SummaryListRowValueDirective,
-    SummaryListRowActionsDirective,
-    LinkDirective,
-    RouterLink,
-  ],
+  imports: [SummaryListRowDirective, SummaryListRowKeyDirective, NgTemplateOutlet, SummaryListRowValueDirective],
   templateUrl: './summary-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -55,9 +44,5 @@ export class SummaryListComponent {
 
   get govukSummaryListNoBorderClass(): boolean {
     return !this.hasBorders();
-  }
-
-  toLowercase(text: string) {
-    return text.toLowerCase();
   }
 }

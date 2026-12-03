@@ -57,8 +57,8 @@ describe('SubmittedComponent', () => {
     expect(page.heading).toEqual('Quarterly data report submitted to regulator');
     expect(page.sections.map((el) => el.textContent.trim())).toEqual([
       'Will you provide a quarterly data report for  undefined Yes',
-      'Completed quarterly reportNot provided',
-      'Supporting dataNot provided',
+      'Completed quarterly report',
+      'Supporting data',
       'Notes Some notes',
     ]);
   });

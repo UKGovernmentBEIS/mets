@@ -61,7 +61,7 @@ describe('PermanentCessationDetailsSummaryTemplateComponent', () => {
       'Description',
       'Change  cessation of regulated activities description',
       'Supporting documents',
-      '100.png200.png',
+      '100.png  200.png',
       'Change supporting documents',
       'Date of cessation',
       '18 Mar 2025',

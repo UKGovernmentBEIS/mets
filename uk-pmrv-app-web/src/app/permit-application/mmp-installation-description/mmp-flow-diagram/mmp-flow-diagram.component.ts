@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -7,38 +7,34 @@ import { combineLatest, first, map, Observable, startWith, switchMap } from 'rxj
 import { PendingRequestService } from '@core/guards/pending-request.service';
 import { PendingRequest } from '@core/interfaces/pending-request.interface';
 import { PERMIT_TASK_FORM } from '@permit-application/shared/permit-task-form.token';
-import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
-import { getPermitWizardStep } from '@permit-application/shared/utils';
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
-import { SharedModule } from '@shared/shared.module';
+import { PermitApplicationState } from '@permit-application/store/permit-application.state';
+import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
 
 import { MmpFlowDiagramProvider } from './mmp-flow-diagram-form.provider';
 
 @Component({
-  selector: 'app-permit-mmp-flow-diagram',
-  imports: [SharedModule, SharedPermitModule],
+  selector: 'app-mmp-flow-diagram',
+  standalone: false,
   templateUrl: './mmp-flow-diagram.component.html',
   providers: [MmpFlowDiagramProvider],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PermitMmpFlowDiagramComponent implements PendingRequest {
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
-  readonly store = inject(PermitApplicationStore<PermitApplicationState>);
-  readonly pendingRequest = inject(PendingRequestService);
-  readonly form = inject<UntypedFormGroup>(PERMIT_TASK_FORM);
-
-  private readonly changing = this.router.currentNavigation()?.extras?.state?.changing;
-
+export class MmpFlowDiagramComponent implements PendingRequest {
   readonly isFileUploaded$: Observable<boolean> = this.form.get('flowDiagrams').valueChanges.pipe(
     startWith(this.form.get('flowDiagrams').value),
     map((value) => value?.length > 0),
   );
   permitTask$ = this.route.data.pipe(map((x) => x?.permitTask));
 
-  onContinue(): void {
-    const { next } = getPermitWizardStep('mmp-installation-description', 'upload-file', this.changing);
+  constructor(
+    @Inject(PERMIT_TASK_FORM) readonly form: UntypedFormGroup,
+    readonly store: PermitApplicationStore<PermitApplicationState>,
+    readonly pendingRequest: PendingRequestService,
+    private readonly route: ActivatedRoute,
+    private readonly router: Router,
+  ) {}
 
+  onContinue(): void {
     combineLatest([this.permitTask$, this.store])
       .pipe(
         first(),
@@ -56,7 +52,7 @@ export class PermitMmpFlowDiagramComponent implements PendingRequest {
                   },
                 },
               },
-              true,
+              false,
               'mmpInstallationDescription',
             )
             .pipe(this.pendingRequest.trackRequest()),
@@ -70,7 +66,7 @@ export class PermitMmpFlowDiagramComponent implements PendingRequest {
             ...this.form.value.flowDiagrams?.reduce((result, item) => ({ ...result, [item.uuid]: item.file.name }), {}),
           },
         });
-        this.router.navigate([next], { relativeTo: this.route });
+        this.router.navigate(['../connections'], { relativeTo: this.route });
       });
   }
 

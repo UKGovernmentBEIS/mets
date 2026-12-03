@@ -1,36 +1,27 @@
-import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input, OnInit } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 
 import { combineLatest, first, map, takeUntil, tap } from 'rxjs';
 
 import { BreadcrumbItem } from '@core/navigation/breadcrumbs';
 import { DestroySubject } from '@core/services/destroy-subject.service';
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 import { BreadcrumbService } from '@shared/breadcrumbs/breadcrumb.service';
 import { UrlRequestType } from '@shared/types/url-request-type';
 
-import { LinkDirective, NotificationBannerComponent } from 'govuk-components';
-
-import { isVariationRegulatorLedRequestTask, reviewRequestTaskTypes } from '../utils/permit';
+import { PermitApplicationState } from '../../store/permit-application.state';
+import { PermitApplicationStore } from '../../store/permit-application.store';
+import { isVariationRegulatorLedRequestTask } from '../utils/permit';
 
 @Component({
   selector: 'app-permit-task',
-  imports: [NotificationBannerComponent, RouterLink, AsyncPipe, LinkDirective],
+  standalone: false,
   template: `
     <div class="govuk-grid-row">
       <div class="govuk-grid-column-full">
-        @if (notification()) {
-          <govuk-notification-banner type="success">
-            <h1 class="govuk-notification-banner__heading">Details updated</h1>
-          </govuk-notification-banner>
-        }
+        <govuk-notification-banner *ngIf="notification" type="success">
+          <h1 class="govuk-notification-banner__heading">Details updated</h1>
+        </govuk-notification-banner>
         <ng-content></ng-content>
-        @if (!breadcrumb() && !reviewGroupTitle() && !reviewGroupUrl()) {
-          <a govukLink [routerLink]="returnLink()">
-            Return to: {{ !!returnLinkSubtext() ? returnLinkSubtext() : (returnLinkText$ | async) }}
-          </a>
-        }
       </div>
     </div>
   `,
@@ -38,45 +29,19 @@ import { isVariationRegulatorLedRequestTask, reviewRequestTaskTypes } from '../u
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PermitTaskComponent implements OnInit {
-  private readonly route = inject(ActivatedRoute);
-  private readonly destroy$ = inject(DestroySubject);
-  private readonly breadcrumbService = inject(BreadcrumbService);
-  private readonly store = inject(PermitApplicationStore<PermitApplicationState>);
-
-  readonly notification = input<any>();
-  readonly breadcrumb = input<BreadcrumbItem[] | true>();
-  readonly reviewGroupTitle = input<any>();
-  readonly reviewGroupUrl = input<any>();
-  readonly returnLink = input('../');
-  readonly returnLinkSubtext = input<string>(null);
-
-  private parentLinkText(state: PermitApplicationState) {
-    const isReview = reviewRequestTaskTypes.includes(state.requestTaskType);
-
-    switch (state.requestType) {
-      case 'PERMIT_VARIATION':
-        return state.requestTaskType === 'PERMIT_VARIATION_REGULATOR_LED_APPLICATION_SUBMIT'
-          ? 'Make a change to the permit'
-          : isReview
-            ? 'Variation determination'
-            : 'Apply for a permit variation';
-
-      case 'PERMIT_TRANSFER_B':
-        return isReview ? 'Transfer determination' : 'Transfer application';
-
-      default:
-        switch (state.requestTaskType) {
-          case 'PERMIT_ISSUANCE_APPLICATION_AMENDS_SUBMIT':
-            return 'Amend your permit application';
-
-          default:
-            return isReview ? 'Permit determination' : 'Apply for a permit';
-        }
-    }
-  }
+  @Input() notification: any;
+  @Input() breadcrumb: BreadcrumbItem[] | true;
+  @Input() reviewGroupTitle: any;
+  @Input() reviewGroupUrl: any;
 
   relatedContentView: boolean;
-  returnLinkText$ = this.store.pipe(map((state) => this.parentLinkText(state)));
+
+  constructor(
+    private readonly route: ActivatedRoute,
+    private readonly destroy$: DestroySubject,
+    private readonly breadcrumbService: BreadcrumbService,
+    private readonly store: PermitApplicationStore<PermitApplicationState>,
+  ) {}
 
   ngOnInit(): void {
     this.store
@@ -88,7 +53,7 @@ export class PermitTaskComponent implements OnInit {
       )
       .subscribe();
 
-    if (this.breadcrumb()) {
+    if (this.breadcrumb) {
       combineLatest([this.route.paramMap, this.store])
         .pipe(takeUntil(this.destroy$))
         .subscribe(([paramMap, state]) => {
@@ -101,7 +66,7 @@ export class PermitTaskComponent implements OnInit {
             text: '',
           };
 
-          let reviewGroupBreadcrumb: Array<any> = [];
+          let reviewGroupBreadcrumb = [];
 
           let taskUrlApproach = false; //whether we follow the new task url approach (i.e. tasks/{task_id}/{flow}) or the old one (i.e. permit-application/{task_id}/)
 
@@ -125,11 +90,11 @@ export class PermitTaskComponent implements OnInit {
                   link: [...permitApplicationTaskLink, 'review'],
                   text: this.reviewTypeText(),
                 };
-                if (this.reviewGroupTitle()) {
+                if (this.reviewGroupTitle) {
                   reviewGroupBreadcrumb = [
                     {
-                      text: this.reviewGroupTitle(),
-                      link: [...firstBreadcrumb.link, this.reviewGroupUrl()],
+                      text: this.reviewGroupTitle,
+                      link: [...firstBreadcrumb.link, this.reviewGroupUrl],
                     },
                   ];
                 }
@@ -179,11 +144,11 @@ export class PermitTaskComponent implements OnInit {
                 firstBreadcrumb.text = this.reviewTypeText();
                 if (state.userViewRole === 'REGULATOR') {
                   firstBreadcrumb.link = [...permitApplicationActionLink, 'review'];
-                  if (this.reviewGroupTitle()) {
+                  if (this.reviewGroupTitle) {
                     reviewGroupBreadcrumb = [
                       {
-                        text: this.reviewGroupTitle(),
-                        link: [...firstBreadcrumb.link, this.reviewGroupUrl()],
+                        text: this.reviewGroupTitle,
+                        link: [...firstBreadcrumb.link, this.reviewGroupUrl],
                       },
                     ];
                   }
@@ -207,8 +172,8 @@ export class PermitTaskComponent implements OnInit {
           this.breadcrumbService.show([
             dashboardBreadcrumb,
             firstBreadcrumb,
-            ...(Array.isArray(this.breadcrumb())
-              ? (this.breadcrumb() as BreadcrumbItem[]).reduce(
+            ...(Array.isArray(this.breadcrumb)
+              ? this.breadcrumb.reduce(
                   (result, item, index) => [
                     ...result,
                     {

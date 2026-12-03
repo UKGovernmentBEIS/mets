@@ -20,7 +20,6 @@ export interface PermitRouteData {
   taskKey?: string;
   groupKey?: PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group'] | AboutVariationGroupKey;
   breadcrumb?: RouteBreadcrumb;
-  hideBreadcrumb?: boolean;
   backlink?: RouteBacklink;
-  categoryTierStatusKey?: string;
+  hideBreadcrumb?: boolean;
 }

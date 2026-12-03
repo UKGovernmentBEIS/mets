@@ -27,7 +27,7 @@ export class MonitoringMethodologyPlanGuard {
                 this.router.parseUrl(state.url.concat('/summary'))) ||
               monitoringMethodologyPlans?.exist === undefined ||
               ((monitoringMethodologyPlans?.exist === true || monitoringMethodologyPlans?.exist === false) &&
-                this.router.parseUrl(state.url.concat('/summary')))
+                this.router.parseUrl(state.url.concat('/answers')))
             );
           } else {
             return (
@@ -37,7 +37,7 @@ export class MonitoringMethodologyPlanGuard {
               (monitoringMethodologyPlans?.exist === true && !monitoringMethodologyPlans?.plans) ||
               (monitoringMethodologyPlans?.exist === true &&
                 monitoringMethodologyPlans?.plans.length &&
-                this.router.parseUrl(state.url.concat('/summary'))) ||
+                this.router.parseUrl(state.url.concat('/answers'))) ||
               (monitoringMethodologyPlans?.exist === false && this.router.parseUrl(state.url.concat('/answers')))
             );
           }

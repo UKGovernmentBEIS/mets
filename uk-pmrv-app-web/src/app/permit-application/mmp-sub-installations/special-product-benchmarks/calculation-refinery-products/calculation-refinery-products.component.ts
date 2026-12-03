@@ -7,13 +7,10 @@ import { combineLatest, first, map, Observable, startWith, switchMap } from 'rxj
 import { PendingRequestService } from '@core/guards/pending-request.service';
 import { PendingRequest } from '@core/interfaces/pending-request.interface';
 import { isProductBenchmark } from '@permit-application/mmp-sub-installations/mmp-sub-installations-status';
-import { IncludeAnswerDetailsComponent } from '@permit-application/mmp-sub-installations/shared/include-answer-details.component';
 import { PERMIT_TASK_FORM } from '@permit-application/shared/permit-task-form.token';
 import { ProductBenchmarkComponent } from '@permit-application/shared/product-benchmark/product-benchmark.component';
-import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
 import { PermitApplicationState } from '@permit-application/store/permit-application.state';
 import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
-import { SharedModule } from '@shared/shared.module';
 import { atLeastOneRequiredValidator } from '@shared/utils/validators';
 import { WizardStepComponent } from '@shared/wizard/wizard-step.component';
 
@@ -26,7 +23,7 @@ import {
 
 @Component({
   selector: 'app-calculation-refinery-products',
-  imports: [SharedModule, SharedPermitModule, IncludeAnswerDetailsComponent],
+  standalone: false,
   templateUrl: './calculation-refinery-products.component.html',
   styleUrl: './calculation-refinery-products.component.scss',
   providers: [refineryProductsFormFactory],

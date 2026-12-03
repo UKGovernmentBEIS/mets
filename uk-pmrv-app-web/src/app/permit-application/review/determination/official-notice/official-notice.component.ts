@@ -15,7 +15,7 @@ import { officialNoticeFormProvider } from './official-notice-form.provider';
   selector: 'app-official-notice',
   standalone: false,
   template: `
-    <app-permit-task returnLink="../..">
+    <app-permit-task>
       <app-wizard-step
         (formSubmit)="onContinue()"
         [formGroup]="form"
@@ -29,6 +29,8 @@ import { officialNoticeFormProvider } from './official-notice-form.provider';
 
         <div formControlName="officialNotice" govuk-textarea [maxLength]="10000"></div>
       </app-wizard-step>
+
+      <a govukLink routerLink="../..">Return to: {{ determinationHeader }}</a>
     </app-permit-task>
   `,
   providers: [officialNoticeFormProvider],

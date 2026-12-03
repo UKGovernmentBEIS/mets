@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 
 import { mockClass } from '../../../../testing';
+import { MeasurementDevicesTypePipe } from '../../measurement-devices/measurement-devices-summary/measurement-devices-type.pipe';
 import { mockPermitApplyPayload } from '../../testing/mock-permit-apply-action';
 import { MeasurementDeviceOrMethodNamePipe } from './measurement-devices-or-methods-name.pipe';
-import { MeasurementDevicesTypePipe } from './measurement-devices-type.pipe';
 
 describe('MeasurementDeviceOrMethodNamePipe', () => {
   let pipe: MeasurementDeviceOrMethodNamePipe;

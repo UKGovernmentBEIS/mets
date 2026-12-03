@@ -170,7 +170,6 @@ describe('FuelInputFlowsComponent', () => {
           },
           {
             ...mockState.permitSectionsCompleted,
-            MMP_ENERGY_FLOWS: [false],
             monitoringMethodologyPlans: [true],
             mmpEnergyFlows: [false],
           },
@@ -180,7 +179,6 @@ describe('FuelInputFlowsComponent', () => {
       expect(navigateSpy).toHaveBeenCalledTimes(1);
       expect(navigateSpy).toHaveBeenCalledWith(['./measurable-heat-flows'], {
         relativeTo: activatedRoute,
-        state: { notification: true },
       });
     });
   });

@@ -2,12 +2,14 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 import { iif, Observable } from 'rxjs';
 
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
-
 import { PermitMonitoringApproachSection } from 'pmrv-api';
+
+import { PermitApplicationState } from '../store/permit-application.state';
+import { PermitApplicationStore } from '../store/permit-application.store';
 
 @Pipe({
   name: 'monitoringApproachTask',
+  standalone: false,
 })
 export class ApproachTaskPipe implements PipeTransform {
   constructor(private readonly store: PermitApplicationStore<PermitApplicationState>) {}

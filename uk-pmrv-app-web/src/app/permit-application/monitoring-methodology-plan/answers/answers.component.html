@@ -1,35 +1,17 @@
-@let vm = this.vm();
-
-<app-permit-task returnLink="../../" [notification]="vm.notification">
-  <app-page-heading caption="Monitoring methodology plan">
-    Confirm whether free allocation status applies
-  </app-page-heading>
-  <div class="govuk-body">
-    <p>
-      A monitoring methodology plan is required for installations classified as 'Free Allocation’ installations under
-      the Greenhouse Gas Emissions Trading Scheme Order 2020.
-    </p>
-    <p>
-      The operator must monitor the installation's activity level according to the Free Allocation Regulation (FAR) and
-      provide a monitoring methodology plan, including written procedures, as specified in Article 8(3) of the FAR.
-    </p>
+<app-permit-task
+  reviewGroupTitle="Monitoring methodology"
+  reviewGroupUrl="monitoring-methodology-plan"
+  [breadcrumb]="true"
+>
+  <app-page-heading caption="Monitoring methodology plan">Check your answers</app-page-heading>
+  <app-monitoring-methodology-summary-details [isPreview]="false"></app-monitoring-methodology-summary-details>
+  <div class="govuk-button-group">
+    <button appPendingButton govukButton type="button" (click)="confirm()" *ngIf="(store.isEditable$ | async) === true">
+      Confirm and complete
+    </button>
   </div>
-  <app-monitoring-methodology-summary-details
-    [isEditable]="vm.isEditable"
-    [monitoringMethodologyPlans]="vm.monitoringMethodologyPlans"
-    [originalMonitoringMethodologyPlans]="
-      vm.originalMonitoringMethodologyPlans
-    "></app-monitoring-methodology-summary-details>
-
-  @if (vm.isReviewTask) {
-    <app-review-group-decision-container
-      [canEdit]="vm.isEditable"
-      [groupKey]="vm.groupKey"></app-review-group-decision-container>
-  } @else {
-    @if (vm.isEditable && !vm.isSubtaskCompleted) {
-      <div class="govuk-button-group">
-        <button appPendingButton govukButton type="button" (click)="confirm()">Confirm and complete</button>
-      </div>
-    }
-  }
+  <app-list-return-link
+    reviewGroupTitle="Monitoring Methodology Plan"
+    reviewGroupUrl="monitoring-methodology-plan"
+  ></app-list-return-link>
 </app-permit-task>

@@ -1,8 +1,9 @@
+import { HttpClientModule } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom, of } from 'rxjs';
 
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 import { CategoryTypeNamePipe } from '@shared/pipes/category-type-name.pipe';
 import { SourceStreamDescriptionPipe } from '@shared/pipes/source-streams-description.pipe';
 import { mockClass } from '@testing';
@@ -10,6 +11,8 @@ import { mockClass } from '@testing';
 import { CalculationOfCO2MonitoringApproach } from 'pmrv-api';
 
 import { PermitIssuanceStore } from '../../../permit-issuance/store/permit-issuance.store';
+import { PermitApplicationState } from '../../store/permit-application.state';
+import { PermitApplicationStore } from '../../store/permit-application.store';
 import { mockState, mockStateBuild } from '../../testing/mock-state';
 import { FindSourceStreamPipe } from './find-source-stream.pipe';
 import { SourceStreamCategoryNamePipe } from './source-stream-category-name.pipe';
@@ -24,7 +27,8 @@ describe('SourceStreamCategoryNamePipe', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SourceStreamCategoryNamePipe],
+      declarations: [SourceStreamCategoryNamePipe],
+      imports: [HttpClientModule, RouterTestingModule],
       providers: [
         { provide: FindSourceStreamPipe, useValue: findSourceStreamPipe },
         { provide: CategoryTypeNamePipe, useValue: categoryTypeNamePipe },

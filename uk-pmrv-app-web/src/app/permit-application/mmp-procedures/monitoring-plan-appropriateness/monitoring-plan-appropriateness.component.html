@@ -1,11 +1,16 @@
-<app-permit-task returnLink="../../">
+<app-permit-task
+  reviewGroupTitle="Monitoring methodology"
+  reviewGroupUrl="monitoring-methodology-plan"
+  [breadcrumb]="true"
+>
   <app-wizard-step
     (formSubmit)="onContinue()"
     [formGroup]="form"
     caption="Monitoring Methodology Plan"
     heading="Monitoring Plan Appropriateness"
     submitText="Continue"
-    [hideSubmit]="(store.isEditable$ | async) === false">
+    [hideSubmit]="(store.isEditable$ | async) === false"
+  >
     <div class="govuk-!-width-two-thirds">
       <p class="govuk-body">
         Provide a reference to the procedure for regular evaluation of the monitoring methodology plan’s appropriateness
@@ -20,4 +25,10 @@
       <app-mmp-procedure-form></app-mmp-procedure-form>
     </div>
   </app-wizard-step>
+
+  <app-list-return-link
+    reviewGroupTitle="Monitoring methodology"
+    reviewGroupUrl="monitoring-methodology-plan"
+    [innerRoute]="true"
+  ></app-list-return-link>
 </app-permit-task>

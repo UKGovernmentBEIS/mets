@@ -1,71 +1,33 @@
-import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, Signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 
-import { PermitTaskComponent } from '@permit-application/shared/permit-task/permit-task.component';
-import { TaskPipe } from '@permit-application/shared/pipes/task.pipe';
-import { getPermitWizardStep } from '@permit-application/shared/utils';
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
-import { PermitVariationState } from '@permit-variation/store/permit-variation.state';
-import { PageHeadingComponent } from '@shared/page-heading/page-heading.component';
-import { SharedModule } from '@shared/shared.module';
+import { map } from 'rxjs';
 
-import { DigitizedMmpInstallationDescription } from 'pmrv-api';
-
-import { ConnectionListSummaryTemplateComponent } from '../summary/connection-list-summary-template/connection-list-summary-template.component';
-
-interface ViewModel {
-  isEditable: boolean;
-  changing: boolean;
-  connections: DigitizedMmpInstallationDescription['connections'];
-  originalConnections: DigitizedMmpInstallationDescription['connections'];
-}
+import { PendingRequestService } from '@core/guards/pending-request.service';
+import { PendingRequest } from '@core/interfaces/pending-request.interface';
+import { SectionComponent } from '@permit-application/shared/section/section.component';
+import { PermitApplicationState } from '@permit-application/store/permit-application.state';
+import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
 
 @Component({
-  selector: 'app-permit-mmp-connections',
-  imports: [
-    SharedModule,
-    RouterLink,
-    ConnectionListSummaryTemplateComponent,
-    PermitTaskComponent,
-    PageHeadingComponent,
-    AsyncPipe,
-    TaskPipe,
-  ],
+  selector: 'app-connections',
+  standalone: false,
   templateUrl: './connections.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PermitMmpConnectionsComponent {
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
-  private readonly store = inject(PermitApplicationStore<PermitApplicationState & PermitVariationState>);
+export class ConnectionsComponent extends SectionComponent implements PendingRequest {
+  permitTask$ = this.route.data.pipe(map((x) => x?.permitTask));
 
-  private readonly state = toSignal(this.store.pipe());
-  private readonly changing = this.router.currentNavigation()?.extras?.state?.changing;
-
-  readonly vm: Signal<ViewModel> = computed(() => {
-    const state = this.state();
-    const isEditable = state.isEditable;
-    const {
-      originalPermitContainer: {
-        permit: {
-          monitoringMethodologyPlans: {
-            digitizedPlan: { installationDescription: { connections: originalConnections } = {} } = {},
-          } = {},
-        } = {},
-      } = {},
-      permit: {
-        monitoringMethodologyPlans: { digitizedPlan: { installationDescription: { connections } = {} } = {} },
-      } = {},
-    } = state;
-
-    return { isEditable, changing: this.changing, connections, originalConnections };
-  });
+  constructor(
+    readonly store: PermitApplicationStore<PermitApplicationState>,
+    readonly pendingRequest: PendingRequestService,
+    readonly route: ActivatedRoute,
+    readonly router: Router,
+  ) {
+    super(store, router, route);
+  }
 
   onSubmit(): void {
-    const { next } = getPermitWizardStep('mmp-installation-description', 'connections', this.changing);
-
-    this.router.navigate([next], { relativeTo: this.route });
+    this.router.navigate(['../summary'], { relativeTo: this.route });
   }
 }

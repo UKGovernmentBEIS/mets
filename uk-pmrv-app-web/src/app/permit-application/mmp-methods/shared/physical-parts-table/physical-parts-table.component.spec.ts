@@ -82,7 +82,7 @@ describe('PhysicalPartsTableComponent', () => {
 
     expect(page.tableValues).toEqual([
       'Test 1',
-      'Adipic acidAmmonia',
+      'Adipic acid  Ammonia',
       '',
       'Remove  physical part',
       'Change  physical part',

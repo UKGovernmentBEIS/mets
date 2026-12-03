@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
@@ -62,7 +63,7 @@ describe('AmendComponent', () => {
     beforeEach(async () => {
       await TestBed.configureTestingModule({
         declarations: [AmendComponent, AmendSummaryTemplateComponent],
-        imports: [SharedModule, SharedPermitModule],
+        imports: [RouterTestingModule, SharedModule, SharedPermitModule],
         providers: [
           { provide: TasksService, useValue: tasksService },
           { provide: ActivatedRoute, useValue: route },
@@ -119,7 +120,7 @@ describe('AmendComponent', () => {
         expect(tasksService.processRequestTaskAction).toHaveBeenCalledTimes(1);
         expect(tasksService.processRequestTaskAction).toHaveBeenCalledWith(mockPostBuild({}, { AMEND_fuels: [true] }));
         expect(navigateSpy).toHaveBeenCalledTimes(1);
-        expect(navigateSpy).toHaveBeenCalledWith(['../../'], { relativeTo: route });
+        expect(navigateSpy).toHaveBeenCalledWith(['../../amend/fuels/summary'], { relativeTo: route });
       });
     });
   });
@@ -131,7 +132,7 @@ describe('AmendComponent', () => {
     beforeEach(async () => {
       await TestBed.configureTestingModule({
         declarations: [AmendComponent, AmendSummaryTemplateComponent],
-        imports: [SharedModule, SharedPermitModule],
+        imports: [RouterTestingModule, SharedModule, SharedPermitModule],
         providers: [
           { provide: TasksService, useValue: tasksService },
           { provide: ActivatedRoute, useValue: route },
@@ -199,7 +200,7 @@ describe('AmendComponent', () => {
         },
       } as RequestTaskActionPayload);
       expect(navigateSpy).toHaveBeenCalledTimes(1);
-      expect(navigateSpy).toHaveBeenCalledWith(['../../'], { relativeTo: route });
+      expect(navigateSpy).toHaveBeenCalledWith(['../../amend/about-variation/summary'], { relativeTo: route });
     });
   });
 });

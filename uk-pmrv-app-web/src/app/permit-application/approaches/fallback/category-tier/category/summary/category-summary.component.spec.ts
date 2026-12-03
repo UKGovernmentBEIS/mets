@@ -9,6 +9,7 @@ import { PermitIssuanceStore } from '../../../../../../permit-issuance/store/per
 import { PermitApplicationState } from '../../../../../store/permit-application.state';
 import { PermitApplicationStore } from '../../../../../store/permit-application.store';
 import { mockState } from '../../../../../testing/mock-state';
+import { FallbackModule } from '../../../fallback.module';
 import { CategorySummaryComponent } from './category-summary.component';
 
 describe('CategorySummaryComponent', () => {
@@ -31,7 +32,7 @@ describe('CategorySummaryComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [FallbackModule, RouterTestingModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
@@ -61,13 +62,9 @@ describe('CategorySummaryComponent', () => {
   it('should display the source stream category summary', () => {
     expect(page.summaryDefinitions).toEqual([
       '13123124 White Spirit & SBP: Major',
-      'Change source stream category',
       'S1 Boiler',
-      'Change emission sources',
       '23.8 tonnes',
-      'Change estimated CO2 emitted',
       'ref1, Ultrasonic meter, Specified uncertainty ±2.0%',
-      'Change  measurement devices Or methods',
     ]);
   });
 

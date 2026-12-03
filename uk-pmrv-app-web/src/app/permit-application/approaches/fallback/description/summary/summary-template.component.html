@@ -1,53 +1,23 @@
-<dl
-  *ngIf="data()?.approachDescription || data()?.justification"
-  govuk-summary-list
-  [hasBorders]="true"
-  [class.summary-list--edge-border]="hasBottomBorder()">
-  <div govukSummaryListRow>
-    <dt govukSummaryListRowKey>Approach description</dt>
-    <dd
-      class="pre-wrap"
-      govukSummaryListRowValue
-      htmlDiff
-      [isSingleToken]="false"
-      [current]="data()?.approachDescription"
-      [previous]="originalData()?.approachDescription"></dd>
-    @if (isEditable()) {
-      <dd govukSummaryListRowActions>
-        <a govukLink [routerLink]="['./description']" hidden-text="approach description" [state]="{ changing: true }">
-          Change
-        </a>
+<ng-container *ngIf="'FALLBACK' | monitoringApproachTask: !showOriginal | async as task">
+  <dl
+    *ngIf="task?.approachDescription || task?.justification"
+    govuk-summary-list
+    [hasBorders]="false"
+    [class.summary-list--edge-border]="hasBottomBorder"
+  >
+    <div govukSummaryListRow>
+      <dt govukSummaryListRowKey>Approach description</dt>
+      <dd class="pre-wrap" govukSummaryListRowValue>{{ task?.approachDescription }}</dd>
+    </div>
+    <div govukSummaryListRow>
+      <dt govukSummaryListRowKey>Justification</dt>
+      <dd class="pre-wrap" govukSummaryListRowValue>{{ task?.justification }}</dd>
+    </div>
+    <div govukSummaryListRow *ngIf="task?.files?.length">
+      <dt govukSummaryListRowKey>Supporting files</dt>
+      <dd govukSummaryListRowValue>
+        <app-summary-download-files [files]="store.getDownloadUrlFiles(task.files)"> </app-summary-download-files>
       </dd>
-    }
-  </div>
-  <div govukSummaryListRow>
-    <dt govukSummaryListRowKey>Justification</dt>
-    <dd
-      class="pre-wrap"
-      govukSummaryListRowValue
-      htmlDiff
-      [isSingleToken]="false"
-      [current]="data()?.justification"
-      [previous]="originalData()?.justification"></dd>
-    @if (isEditable()) {
-      <dd govukSummaryListRowActions>
-        <a govukLink [routerLink]="['./description']" hidden-text="justification" [state]="{ changing: true }">
-          Change
-        </a>
-      </dd>
-    }
-  </div>
-  <div govukSummaryListRow *ngIf="data()?.files?.length || originalData()?.files?.length">
-    <dt govukSummaryListRowKey>Supporting files</dt>
-    <dd govukSummaryListRowValue>
-      <app-summary-download-files
-        [files]="store.getDownloadUrlFiles(data()?.files)"
-        [originalFiles]="store.getDownloadUrlFiles(originalData()?.files)"></app-summary-download-files>
-    </dd>
-    @if (isEditable()) {
-      <dd govukSummaryListRowActions>
-        <a govukLink [routerLink]="['./description']" hidden-text="files" [state]="{ changing: true }">Change</a>
-      </dd>
-    }
-  </div>
-</dl>
+    </div>
+  </dl>
+</ng-container>

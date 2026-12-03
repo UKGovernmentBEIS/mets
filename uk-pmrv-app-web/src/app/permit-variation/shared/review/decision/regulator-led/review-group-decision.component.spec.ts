@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
@@ -29,7 +30,8 @@ describe('ReviewGroupDecisionComponent', () => {
     template: `
       <app-variation-regulator-led-review-group-decision
         [canEdit]="canEdit"
-        [groupKey]="groupKey"></app-variation-regulator-led-review-group-decision>
+        [groupKey]="groupKey"
+        (notification)="reviewDecisionSubmitted($event)"></app-variation-regulator-led-review-group-decision>
     `,
   })
   class TestComponent {
@@ -93,7 +95,7 @@ describe('ReviewGroupDecisionComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedModule, SharedPermitModule],
+      imports: [SharedModule, SharedPermitModule, RouterTestingModule],
       providers: [
         { provide: ActivatedRoute, useValue: {} },
         { provide: TasksService, useValue: tasksService },
@@ -133,6 +135,7 @@ describe('ReviewGroupDecisionComponent', () => {
     });
 
     it('should post an empty decision', () => {
+      const reviewDecisionSubmittedSpy = jest.spyOn(component, 'reviewDecisionSubmitted');
       tasksService.processRequestTaskAction.mockReturnValueOnce(of({}));
 
       page.reviewNotesValue = '';
@@ -140,6 +143,8 @@ describe('ReviewGroupDecisionComponent', () => {
       page.submitFormButton.click();
       fixture.detectChanges();
 
+      expect(reviewDecisionSubmittedSpy).toHaveBeenCalledWith(true);
+      expect(reviewDecisionSubmittedSpy).toHaveBeenCalledTimes(1);
       expect(tasksService.processRequestTaskAction).toHaveBeenCalledTimes(1);
       expect(tasksService.processRequestTaskAction).toHaveBeenCalledWith({
         requestTaskActionType: 'PERMIT_VARIATION_SAVE_REVIEW_GROUP_DECISION_REGULATOR_LED',
@@ -151,12 +156,12 @@ describe('ReviewGroupDecisionComponent', () => {
             notes: '',
             variationScheduleItems: [],
           },
-          reviewSectionsCompleted: { MONITORING_METHODOLOGY_PLAN: true },
         },
       });
     });
 
     it('should submit a valid form and emit the decision', () => {
+      const reviewDecisionSubmittedSpy = jest.spyOn(component, 'reviewDecisionSubmitted');
       tasksService.processRequestTaskAction.mockReturnValueOnce(of({}));
 
       page.reviewNotesValue = 'somenotes';
@@ -169,6 +174,8 @@ describe('ReviewGroupDecisionComponent', () => {
       page.submitFormButton.click();
       fixture.detectChanges();
 
+      expect(reviewDecisionSubmittedSpy).toHaveBeenCalledWith(true);
+      expect(reviewDecisionSubmittedSpy).toHaveBeenCalledTimes(1);
       expect(tasksService.processRequestTaskAction).toHaveBeenCalledTimes(1);
       expect(tasksService.processRequestTaskAction).toHaveBeenCalledWith({
         requestTaskActionType: 'PERMIT_VARIATION_SAVE_REVIEW_GROUP_DECISION_REGULATOR_LED',
@@ -180,7 +187,6 @@ describe('ReviewGroupDecisionComponent', () => {
             notes: 'somenotes',
             variationScheduleItems: ['item0'],
           },
-          reviewSectionsCompleted: { MONITORING_METHODOLOGY_PLAN: true },
         },
       });
     });
@@ -257,6 +263,7 @@ describe('ReviewGroupDecisionComponent', () => {
     it('should submit a valid form and emit the decision', () => {
       component.groupKey = 'ABOUT_VARIATION';
       fixture.detectChanges();
+      const reviewDecisionSubmittedSpy = jest.spyOn(component, 'reviewDecisionSubmitted');
       tasksService.processRequestTaskAction.mockReturnValueOnce(of({}));
 
       page.reviewNotesValue = 'somenotes';
@@ -269,6 +276,8 @@ describe('ReviewGroupDecisionComponent', () => {
       page.submitFormButton.click();
       fixture.detectChanges();
 
+      expect(reviewDecisionSubmittedSpy).toHaveBeenCalledWith(true);
+      expect(reviewDecisionSubmittedSpy).toHaveBeenCalledTimes(1);
       expect(tasksService.processRequestTaskAction).toHaveBeenCalledTimes(1);
       expect(tasksService.processRequestTaskAction).toHaveBeenCalledWith({
         requestTaskActionType: 'PERMIT_VARIATION_SAVE_DETAILS_REVIEW_GROUP_DECISION_REGULATOR_LED',

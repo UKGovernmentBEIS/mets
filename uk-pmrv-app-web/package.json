@@ -24,7 +24,7 @@
     "prebuild:production": "yarn build:govuk-components && yarn build:pmrv-api",
     "build:production": "node --max-old-space-size=8192 node_modules/@angular/cli/bin/ng.js build",
     "generate:barrels:api": "barrelsby -d projects/pmrv-api/src/lib/ -l all -D",
-    "generate:prepare-swagger-file": "node update-swagger-file.js",
+    "generate:prepare-swagger-file": "node.exe update-swagger-file.js",
     "pregenerate:api": "yarn generate:prepare-swagger-file && openapi-generator-cli generate -i ./projects/pmrv-api/src/assets/swagger.yaml -o projects/pmrv-api/src/lib/ -g typescript-angular -c projects/pmrv-api/openapi-config.yaml --global-property supportingFiles=.openapi-generator-ignore",
     "generate:api": "openapi-generator-cli generate -i ./projects/pmrv-api/src/assets/swagger.yaml -o projects/pmrv-api/src/lib/ -g typescript-angular -c projects/pmrv-api/openapi-config.yaml --global-property skipFormModel=false",
     "postgenerate:api": "yarn generate:barrels:api && rimraf projects/pmrv-api/src/lib/.openapi-generator && yarn build:pmrv-api && ng lint --fix && pretty-quick",

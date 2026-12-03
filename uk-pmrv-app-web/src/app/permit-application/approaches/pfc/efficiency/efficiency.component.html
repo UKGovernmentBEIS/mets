@@ -5,18 +5,20 @@
     submitText="Confirm and complete"
     [caption]="'CALCULATION_PFC' | monitoringApproachDescription"
     heading="Collection efficiency for fugitive emissions"
-    [hideSubmit]="(store.isEditable$ | async) === false">
-    <app-permit-procedure-form>
+    [hideSubmit]="(store.isEditable$ | async) === false"
+  >
+    <app-procedure-form>
       <div class="govuk-body">
         <p>
           Provide details about the procedures detailing the methods used to determine the collection efficiency for
           fugitive emissions.
         </p>
       </div>
-    </app-permit-procedure-form>
+    </app-procedure-form>
   </app-wizard-step>
 
   <app-approach-return-link
     [parentTitle]="'CALCULATION_PFC' | monitoringApproachDescription"
-    reviewGroupUrl="pfc"></app-approach-return-link>
+    reviewGroupUrl="pfc"
+  ></app-approach-return-link>
 </app-permit-task>

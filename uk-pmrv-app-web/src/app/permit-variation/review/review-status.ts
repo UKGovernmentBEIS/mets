@@ -7,7 +7,6 @@ import { resolvePermitSectionStatus } from '../../permit-application/shared/util
 import { TaskItemStatus } from '../../shared/task-list/task-list.interface';
 import { PermitVariationState } from '../store/permit-variation.state';
 
-// TODO permit: when the redesign of the permit is completed we have to remove this file
 export function resolveReviewGroupStatusRegulatorLed(
   state: PermitVariationState,
   key: PermitIssuanceSaveReviewGroupDecisionRequestTaskActionPayload['group'],

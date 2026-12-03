@@ -53,10 +53,10 @@ export class AvoidDoubleCountComponent {
             },
           } as DigitizedPlan,
         },
-        true,
+        false,
         'mmpMethods',
       )
       .pipe(this.pendingRequest.trackRequest())
-      .subscribe(() => this.router.navigate(['../summary'], { relativeTo: this.route, state: { notification: true } }));
+      .subscribe(() => this.router.navigate(['../summary'], { relativeTo: this.route }));
   }
 }

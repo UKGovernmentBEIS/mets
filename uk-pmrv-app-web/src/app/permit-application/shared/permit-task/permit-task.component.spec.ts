@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { UserState } from '@core/store/auth';
 import { PermitIssuanceStore } from '@permit-issuance/store/permit-issuance.store';
@@ -41,12 +41,12 @@ describe('PermitTaskComponent', () => {
     `,
   })
   class TestComponent {
-    breadcrumb: any;
+    breadcrumb;
   }
 
   const setStateAndInitiateFixture = (roleType: UserState['roleType']) => {
     const store = TestBed.inject(PermitApplicationStore);
-    store.setState({ ...store.getState(), userViewRole: roleType as any });
+    store.setState({ ...store.getState(), userViewRole: roleType });
 
     fixture = TestBed.createComponent(TestComponent);
     hostComponent = fixture.componentInstance;
@@ -56,14 +56,13 @@ describe('PermitTaskComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedModule, PermitTaskComponent],
-      declarations: [TestComponent, ListReturnLinkComponent],
+      imports: [SharedModule, RouterTestingModule],
+      declarations: [PermitTaskComponent, TestComponent, ListReturnLinkComponent],
       providers: [
         {
           provide: PermitApplicationStore,
           useExisting: PermitIssuanceStore,
         },
-        provideRouter([]),
       ],
     }).compileComponents();
   });
@@ -80,7 +79,7 @@ describe('PermitTaskComponent', () => {
     it('should display all internal links', () => {
       const links = page.links;
 
-      expect(links).toHaveLength(3);
+      expect(links).toHaveLength(2);
       expect(links[0].textContent.trim()).toEqual('Change');
       expect(links[1].textContent.trim()).toEqual('Return to: Apply for a permit');
     });
@@ -108,7 +107,7 @@ describe('PermitTaskComponent', () => {
     it('should display all internal links', () => {
       const links = page.links;
 
-      expect(links).toHaveLength(3);
+      expect(links).toHaveLength(2);
       expect(links[0].textContent.trim()).toEqual('Change');
       expect(links[1].textContent.trim()).toEqual('Return to: Apply for a permit');
     });

@@ -77,7 +77,7 @@ describe('SummaryTemplateComponent', () => {
       '100.png',
       'Change waste qdr report',
       'Supporting data',
-      '100.png200.png',
+      '100.png  200.png',
       'Change supporting files',
       'Notes',
       'Some notes',

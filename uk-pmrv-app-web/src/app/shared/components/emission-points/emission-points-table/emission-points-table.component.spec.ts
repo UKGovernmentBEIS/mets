@@ -2,7 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { PipesModule } from '@shared/pipes/pipes.module';
 import { BasePage } from '@testing';
@@ -68,8 +69,14 @@ describe('EmissionPointsTableComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [TestComponent],
-      imports: [CommonModule, GovukComponentsModule, PipesModule, RouterLink, EmissionPointsTableComponent],
-      providers: [provideRouter([])],
+      imports: [
+        CommonModule,
+        GovukComponentsModule,
+        PipesModule,
+        RouterLink,
+        RouterTestingModule,
+        EmissionPointsTableComponent,
+      ],
     }).compileComponents();
   });
 
@@ -84,8 +91,8 @@ describe('EmissionPointsTableComponent', () => {
 
     expect(page.rows).toEqual([
       [],
-      ['Rerum facere dolore', 'Saepe quis quaerat d', 'ChangeDelete'],
-      ['Quia voluptate conse', 'Dolor at iure est n', 'ChangeDelete'],
+      ['Rerum facere dolore', 'Saepe quis quaerat d', 'Change', 'Delete'],
+      ['Quia voluptate conse', 'Dolor at iure est n', 'Change', 'Delete'],
     ]);
 
     expect(page.changeLinks.length).toBe(2);

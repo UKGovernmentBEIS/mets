@@ -3,31 +3,31 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { of } from 'rxjs';
 
-import { FindSourceStreamPipe } from '@permit-application/shared/pipes/find-source-stream.pipe';
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
-import { CategoryTypeNamePipe } from '@shared/pipes/category-type-name.pipe';
-import { SourceStreamDescriptionPipe } from '@shared/pipes/source-streams-description.pipe';
+import { SharedModule } from '@shared/shared.module';
 import { ActivatedRouteStub, BasePage, mockClass } from '@testing';
 
 import { CalculationOfCO2MonitoringApproach, TasksService } from 'pmrv-api';
 
 import { PermitIssuanceStore } from '../../../../../permit-issuance/store/permit-issuance.store';
+import { PermitApplicationState } from '../../../../store/permit-application.state';
+import { PermitApplicationStore } from '../../../../store/permit-application.store';
 import { mockPostBuild, mockState } from '../../../../testing/mock-state';
-import { PermitCalculationCategoryTierDeleteComponent } from './delete.component';
+import { CalculationModule } from '../../calculation.module';
+import { DeleteComponent } from './delete.component';
 
 describe('DeleteComponent', () => {
   let page: Page;
   let router: Router;
   let store: PermitApplicationStore<PermitApplicationState>;
-  let component: PermitCalculationCategoryTierDeleteComponent;
-  let fixture: ComponentFixture<PermitCalculationCategoryTierDeleteComponent>;
+  let component: DeleteComponent;
+  let fixture: ComponentFixture<DeleteComponent>;
 
   const tasksService = mockClass(TasksService);
   const route = new ActivatedRouteStub({ taskId: '237', index: '0' }, null, {
     taskKey: 'monitoringApproaches.CALCULATION_CO2.sourceStreamCategoryAppliedTiers',
   });
 
-  class Page extends BasePage<PermitCalculationCategoryTierDeleteComponent> {
+  class Page extends BasePage<DeleteComponent> {
     get heading() {
       return this.query<HTMLHeadingElement>('h1');
     }
@@ -38,11 +38,8 @@ describe('DeleteComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PermitCalculationCategoryTierDeleteComponent],
+      imports: [SharedModule, CalculationModule],
       providers: [
-        CategoryTypeNamePipe,
-        FindSourceStreamPipe,
-        SourceStreamDescriptionPipe,
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
         {
@@ -56,7 +53,7 @@ describe('DeleteComponent', () => {
   beforeEach(() => {
     store = TestBed.inject(PermitApplicationStore);
     store.setState(mockState);
-    fixture = TestBed.createComponent(PermitCalculationCategoryTierDeleteComponent);
+    fixture = TestBed.createComponent(DeleteComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
     router = TestBed.inject(Router);

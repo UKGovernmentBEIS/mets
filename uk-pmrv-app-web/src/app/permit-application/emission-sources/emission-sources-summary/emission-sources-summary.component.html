@@ -1,0 +1,15 @@
+<app-permit-task
+  [notification]="notification"
+  [breadcrumb]="true"
+  reviewGroupTitle="Fuels and equipment inventory"
+  reviewGroupUrl="fuels">
+  <app-page-heading caption="Fuels and equipment inventory">Emission sources</app-page-heading>
+
+  <app-summary-header [changeRoute]="(store.isEditable$ | async) === true ? '..' : undefined" class="govuk-heading-m">
+    <span class="govuk-visually-hidden">List of emission sources</span>
+  </app-summary-header>
+
+  <app-emission-source-table [data]="'emissionSources' | task | async" [isEditable]="false"></app-emission-source-table>
+
+  <app-list-return-link reviewGroupTitle="Fuels and equipment inventory" reviewGroupUrl="fuels"></app-list-return-link>
+</app-permit-task>

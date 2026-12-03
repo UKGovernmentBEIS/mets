@@ -106,7 +106,7 @@ describe('ReviewSectionsContainerComponent', () => {
       expect(hostElement.querySelector('app-page-heading h1').textContent).toContain('GHGE permit determination');
     });
 
-    xit('should display section status', () => {
+    it('should display section status', () => {
       expect(hostElement.querySelector('div.status-resolver').textContent.trim()).toEqual('accepted');
     });
 

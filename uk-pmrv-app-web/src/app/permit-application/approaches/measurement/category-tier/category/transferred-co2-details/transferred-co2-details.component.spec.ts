@@ -1,20 +1,23 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
+import { MeasurementModule } from '@permit-application/approaches/measurement/measurement.module';
+import { PermitApplicationState } from '@permit-application/store/permit-application.state';
+import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
 import { mockPostBuild, mockState, mockStateBuild } from '@permit-application/testing/mock-state';
 import { PermitIssuanceStore } from '@permit-issuance/store/permit-issuance.store';
 import { ActivatedRouteSnapshotStub, ActivatedRouteStub, BasePage, mockClass } from '@testing';
 
 import { MeasurementOfCO2MonitoringApproach, TasksService } from 'pmrv-api';
 
-import { PermitMeasurementTransferredCo2DetailsComponent } from './transferred-co2-details.component';
+import { TransferredCo2DetailsComponent } from './transferred-co2-details.component';
 
 describe('TransferredCo2DetailsComponent', () => {
-  let component: PermitMeasurementTransferredCo2DetailsComponent;
-  let fixture: ComponentFixture<PermitMeasurementTransferredCo2DetailsComponent>;
+  let component: TransferredCo2DetailsComponent;
+  let fixture: ComponentFixture<TransferredCo2DetailsComponent>;
   let page: Page;
   let store: PermitApplicationStore<PermitApplicationState>;
   let router: Router;
@@ -25,7 +28,7 @@ describe('TransferredCo2DetailsComponent', () => {
     taskKey: 'monitoringApproaches.MEASUREMENT_CO2.emissionPointCategoryAppliedTiers',
   });
 
-  class Page extends BasePage<PermitMeasurementTransferredCo2DetailsComponent> {
+  class Page extends BasePage<TransferredCo2DetailsComponent> {
     get installationDetailsType() {
       return this.queryAll<HTMLInputElement>('input[name$="installationDetailsType"]');
     }
@@ -54,7 +57,7 @@ describe('TransferredCo2DetailsComponent', () => {
   }
 
   const createComponent = () => {
-    fixture = TestBed.createComponent(PermitMeasurementTransferredCo2DetailsComponent);
+    fixture = TestBed.createComponent(TransferredCo2DetailsComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
     router = TestBed.inject(Router);
@@ -65,7 +68,7 @@ describe('TransferredCo2DetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PermitMeasurementTransferredCo2DetailsComponent],
+      imports: [MeasurementModule, RouterTestingModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: ActivatedRouteSnapshotStub, useValue: activatedRoute },
@@ -160,13 +163,11 @@ describe('TransferredCo2DetailsComponent', () => {
             MEASUREMENT_CO2_Measured_Emissions: [false],
             MEASUREMENT_CO2_Applied_Standard: [false],
             MEASUREMENT_CO2_Biomass_Fraction: [false],
-            MEASUREMENT_CO2_Category_Tier: [false],
-            MEASUREMENT_CO2: [false],
           },
         ),
       );
 
-      expect(navigateSpy).toHaveBeenCalledWith(['../emissions'], {
+      expect(navigateSpy).toHaveBeenCalledWith(['../summary'], {
         relativeTo: route,
         state: { notification: true },
       });

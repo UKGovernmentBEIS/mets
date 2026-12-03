@@ -21,9 +21,6 @@ export class EmissionsGuard {
   canActivate(
     route: ActivatedRouteSnapshot,
   ): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-    const taskId = Number(route.paramMap.get('taskId'));
-    const baseUrl = this.getUrlUntilTaskId(route, taskId);
-
     return (
       this.router.getCurrentNavigation().extras?.state?.changing ||
       this.store.pipe(
@@ -31,7 +28,7 @@ export class EmissionsGuard {
           const { taskKey } = route.data;
           const index = route.paramMap.get('index');
 
-          const wizardUrl = `/${baseUrl}/${
+          const wizardUrl = `/${this.store.urlRequestType}/${route.paramMap.get('taskId')}/${
             taskKey === 'MEASUREMENT_CO2' ? 'measurement' : 'nitrous-oxide'
           }/category-tier/${index}/emissions`;
 
@@ -54,13 +51,5 @@ export class EmissionsGuard {
         }),
       )
     );
-  }
-
-  getUrlUntilTaskId(route: ActivatedRouteSnapshot, taskId: string | number): string {
-    const segments = route.pathFromRoot.flatMap((snapshot) => snapshot.url).map((segment) => segment.path);
-
-    const taskIdPosition = segments.indexOf(taskId.toString());
-
-    return `/${segments.slice(0, taskIdPosition + 1).join('/')}`;
   }
 }

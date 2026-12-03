@@ -7,7 +7,7 @@
     <p>Create an annual emissions monitoring plan for all your Perfluorocarbon emissions.</p>
   </div>
 
-  <app-permit-site-emissions></app-permit-site-emissions>
+  <app-site-emissions></app-site-emissions>
 
   <h2 class="govuk-heading-m">Perfluorocarbon source stream categories</h2>
   <ng-container *ngIf="(sourceStreamCategoryAppliedTiers$ | async)?.length > 0; else addNew">

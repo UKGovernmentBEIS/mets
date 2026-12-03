@@ -2,10 +2,11 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 import { MeasurementDeviceOrMethod } from 'pmrv-api';
 
-import { MeasurementDevicesTypePipe } from './measurement-devices-type.pipe';
+import { MeasurementDevicesTypePipe } from '../../measurement-devices/measurement-devices-summary/measurement-devices-type.pipe';
 
 @Pipe({
   name: 'measurementDeviceOrMethodName',
+  standalone: false,
 })
 export class MeasurementDeviceOrMethodNamePipe implements PipeTransform {
   constructor(private measurementDevicesTypePipe: MeasurementDevicesTypePipe) {}

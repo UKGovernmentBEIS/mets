@@ -1,28 +1,31 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
-
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 
 import { TasksService } from 'pmrv-api';
 
 import { ActivatedRouteStub, BasePage, mockClass } from '../../../../testing';
 import { PermitIssuanceStore } from '../../../permit-issuance/store/permit-issuance.store';
+import { SharedModule } from '../../../shared/shared.module';
+import { SharedPermitModule } from '../../shared/shared-permit.module';
+import { PermitApplicationState } from '../../store/permit-application.state';
+import { PermitApplicationStore } from '../../store/permit-application.store';
 import { mockPostBuild, mockState, mockStateBuild } from '../../testing/mock-state';
-import { PermitMmpInstallationDescriptionAnswersComponent } from './mmp-installation-description-answers.component';
+import { MmpInstallationDescriptionAnswersComponent } from './mmp-installation-description-answers.component';
 
 describe('MmpInstallationDescriptionAnswersComponent', () => {
   let store: PermitApplicationStore<PermitApplicationState>;
-  let component: PermitMmpInstallationDescriptionAnswersComponent;
-  let fixture: ComponentFixture<PermitMmpInstallationDescriptionAnswersComponent>;
+  let component: MmpInstallationDescriptionAnswersComponent;
+  let fixture: ComponentFixture<MmpInstallationDescriptionAnswersComponent>;
   let page: Page;
   let router: Router;
 
   const tasksService = mockClass(TasksService);
   const route = new ActivatedRouteStub({}, {}, { permitTask: 'monitoringMethodologyPlans' });
 
-  class Page extends BasePage<PermitMmpInstallationDescriptionAnswersComponent> {
+  class Page extends BasePage<MmpInstallationDescriptionAnswersComponent> {
     get heading() {
       return this.query<HTMLElement>('.govuk-heading-l');
     }
@@ -38,7 +41,8 @@ describe('MmpInstallationDescriptionAnswersComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PermitMmpInstallationDescriptionAnswersComponent],
+      declarations: [MmpInstallationDescriptionAnswersComponent],
+      imports: [RouterTestingModule, SharedModule, SharedPermitModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
@@ -81,11 +85,12 @@ describe('MmpInstallationDescriptionAnswersComponent', () => {
         },
         {
           ...mockState.permitSectionsCompleted,
-          mmpInstallationDescription: [true],
+          monitoringMethodologyPlans: [true],
+          mmpInstallationDescription: [false],
         },
       ),
     );
-    fixture = TestBed.createComponent(PermitMmpInstallationDescriptionAnswersComponent);
+    fixture = TestBed.createComponent(MmpInstallationDescriptionAnswersComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
     router = TestBed.inject(Router);
@@ -134,11 +139,11 @@ describe('MmpInstallationDescriptionAnswersComponent', () => {
         },
         {
           ...mockState.permitSectionsCompleted,
-          MMP_INSTALLATION_DESCRIPTION: [true],
+          monitoringMethodologyPlans: [true],
           mmpInstallationDescription: [true],
         },
       ),
     );
-    expect(navigateSpy).toHaveBeenCalledWith(['../../'], { relativeTo: route });
+    expect(navigateSpy).toHaveBeenCalledWith(['../..'], { relativeTo: route, state: { notification: true } });
   });
 });

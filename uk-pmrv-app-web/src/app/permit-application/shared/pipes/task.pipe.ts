@@ -9,6 +9,7 @@ import { PermitApplicationStore } from '../../store/permit-application.store';
 
 @Pipe({
   name: 'task',
+  standalone: false,
 })
 export class TaskPipe implements PipeTransform {
   constructor(private readonly store: PermitApplicationStore<PermitApplicationState>) {}

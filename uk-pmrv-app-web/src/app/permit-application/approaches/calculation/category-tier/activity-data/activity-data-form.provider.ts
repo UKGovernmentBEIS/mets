@@ -1,23 +1,21 @@
 import { UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
-import { RequestTaskFileService } from '@shared/services/request-task-file-service/request-task-file.service';
-
 import { GovukValidators } from 'govuk-components';
 
 import { CalculationOfCO2MonitoringApproach } from 'pmrv-api';
 
 import { PERMIT_TASK_FORM } from '../../../../shared/permit-task-form.token';
+import { PermitApplicationState } from '../../../../store/permit-application.state';
+import { PermitApplicationStore } from '../../../../store/permit-application.store';
 
 export const activityDataFormProvider = {
   provide: PERMIT_TASK_FORM,
-  deps: [UntypedFormBuilder, PermitApplicationStore, ActivatedRoute, RequestTaskFileService],
+  deps: [UntypedFormBuilder, PermitApplicationStore, ActivatedRoute],
   useFactory: (
     fb: UntypedFormBuilder,
     store: PermitApplicationStore<PermitApplicationState>,
     route: ActivatedRoute,
-    requestTaskFileService: RequestTaskFileService,
   ) => {
     const index = Number(route.snapshot.paramMap.get('index'));
     const state = store.getValue();
@@ -25,9 +23,6 @@ export const activityDataFormProvider = {
     const tiers = (state.permit.monitoringApproaches.CALCULATION_CO2 as CalculationOfCO2MonitoringApproach)
       .sourceStreamCategoryAppliedTiers;
     const activityData = tiers?.[index]?.activityData ?? null;
-    const justification =
-      (state.permit.monitoringApproaches?.CALCULATION_CO2 as CalculationOfCO2MonitoringApproach)
-        ?.sourceStreamCategoryAppliedTiers?.[index]?.activityData?.noHighestRequiredTierJustification ?? null;
     const disabled = !state.isEditable;
 
     return fb.group({
@@ -51,45 +46,36 @@ export const activityDataFormProvider = {
       ],
       tier: [
         { value: activityData?.tier ?? null, disabled: !state.isEditable },
-        { updateOn: 'change', validators: GovukValidators.required('Select a tier') },
+        GovukValidators.required('Select a tier'),
       ],
-      isHighestRequiredTier: [
+      isHighestRequiredTierT3: [
         {
-          value: activityData?.isHighestRequiredTier ?? null,
-          disabled: disabled || activityData?.tier === 'TIER_4',
+          value: activityData?.tier === 'TIER_3' ? activityData?.isHighestRequiredTier : null,
+          disabled: disabled || activityData?.tier !== 'TIER_3',
         },
-        { updateOn: 'change', validators: GovukValidators.required('Select yes or no') },
+        { validators: GovukValidators.required('Select yes or no'), updateOn: 'change' },
       ],
-      justification: [
+      isHighestRequiredTierT2: [
         {
-          value: [
-            justification?.isCostUnreasonable ? 'isCostUnreasonable' : null,
-            justification?.isTechnicallyInfeasible ? 'isTechnicallyInfeasible' : null,
-          ].filter(Boolean),
-          disabled: !state.isEditable,
+          value: activityData?.tier === 'TIER_2' ? activityData?.isHighestRequiredTier : null,
+          disabled: disabled || activityData?.tier !== 'TIER_2',
         },
-        GovukValidators.required('Select a justification'),
+        { validators: GovukValidators.required('Select yes or no'), updateOn: 'change' },
       ],
-      technicalInfeasibilityExplanation: [
+      isHighestRequiredTierT1: [
         {
-          value: justification?.technicalInfeasibilityExplanation ?? null,
-          disabled: !state.isEditable,
+          value: activityData?.tier === 'TIER_1' ? activityData?.isHighestRequiredTier : null,
+          disabled: disabled || activityData?.tier !== 'TIER_1',
         },
-        [
-          GovukValidators.required(
-            'Explain why it is not technically feasible to meet the highest tier, as set out in Article 17 of the Monitoring and Reporting Regulations (MRR)',
-          ),
-          GovukValidators.maxLength(10000, 'Enter up to 10000 characters'),
-        ],
+        { validators: GovukValidators.required('Select yes or no'), updateOn: 'change' },
       ],
-      files: requestTaskFileService.buildFormControl(
-        store.getState().requestTaskId,
-        justification?.files ?? [],
-        store.getState().permitAttachments,
-        store.getFileUploadSectionAttachmentActionContext(),
-        false,
-        !state.isEditable,
-      ),
+      isHighestRequiredTierT0: [
+        {
+          value: activityData?.tier === 'NO_TIER' ? activityData?.isHighestRequiredTier : null,
+          disabled: disabled || activityData?.tier !== 'NO_TIER',
+        },
+        { validators: GovukValidators.required('Select yes or no'), updateOn: 'change' },
+      ],
     });
   },
 };

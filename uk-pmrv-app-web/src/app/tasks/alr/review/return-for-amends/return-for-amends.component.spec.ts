@@ -85,7 +85,7 @@ describe('ReturnForAmendsComponent', () => {
 
   it('should display the amends, submit and navigate to confirmation', () => {
     expect(page.summary).toEqual([
-      ['Changes required from operator', '1. Reason 1 testFile.txt 2. Reason 2'],
+      ['Changes required from operator', '1. Reason 1  testFile.txt  2. Reason 2'],
       ['Notes', 'Notes'],
     ]);
 

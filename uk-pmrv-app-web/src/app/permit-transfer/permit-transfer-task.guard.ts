@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
 
-import { combineLatest, first, map, tap } from 'rxjs';
+import { combineLatest, first, map } from 'rxjs';
 
 import { selectFeatures } from '@core/config/config.selectors';
 import { ConfigStore } from '@core/config/config.store';
@@ -72,16 +72,12 @@ export class PermitTransferTaskGuard extends PermitApplicationTaskGuard {
                 ? requestTaskItem.requestTask.payload?.permitSectionsCompleted.siteDiagrams
                 : [false],
           },
-          // reviewSectionsCompleted: {
-          //   ...(Object.keys(requestTaskItem.requestTask.payload?.reviewSectionsCompleted ?? {})?.length === 0 &&
-          //   requestTaskItem.requestTask.type.includes('PERMIT_TRANSFER_B_APPLICATION_SUBMIT')
-          //     ? initializeReviewSectionsCompleted(
-          //         requestTaskItem.requestTask.payload?.permit,
-          //         requestTaskItem.requestTask.payload?.reviewSectionsCompleted,
-          //         requestTaskItem.requestTask.payload?.permitSectionsCompleted,
-          //       )
-          //     : requestTaskItem.requestTask.payload?.reviewSectionsCompleted),
-          // },
+          reviewSectionsCompleted: {
+            ...(Object.keys(requestTaskItem.requestTask.payload?.reviewSectionsCompleted ?? {})?.length === 0 &&
+            requestTaskItem.requestTask.type.includes('PERMIT_TRANSFER_B_APPLICATION_SUBMIT')
+              ? initializeReviewSectionsCompleted(requestTaskItem.requestTask.payload?.permit)
+              : requestTaskItem.requestTask.payload?.reviewSectionsCompleted),
+          },
           features: features,
         });
         this.incorporateHeaderStore.reset();
@@ -90,19 +86,8 @@ export class PermitTransferTaskGuard extends PermitApplicationTaskGuard {
           accountId: requestTaskItem.requestInfo.accountId,
         });
 
-        return this.store.getState();
+        return true;
       }),
-      tap((state) => {
-        return this.store.setState({
-          ...state,
-          reviewSectionsCompleted: {
-            ...(state.requestTaskType.includes('PERMIT_TRANSFER_B_APPLICATION_SUBMIT')
-              ? initializeReviewSectionsCompleted(state)
-              : state?.reviewSectionsCompleted),
-          },
-        });
-      }),
-      map(() => true),
     );
   }
 

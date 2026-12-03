@@ -1,4 +1,4 @@
-<app-permit-task returnLink="../../../">
+<app-permit-task [breadcrumb]="breadcrumb$ | async">
   <app-product-benchmark-form
     [form]="form"
     heading="Calculation of historical activity levels for dolime"
@@ -9,4 +9,5 @@
     (submitForm)="onSubmit()"
     (addDataSource)="addDataSource()"
     (removeDataSource)="removeDataSource($event)"></app-product-benchmark-form>
+  <a govukLink routerLink="../../">Return to: Sub-installations</a>
 </app-permit-task>

@@ -15,7 +15,7 @@
     </app-page-heading>
 
     <app-task-list [hideSubmit]="true">
-      <app-permit-sections
+      <app-sections
         [hideSubmit]="(store.select('isEditable') | async) === false"
         [submitLink]="(isTransferSubmissionStatusCannotStartedYetOrComplete$ | async) ? '' : './summary'"
         submitLinkText="Send to the regulator"
@@ -24,12 +24,12 @@
           <ul app-task-item-list>
             <li
               app-task-item
-              link="./confirm-transfer-details/summary"
+              link="./transfer-details/summary"
               linkText="Confirm the transfer details"
               [status]="transferDetailsConfirmationStatus$ | async"></li>
           </ul>
         </li>
-      </app-permit-sections>
+      </app-sections>
     </app-task-list>
 
     <ng-container *ngIf="relatedTasks$ | async as relatedTasks">
@@ -58,7 +58,6 @@
       <app-preview-documents
         [taskId]="taskId$ | async"
         [previewDocuments]="previewDocuments$ | async"
-        [customDownloadFilename]="customDownloadFilename$ | async"
         linkFontSize="govuk-!-font-size-16"></app-preview-documents>
     </div>
   }

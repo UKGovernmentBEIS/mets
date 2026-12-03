@@ -11,9 +11,9 @@
     <span class="govuk-visually-hidden">{{ taskKey$ | async | i18nSelect: heading }}</span>
   </app-summary-header>
 
-  <app-permit-procedure-form-summary
+  <app-procedure-form-summary
     [details]="procedure$ | async"
-    cssClass="summary-list--edge-border"></app-permit-procedure-form-summary>
+    cssClass="summary-list--edge-border"></app-procedure-form-summary>
   <app-approach-return-link
     [parentTitle]="'MEASUREMENT_N2O' | monitoringApproachDescription"
     reviewGroupUrl="nitrous-oxide"></app-approach-return-link>

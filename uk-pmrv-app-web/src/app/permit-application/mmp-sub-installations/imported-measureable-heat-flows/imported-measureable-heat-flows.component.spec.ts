@@ -70,6 +70,7 @@ describe('ImportedMeasureableHeatFlowsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      declarations: [ImportedMeasureableHeatFlowsComponent],
       imports: [RouterTestingModule, SharedModule, SharedPermitModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },

@@ -10,7 +10,6 @@ export function getAlrPreviewDocumentsInfo(
 ): DocumentFilenameAndDocumentType[] {
   switch (taskActionType) {
     case 'ALR_PROCEED_TO_AUTHORITY':
-    case 'ALR_SUBMIT_PEER_REVIEW_DECISION':
       switch (determinationStatus) {
         case 'PROCEED_TO_AUTHORITY':
           return [

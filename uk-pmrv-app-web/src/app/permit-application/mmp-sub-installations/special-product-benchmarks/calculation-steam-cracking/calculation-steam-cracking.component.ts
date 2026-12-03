@@ -7,13 +7,10 @@ import { combineLatest, first, map, Observable, startWith, switchMap } from 'rxj
 import { PendingRequestService } from '@core/guards/pending-request.service';
 import { PendingRequest } from '@core/interfaces/pending-request.interface';
 import { isProductBenchmark } from '@permit-application/mmp-sub-installations/mmp-sub-installations-status';
-import { ProductBenchmarkFormComponent } from '@permit-application/mmp-sub-installations/shared/product-benchmark-form/product-benchmark-form.component';
 import { PERMIT_TASK_FORM } from '@permit-application/shared/permit-task-form.token';
 import { ProductBenchmarkComponent } from '@permit-application/shared/product-benchmark/product-benchmark.component';
-import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
 import { PermitApplicationState } from '@permit-application/store/permit-application.state';
 import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
-import { SharedModule } from '@shared/shared.module';
 
 import { GovukValidators } from 'govuk-components';
 
@@ -21,7 +18,7 @@ import { calculationSteamCrackingAddFormFactory } from './calculation-steam-crac
 
 @Component({
   selector: 'app-calculation-steam-cracking',
-  imports: [SharedModule, SharedPermitModule, ProductBenchmarkFormComponent],
+  standalone: false,
   templateUrl: './calculation-steam-cracking.component.html',
   providers: [calculationSteamCrackingAddFormFactory],
   changeDetection: ChangeDetectionStrategy.OnPush,

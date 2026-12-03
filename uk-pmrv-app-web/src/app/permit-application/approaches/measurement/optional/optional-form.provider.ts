@@ -6,7 +6,7 @@ import { GovukValidators } from 'govuk-components';
 import { MeasurementOfCO2MonitoringApproach, ProcedureOptionalForm } from 'pmrv-api';
 
 import { PERMIT_TASK_FORM } from '../../../shared/permit-task-form.token';
-import { PermitProcedureFormComponent } from '../../../shared/procedure-form/procedure-form.component';
+import { ProcedureFormComponent } from '../../../shared/procedure-form/procedure-form.component';
 import { PermitApplicationState } from '../../../store/permit-application.state';
 import { PermitApplicationStore } from '../../../store/permit-application.store';
 
@@ -21,7 +21,7 @@ export const optionalFormProvider = {
     const state = store.getValue();
     const keys = route.snapshot.data.taskKey.split('.');
     const taskKey = keys[keys.length - 1];
-    const value = (state.permit.monitoringApproaches?.MEASUREMENT_CO2 as MeasurementOfCO2MonitoringApproach)?.[
+    const value = (state.permit.monitoringApproaches?.MEASUREMENT_CO2 as MeasurementOfCO2MonitoringApproach)[
       taskKey
     ] as ProcedureOptionalForm;
 
@@ -30,7 +30,7 @@ export const optionalFormProvider = {
         { value: value?.exist ?? null, disabled: !state.isEditable },
         { validators: GovukValidators.required('Select yes or no'), updateOn: 'change' },
       ],
-      procedureForm: fb.group(PermitProcedureFormComponent.controlsFactory(value?.procedureForm)),
+      procedureForm: fb.group(ProcedureFormComponent.controlsFactory(value?.procedureForm)),
     });
   },
 };

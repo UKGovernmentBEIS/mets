@@ -8,7 +8,6 @@ import { ConfigStore } from '@core/config/config.store';
 import { DestroySubject } from '@core/services/destroy-subject.service';
 import { descriptionOptions, typeOptions } from '@shared/components/source-streams/source-stream-options';
 import { SourceStreamTypePipe } from '@shared/pipes/source-streams-type.pipe';
-import { SharedModule } from '@shared/shared.module';
 
 import { SourceStream } from 'pmrv-api';
 
@@ -19,7 +18,7 @@ export interface SourceStreamOption {
 
 @Component({
   selector: 'app-source-streams-details-template',
-  imports: [SharedModule],
+  standalone: false,
   templateUrl: './source-streams-details-template.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -1,6 +1,4 @@
-@let vm = this.vm();
-
-<app-permit-task returnLink="../" [notification]="vm.notification">
+<app-permit-task [breadcrumb]="true">
   <app-page-heading caption="Monitoring approaches">{{ 'FALLBACK' | monitoringApproachDescription }}</app-page-heading>
 
   <div class="govuk-body">
@@ -10,128 +8,75 @@
     </p>
   </div>
 
-  <app-permit-site-emissions cssClass="govuk-!-margin-bottom-9"></app-permit-site-emissions>
+  <app-site-emissions></app-site-emissions>
 
   <h2 class="govuk-heading-m">Fall-back source stream categories</h2>
 
-  <ng-container *ngIf="vm.combinedSourceStreamCategoryAppliedTiers?.length > 0">
-    <govuk-table [columns]="columns" [data]="vm.combinedSourceStreamCategoryAppliedTiers">
+  <ng-container *ngIf="(sourceStreamCategoryAppliedTiers$ | async)?.length > 0; else addNew">
+    <govuk-table [columns]="columns" [data]="sourceStreamCategoryAppliedTiers$ | async">
       <ng-template let-column="column" let-row="row" let-index="index">
         <ng-container [ngSwitch]="column.field">
           <ng-container *ngSwitchCase="'category'">
-            <a
-              govukLink
-              [routerLink]="
-                index < vm.sourceStreamCategoryAppliedTiers?.length
-                  ? ['category-tier', index, 'category', 'summary']
-                  : null
-              ">
-              @let sourceStream = row?.current?.sourceStreamCategory?.sourceStream | findSourceStream | async;
-              @let originalSourceStream =
-                row?.previous?.sourceStreamCategory?.sourceStream | findSourceStream: false | async;
-
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="
-                  sourceStream
-                    ? sourceStream.reference +
-                      ' ' +
-                      (sourceStream | sourceStreamDescription) +
-                      ': ' +
-                      (row?.current?.sourceStreamCategory?.categoryType | categoryTypeName)
-                    : !sourceStream && row?.current
-                      ? 'UNDEFINED: ' + (row?.current?.sourceStreamCategory?.categoryType | categoryTypeName)
-                      : null
-                "
-                [previous]="
-                  originalSourceStream
-                    ? originalSourceStream?.reference +
-                      ' ' +
-                      (originalSourceStream | sourceStreamDescription) +
-                      ': ' +
-                      (row?.previous?.sourceStreamCategory?.categoryType | categoryTypeName)
-                    : null
-                "></span>
+            <a govukLink [routerLink]="['category-tier', index]">
+              <ng-container
+                *ngIf="
+                  row?.sourceStreamCategory?.sourceStream | findSourceStream | async as sourceStream;
+                  else noSourceStream
+                ">
+                {{ sourceStream.reference }}
+                {{ sourceStream | sourceStreamDescription }}:
+                {{ row?.sourceStreamCategory?.categoryType | categoryTypeName }}
+              </ng-container>
+              <ng-template #noSourceStream>
+                UNDEFINED: {{ row?.sourceStreamCategory?.categoryType | categoryTypeName }}
+              </ng-template>
             </a>
           </ng-container>
           <ng-container *ngSwitchCase="'emissions'">
-            @let previousTonnes = row?.previous?.sourceStreamCategory?.annualEmittedCO2Tonnes;
-            @let originalTotalAnnualEmitted = vm?.originalSumOfAnnualEmitted;
-            <span
-              htmlDiff
-              [isSingleToken]="true"
-              [current]="
-                row?.current?.sourceStreamCategory?.annualEmittedCO2Tonnes !== null &&
-                row?.current?.sourceStreamCategory?.annualEmittedCO2Tonnes !== undefined
-                  ? (row?.current?.sourceStreamCategory?.annualEmittedCO2Tonnes | number) +
-                    ' t ' +
-                    ((row?.current?.sourceStreamCategory?.annualEmittedCO2Tonnes ?? 0) / vm?.sumOfAnnualEmitted
-                      | percent)
-                  : null
-              "
-              [previous]="
-                previousTonnes !== null && previousTonnes !== undefined
-                  ? (previousTonnes | number) + ' t ' + (+previousTonnes / +originalTotalAnnualEmitted | percent)
-                  : null
-              "></span>
+            {{ row?.sourceStreamCategory?.annualEmittedCO2Tonnes | number }} t ({{
+              (row?.sourceStreamCategory?.annualEmittedCO2Tonnes ?? 0) / (sumOfAnnualEmitted$ | async) | percent
+            }})
           </ng-container>
           <ng-container *ngSwitchCase="'status'">
-            @if (index < vm.sourceStreamCategoryAppliedTiers?.length) {
-              <app-task-status-tag
-                [status]="'FALLBACK_Category_Tier' | taskStatus: index | async"></app-task-status-tag>
-            }
+            <app-task-status-tag [status]="'FALLBACK_Category_Tier' | taskStatus: index | async"></app-task-status-tag>
           </ng-container>
         </ng-container>
       </ng-template>
     </govuk-table>
+    <div class="govuk-!-margin-bottom-9 govuk-!-font-size-19">
+      <a
+        *ngIf="(store.isEditable$ | async) === true"
+        govukLink
+        [routerLink]="['category-tier', (sourceStreamCategoryAppliedTiers$ | async)?.length]">
+        Add a source stream category
+      </a>
+    </div>
   </ng-container>
 
-  <div class="govuk-button-group govuk-!-margin-bottom-9" *ngIf="vm.isEditable">
-    <button
-      govukSecondaryButton
-      class="govuk-!-margin-bottom-0"
-      [routerLink]="['category-tier', vm.sourceStreamCategoryAppliedTiers?.length ?? 0, 'category']"
-      type="button">
-      Add a source stream category
-    </button>
-  </div>
+  <ng-template #addNew>
+    <ul app-task-item-list>
+      <li
+        *ngIf="(store.isEditable$ | async) === true"
+        app-task-item
+        link="category-tier/0"
+        linkText="Add a source stream category"
+        [status]="sourceStreamCategoriesStatus$ | async"></li>
+    </ul>
+  </ng-template>
 
-  <app-summary-section-non-linear
-    heading="Approach description and justification"
-    [status]="'FALLBACK_Description' | taskStatus | async"
-    link="./description"
-    [isEditable]="vm.isEditable">
-    <app-fallback-description-summary-template
-      [isEditable]="vm.isEditable"
-      [data]="vm.fallback"
-      [originalData]="vm.originalFallback"
-      changeLink="./description"></app-fallback-description-summary-template>
-  </app-summary-section-non-linear>
+  <h2 class="govuk-heading-m">{{ 'FALLBACK' | monitoringApproachDescription }} details</h2>
+  <ul app-task-item-list>
+    <li
+      app-task-item
+      link="./description/summary"
+      linkText="Approach description and justification"
+      [status]="'FALLBACK_Description' | taskStatus | async"></li>
+    <li
+      app-task-item
+      link="./uncertainty/summary"
+      linkText="Annual uncertainty analysis"
+      [status]="'FALLBACK_Uncertainty' | taskStatus | async"></li>
+  </ul>
 
-  <app-summary-section-non-linear
-    heading="Annual uncertainty analysis"
-    [status]="'FALLBACK_Uncertainty' | taskStatus | async"
-    link="./uncertainty"
-    [isEditable]="vm.isEditable">
-    <app-permit-procedure-form-summary
-      [details]="vm.annualUncertaintyAnalysis"
-      [originalDetails]="vm.originalAnnualUncertaintyAnalysis"
-      cssClass="summary-list--edge-border"
-      [isEditable]="vm.isEditable"
-      changeLink="./uncertainty"></app-permit-procedure-form-summary>
-  </app-summary-section-non-linear>
-
-  @if (vm.isReviewTask) {
-    <app-review-group-decision-container
-      [canEdit]="vm.isEditable"
-      [groupKey]="vm.groupKey"
-      navigatePath="../"></app-review-group-decision-container>
-  } @else {
-    @if (vm.displayConfirmBtn) {
-      <div class="govuk-button-group">
-        <button govukButton type="button" (click)="onSubmit()">Confirm and complete</button>
-      </div>
-    }
-  }
+  <app-list-return-link></app-list-return-link>
 </app-permit-task>

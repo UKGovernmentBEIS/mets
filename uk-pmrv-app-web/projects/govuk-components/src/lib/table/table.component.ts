@@ -33,7 +33,6 @@ export class TableComponent<T> {
 
   readonly sort = output<SortEvent>();
   readonly template = contentChild(TemplateRef);
-  readonly cssClass = input<string>();
 
   sortedField: GovukTableColumn<T>['field'];
   sortedColumn: GovukTableColumn<T>['header'];

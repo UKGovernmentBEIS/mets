@@ -2,15 +2,16 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 import { map, Observable } from 'rxjs';
 
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 import { TaskItemStatus } from '@shared/task-list/task-list.interface';
 
+import { PermitApplicationState } from '../../store/permit-application.state';
+import { PermitApplicationStore } from '../../store/permit-application.store';
 import { StatusKey } from '../types/permit-task.type';
 import { resolvePermitSectionStatus } from '../utils/permit-section-status-resolver';
 
-// TODO permit: after permit redesign must consider what to do with this pipe...
 @Pipe({
   name: 'taskStatus',
+  standalone: false,
 })
 export class TaskStatusPipe implements PipeTransform {
   constructor(private readonly store: PermitApplicationStore<PermitApplicationState>) {}

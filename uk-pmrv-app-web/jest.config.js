@@ -13,7 +13,7 @@ module.exports = {
   moduleNameMapper: {
     ...(presetConfig.moduleNameMapper ?? {}),
     ...pathsToModuleNameMapper(paths, { prefix: '<rootDir>/' }),
-    '^html-diff$': '<rootDir>/html-diff.js',
+    'html-diff(.*)': '<rootDir>/html-diff$1.js',
     '^lodash-es$': 'lodash',
   },
   modulePathIgnorePatterns: ['<rootDir>/dist'],

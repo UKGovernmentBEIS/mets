@@ -3,62 +3,27 @@
   <dl govuk-summary-list [hasBorders]="hasBorders" [class]="cssClass">
     <div govukSummaryListRow>
       <dt govukSummaryListRowKey>Installation name</dt>
-      <dd
-        govukSummaryListRowValue
-        htmlDiff
-        [isSingleToken]="true"
-        [current]="details.installationName"
-        [previous]="originalInstallationOperatorDetails?.installationName"></dd>
+      <dd govukSummaryListRowValue>{{ details.installationName }}</dd>
     </div>
     <div govukSummaryListRow *ngIf="details.siteName">
       <dt govukSummaryListRowKey>Site name</dt>
-      <dd
-        govukSummaryListRowValue
-        htmlDiff
-        [isSingleToken]="true"
-        [current]="details.siteName"
-        [previous]="originalInstallationOperatorDetails?.siteName"></dd>
+      <dd govukSummaryListRowValue>{{ details.siteName }}</dd>
     </div>
     <div govukSummaryListRow>
       <ng-container *ngIf="installationLocation.type === 'ONSHORE'; else offshoreDetails">
         <dt govukSummaryListRowKey>Installation address</dt>
         <dd govukSummaryListRowValue>
-          <div
-            htmlDiff
-            [isSingleToken]="true"
-            [current]="installationLocation?.gridReference"
-            [previous]="originalInstallationLocation?.gridReference"></div>
-          <div
-            htmlDiff
-            [isSingleToken]="true"
-            [current]="
-              installationLocation?.address.line2
-                ? installationLocation?.address.line1 + ', ' + installationLocation?.address.line2
-                : installationLocation?.address.line1
-            "
-            [previous]="
-              originalInstallationLocation?.address
-                ? originalInstallationLocation?.address?.line2
-                  ? originalInstallationLocation?.address?.line1 + ', ' + originalInstallationLocation?.address?.line2
-                  : originalInstallationLocation?.address?.line1
-                : null
-            "></div>
-          <div
-            htmlDiff
-            [isSingleToken]="true"
-            [current]="installationLocation?.address.city"
-            [previous]="originalInstallationLocation?.address?.city"></div>
-          <div
-            htmlDiff
-            [isSingleToken]="true"
-            [current]="installationLocation?.address.postcode"
-            [previous]="originalInstallationLocation?.address?.postcode"></div>
-
-          <div
-            htmlDiff
-            [isSingleToken]="true"
-            [current]="currentCountry$ | async"
-            [previous]="previousCountry$ | async"></div>
+          <div>{{ installationLocation?.gridReference }}</div>
+          <!-- prettier-ignore -->
+          <div>
+            {{ installationLocation.address.line1
+            }}<ng-container *ngIf="installationLocation.address.line2"
+              >, {{ installationLocation.address.line2 }}</ng-container
+            >
+          </div>
+          <div>{{ installationLocation.address.city }}</div>
+          <div>{{ installationLocation.address.postcode }}</div>
+          <div>{{ installationLocation.address.country | country }}</div>
         </dd>
       </ng-container>
 
@@ -66,25 +31,9 @@
         <dt govukSummaryListRowKey>Coordinates</dt>
         <dd govukSummaryListRowValue>
           <div>Latitude</div>
-          <div
-            htmlDiff
-            [isSingleToken]="true"
-            [current]="installationLocation?.['latitude'] | coordinate"
-            [previous]="
-              originalInstallationLocation?.['latitude']
-                ? (originalInstallationLocation?.['latitude'] | coordinate)
-                : null
-            "></div>
+          <div>{{ installationLocation.latitude | coordinate }}</div>
           <div>Longitude</div>
-          <div
-            htmlDiff
-            [isSingleToken]="true"
-            [current]="installationLocation?.['longitude'] | coordinate"
-            [previous]="
-              originalInstallationLocation?.['longitude']
-                ? (originalInstallationLocation?.['longitude'] | coordinate)
-                : null
-            "></div>
+          <div>{{ installationLocation.longitude | coordinate }}</div>
         </dd>
       </ng-template>
     </div>
@@ -100,99 +49,56 @@
 
     <div govukSummaryListRow>
       <dt govukSummaryListRowKey>Company registration number</dt>
-      <dd
-        govukSummaryListRowValue
-        htmlDiff
-        [isSingleToken]="true"
-        [current]="installationOperatorDetails?.companyReferenceNumber"
-        [previous]="originalInstallationOperatorDetails?.companyReferenceNumber"></dd>
+      <dd govukSummaryListRowValue>{{ details.companyReferenceNumber }}</dd>
 
       <dd
         govukSummaryListRowValue
         *ngIf="showCompaniesHouse()"
-        [class.govuk-error-message]="!companiesHouse()?.registrationNumber">
-        {{ companiesHouse()?.registrationNumber || companiesHouseErrorMessage() }}
+        [class.govuk-error-message]="!companiesHouse?.registrationNumber">
+        {{ companiesHouse?.registrationNumber || companiesHouseErrorMessage }}
       </dd>
     </div>
 
     <div govukSummaryListRow>
       <dt govukSummaryListRowKey>Operator name</dt>
-      <dd
-        govukSummaryListRowValue
-        htmlDiff
-        [isSingleToken]="true"
-        [current]="installationOperatorDetails.operator"
-        [previous]="originalInstallationOperatorDetails?.operator"></dd>
+      <dd govukSummaryListRowValue>{{ details.operator }}</dd>
       <dd govukSummaryListRowValue *ngIf="showCompaniesHouse()">
-        {{ companiesHouse()?.name }}
+        {{ companiesHouse?.name }}
       </dd>
     </div>
     <div govukSummaryListRow>
       <dt govukSummaryListRowKey>Legal status</dt>
-      <dd
-        govukSummaryListRowValue
-        htmlDiff
-        [isSingleToken]="true"
-        [current]="installationOperatorDetails.operatorType | legalEntityType"
-        [previous]="
-          originalInstallationOperatorDetails?.operatorType
-            ? (originalInstallationOperatorDetails?.operatorType | legalEntityType)
-            : null
-        "></dd>
+      <dd govukSummaryListRowValue>{{ details.operatorType | legalEntityType }}</dd>
 
       <dd govukSummaryListRowValue *ngIf="showCompaniesHouse()">
-        {{ companiesHouse()?.companyType?.description }}
+        {{ companiesHouse?.companyType?.description }}
       </dd>
     </div>
 
     <div govukSummaryListRow>
       <dt govukSummaryListRowKey>Operator address</dt>
       <dd govukSummaryListRowValue>
-        <div
-          htmlDiff
-          [isSingleToken]="true"
-          [current]="
-            installationOperatorDetails.operatorDetailsAddress.line2
-              ? installationOperatorDetails.operatorDetailsAddress.line1 +
-                ', ' +
-                installationOperatorDetails.operatorDetailsAddress.line2
-              : installationOperatorDetails.operatorDetailsAddress.line1
-          "
-          [previous]="
-            originalInstallationOperatorDetails?.operatorDetailsAddress
-              ? originalInstallationOperatorDetails?.operatorDetailsAddress?.line2
-                ? originalInstallationOperatorDetails?.operatorDetailsAddress?.line1 +
-                  ', ' +
-                  originalInstallationOperatorDetails?.operatorDetailsAddress?.line2
-                : originalInstallationOperatorDetails?.operatorDetailsAddress?.line1
-              : null
-          "></div>
-        <div
-          htmlDiff
-          [isSingleToken]="true"
-          [current]="installationOperatorDetails.operatorDetailsAddress.city"
-          [previous]="originalInstallationOperatorDetails?.operatorDetailsAddress?.city"></div>
-        <div
-          htmlDiff
-          [isSingleToken]="true"
-          [current]="installationOperatorDetails.operatorDetailsAddress?.postcode"
-          [previous]="originalInstallationOperatorDetails?.operatorDetailsAddress?.postcode"></div>
-        <div
-          htmlDiff
-          [isSingleToken]="true"
-          [current]="currentOperatorCountry$ | async"
-          [previous]="previousOperatorCountry$ | async"></div>
+        <!-- prettier-ignore -->
+        <div>
+          {{ details.operatorDetailsAddress.line1
+          }}<ng-container *ngIf="details.operatorDetailsAddress.line2"
+            >, {{ details.operatorDetailsAddress.line2 }}
+          </ng-container>
+        </div>
+        <div>{{ details.operatorDetailsAddress.city }}</div>
+        <div>{{ details.operatorDetailsAddress.postcode }}</div>
+        <div>{{ details.operatorDetailsAddress.country | country }}</div>
       </dd>
 
       <dd govukSummaryListRowValue *ngIf="showCompaniesHouse()">
         <!-- prettier-ignore -->
         <div>
-          {{ companiesHouse()?.address?.line1 }}
-          <ng-container *ngIf="companiesHouse()?.address?.line2">, {{ companiesHouse()?.address?.line2 }}</ng-container>
+          {{ companiesHouse?.address?.line1 }}
+          <ng-container *ngIf="companiesHouse?.address?.line2">, {{ companiesHouse?.address?.line2 }} </ng-container>
         </div>
-        <div>{{ companiesHouse()?.address?.city }}</div>
-        <div>{{ companiesHouse()?.address?.postcode }}</div>
-        <div>{{ companiesHouse()?.address?.country }}</div>
+        <div>{{ companiesHouse?.address?.city }}</div>
+        <div>{{ companiesHouse?.address?.postcode }}</div>
+        <div>{{ companiesHouse?.address?.country }}</div>
       </dd>
     </div>
   </dl>

@@ -1,32 +1,36 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, UrlSegment } from '@angular/router';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom } from 'rxjs';
 
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
+import { TasksService } from 'pmrv-api';
 
-import { ActivatedRouteSnapshotStub } from '../../../../../../testing';
+import { ActivatedRouteSnapshotStub, mockClass } from '../../../../../../testing';
 import { PermitIssuanceStore } from '../../../../../permit-issuance/store/permit-issuance.store';
+import { PermitApplicationState } from '../../../../store/permit-application.state';
+import { PermitApplicationStore } from '../../../../store/permit-application.store';
 import { mockState, mockStateBuild } from '../../../../testing/mock-state';
-import { PermitCalculationCategoryTierDeleteGuard } from './delete.guard';
+import { DeleteGuard } from './delete.guard';
 
 describe('DeleteGuard', () => {
-  let guard: PermitCalculationCategoryTierDeleteGuard;
+  let guard: DeleteGuard;
   let store: PermitApplicationStore<PermitApplicationState>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      imports: [RouterTestingModule],
       providers: [
-        PermitCalculationCategoryTierDeleteGuard,
+        DeleteGuard,
+        { provide: TasksService, useValue: mockClass(TasksService) },
         {
           provide: PermitApplicationStore,
           useExisting: PermitIssuanceStore,
         },
       ],
     });
-
     store = TestBed.inject(PermitApplicationStore);
-    guard = TestBed.inject(PermitCalculationCategoryTierDeleteGuard);
+    guard = TestBed.inject(DeleteGuard);
   });
 
   it('should be created', () => {
@@ -35,33 +39,18 @@ describe('DeleteGuard', () => {
 
   it('should activate delete source stream category', async () => {
     store.setState(mockState);
-    const route = new ActivatedRouteSnapshotStub({
-      taskId: '237',
-      index: '0',
-    });
 
-    Object.defineProperty(route, 'pathFromRoot', {
-      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('237', {})] }],
-    });
-
-    await expect(firstValueFrom(guard.canActivate(route))).resolves.toEqual(true);
+    await expect(
+      firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237', index: '0' }))),
+    ).resolves.toEqual(true);
   });
 
   it('should redirect to CALCULATION_CO2 view', async () => {
     store.setState(mockState);
 
-    const route1 = new ActivatedRouteSnapshotStub({
-      taskId: '237',
-      index: '1',
-    });
-
-    Object.defineProperty(route1, 'pathFromRoot', {
-      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('237', {})] }],
-    });
-
-    await expect(firstValueFrom(guard.canActivate(route1))).resolves.toEqual(
-      TestBed.inject(Router).parseUrl('/permit-issuance/237/calculation'),
-    );
+    await expect(
+      firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237', index: '1' }))),
+    ).resolves.toEqual(TestBed.inject(Router).parseUrl('/permit-issuance/237/calculation'));
 
     store.setState({
       ...mockStateBuild({
@@ -70,16 +59,8 @@ describe('DeleteGuard', () => {
         },
       }),
     });
-
-    const route0 = new ActivatedRouteSnapshotStub({
-      taskId: '237',
-      index: '0',
-    });
-    Object.defineProperty(route0, 'pathFromRoot', {
-      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('237', {})] }],
-    });
-    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(
-      TestBed.inject(Router).parseUrl('/permit-issuance/237/calculation'),
-    );
+    await expect(
+      firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237', index: '0' }))),
+    ).resolves.toEqual(TestBed.inject(Router).parseUrl('/permit-issuance/237/calculation'));
   });
 });

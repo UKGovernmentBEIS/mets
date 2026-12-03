@@ -5,17 +5,16 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { first, map, Observable, startWith, switchMap, tap } from 'rxjs';
 
 import { PendingRequestService } from '@core/guards/pending-request.service';
-import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
-import { SharedModule } from '@shared/shared.module';
 
 import { PERMIT_TASK_FORM } from '../../../shared/permit-task-form.token';
+import { reviewRequestTaskTypes } from '../../../shared/utils/permit';
 import { PermitApplicationState } from '../../../store/permit-application.state';
 import { PermitApplicationStore } from '../../../store/permit-application.store';
 import { descriptionFormProvider } from './description-form.provider';
 
 @Component({
   selector: 'app-description',
-  imports: [SharedModule, SharedPermitModule],
+  standalone: false,
   templateUrl: './description.component.html',
   providers: [descriptionFormProvider],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -62,7 +61,12 @@ export class DescriptionComponent {
           }),
         ),
       )
-      .subscribe(() => this.router.navigate(['../'], { relativeTo: this.route, state: { notification: true } }));
+      .subscribe((state) =>
+        this.router.navigate(
+          [reviewRequestTaskTypes.includes(state.requestTaskType) ? '../../review/fall-back' : 'summary'],
+          { relativeTo: this.route, state: { notification: true } },
+        ),
+      );
   }
 
   getDownloadUrl() {

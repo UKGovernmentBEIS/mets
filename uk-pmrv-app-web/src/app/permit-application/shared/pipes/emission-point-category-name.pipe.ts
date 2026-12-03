@@ -2,7 +2,6 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 import { map, Observable, switchMap } from 'rxjs';
 
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 import { CategoryTypeNamePipe } from '@shared/pipes/category-type-name.pipe';
 
 import {
@@ -10,10 +9,13 @@ import {
   MeasurementOfN2OEmissionPointCategoryAppliedTier,
 } from 'pmrv-api';
 
+import { PermitApplicationState } from '../../store/permit-application.state';
+import { PermitApplicationStore } from '../../store/permit-application.store';
 import { FindEmissionPointPipe } from './find-emission-point.pipe';
 
 @Pipe({
   name: 'emissionPointCategoryName',
+  standalone: false,
 })
 export class EmissionPointCategoryNamePipe implements PipeTransform {
   constructor(

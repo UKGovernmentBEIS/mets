@@ -30,11 +30,7 @@
           prefix="£"
           widthClass="govuk-!-width-one-quarter"></div>
 
-        <div
-          formControlName="changeWhen"
-          govuk-radio
-          legend="When should the payment amount change?"
-          legendSize="medium">
+        <div formControlName="changeWhen" govuk-radio legend="When should the payment amount change?" legendSize="medium">
           <govuk-radio-option value="immediately" label="Immediately"></govuk-radio-option>
           <govuk-radio-option value="future" label="On a future date">
             <ng-container govukConditionalContent>

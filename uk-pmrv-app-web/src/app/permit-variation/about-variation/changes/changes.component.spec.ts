@@ -1,25 +1,27 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
 import { TasksService } from 'pmrv-api';
 
 import { BasePage, mockClass } from '../../../../testing';
+import { SharedPermitModule } from '../../../permit-application/shared/shared-permit.module';
 import { PermitApplicationStore } from '../../../permit-application/store/permit-application.store';
+import { SharedModule } from '../../../shared/shared.module';
 import { PermitVariationStore } from '../../store/permit-variation.store';
 import { mockPermitVariationSubmitOperatorLedPayload } from '../../testing/mock';
-import { PermitVariationChangesComponent } from './changes.component';
+import { ChangesComponent } from './changes.component';
 
 describe('ChangesComponent', () => {
   let store: PermitVariationStore;
-  let component: PermitVariationChangesComponent;
-  let fixture: ComponentFixture<PermitVariationChangesComponent>;
+  let component: ChangesComponent;
+  let fixture: ComponentFixture<ChangesComponent>;
   let page: Page;
 
   const tasksService = mockClass(TasksService);
 
-  class Page extends BasePage<PermitVariationChangesComponent> {
+  class Page extends BasePage<ChangesComponent> {
     get changeCompany() {
       return this.query<HTMLInputElement>('#nonSignificantChanges-0');
     }
@@ -47,7 +49,7 @@ describe('ChangesComponent', () => {
   }
 
   const createComponent = () => {
-    fixture = TestBed.createComponent(PermitVariationChangesComponent);
+    fixture = TestBed.createComponent(ChangesComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
 
@@ -57,14 +59,14 @@ describe('ChangesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PermitVariationChangesComponent],
+      declarations: [ChangesComponent],
+      imports: [RouterTestingModule, SharedModule, SharedPermitModule],
       providers: [
         { provide: TasksService, useValue: tasksService },
         {
           provide: PermitApplicationStore,
           useExisting: PermitVariationStore,
         },
-        provideRouter([]),
       ],
     }).compileComponents();
   });

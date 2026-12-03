@@ -1,19 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PermitMeasurementHintComponent } from './hint.component';
+import { MeasurementModule } from '../measurement.module';
+import { HintComponent } from './hint.component';
 
 describe('HintComponent', () => {
-  let component: PermitMeasurementHintComponent;
-  let fixture: ComponentFixture<PermitMeasurementHintComponent>;
+  let component: HintComponent;
+  let fixture: ComponentFixture<HintComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PermitMeasurementHintComponent],
+      imports: [MeasurementModule],
     }).compileComponents();
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(PermitMeasurementHintComponent);
+    fixture = TestBed.createComponent(HintComponent);
     component = fixture.componentInstance;
   }
 

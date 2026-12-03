@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router, UrlSegment } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom } from 'rxjs';
@@ -76,18 +76,15 @@ describe('MMPProceduresStepGuard', () => {
       ),
     );
 
-    const route0 = new ActivatedRouteSnapshotStub({
-      taskId: '1',
-    });
-    Object.defineProperty(route0, 'data', {
-      value: {
-        permitTask: 'monitoringMethodologyPlans',
-      },
-    });
-    Object.defineProperty(route0, 'pathFromRoot', {
-      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('1', {})] }],
-    });
-    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(true);
+    await expect(
+      firstValueFrom(
+        guard.canActivate(
+          new ActivatedRouteSnapshotStub({ taskId: 1 }, null, {
+            permitTask: 'monitoringMethodologyPlans',
+          }),
+        ),
+      ),
+    ).resolves.toEqual(true);
   });
 
   it('should activate and go to summary if data model is complete', async () => {
@@ -153,14 +150,7 @@ describe('MMPProceduresStepGuard', () => {
       ),
     );
 
-    const route0 = new ActivatedRouteSnapshotStub({
-      taskId: '1',
-    });
-    Object.defineProperty(route0, 'pathFromRoot', {
-      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('1', {})] }],
-    });
-
-    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(
+    await expect(firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: 1 })))).resolves.toEqual(
       router.parseUrl('/permit-issuance/1/mmp-procedures/summary'),
     );
   });

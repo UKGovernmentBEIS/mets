@@ -69,7 +69,7 @@ describe('SubmittedWithdrawnComponent', () => {
       '',
       'Official notice recipients',
       'Official notice',
-      'Not provided',
+      '',
     ]);
   });
 });

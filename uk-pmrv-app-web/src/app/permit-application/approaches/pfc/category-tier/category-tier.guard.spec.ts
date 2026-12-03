@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, UrlSegment } from '@angular/router';
+import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom } from 'rxjs';
@@ -40,25 +40,13 @@ describe('CategoryTierGuard', () => {
   it('should activate source stream category view', async () => {
     store.setState(mockState);
 
-    const route0 = new ActivatedRouteSnapshotStub({
-      taskId: '237',
-      index: '0',
-    });
-    Object.defineProperty(route0, 'pathFromRoot', {
-      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('237', {})] }],
-    });
+    await expect(
+      firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237', index: '0' }))),
+    ).resolves.toEqual(true);
 
-    const route1 = new ActivatedRouteSnapshotStub({
-      taskId: '237',
-      index: '1',
-    });
-    Object.defineProperty(route1, 'pathFromRoot', {
-      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('237', {})] }],
-    });
-
-    await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(true);
-
-    await expect(firstValueFrom(guard.canActivate(route1))).resolves.toEqual(true);
+    await expect(
+      firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237', index: '1' }))),
+    ).resolves.toEqual(true);
 
     store.setState({
       ...mockStateBuild({
@@ -75,25 +63,9 @@ describe('CategoryTierGuard', () => {
   it('should redirect to PFC view', async () => {
     store.setState(mockState);
 
-    const route2 = new ActivatedRouteSnapshotStub({
-      taskId: '237',
-      index: '2',
-    });
-    Object.defineProperty(route2, 'pathFromRoot', {
-      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('237', {})] }],
-    });
-
-    const route1 = new ActivatedRouteSnapshotStub({
-      taskId: '237',
-      index: '1',
-    });
-    Object.defineProperty(route1, 'pathFromRoot', {
-      value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('237', {})] }],
-    });
-
-    await expect(firstValueFrom(guard.canActivate(route2))).resolves.toEqual(
-      TestBed.inject(Router).parseUrl('/permit-issuance/237/pfc'),
-    );
+    await expect(
+      firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237', index: '2' }))),
+    ).resolves.toEqual(TestBed.inject(Router).parseUrl('/permit-issuance/237/pfc'));
 
     store.setState({
       ...mockStateBuild({
@@ -102,8 +74,8 @@ describe('CategoryTierGuard', () => {
         },
       }),
     });
-    await expect(firstValueFrom(guard.canActivate(route1))).resolves.toEqual(
-      TestBed.inject(Router).parseUrl('/permit-issuance/237/pfc'),
-    );
+    await expect(
+      firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '237', index: '1' }))),
+    ).resolves.toEqual(TestBed.inject(Router).parseUrl('/permit-issuance/237/pfc'));
   });
 });

@@ -1,25 +1,36 @@
-<app-permit-task returnLink="../">
+<app-permit-task
+  reviewGroupTitle="Monitoring methodology"
+  reviewGroupUrl="monitoring-methodology-plan"
+  [breadcrumb]="true"
+>
   <app-wizard-step
     (formSubmit)="onContinue()"
     [formGroup]="form"
     caption="Monitoring methodology plan"
     heading="Are you providing a monitoring methodology plan as part of your permit application?"
     submitText="Save and continue"
-    [hideSubmit]="(store.isEditable$ | async) === false">
+    [hideSubmit]="(store.isEditable$ | async) === false"
+  >
     <div class="govuk-body">
       <p>
-        A monitoring methodology plan is required for installations classified as 'Free Allocation’ installations under
-        the Greenhouse Gas Emissions Trading Scheme Order 2020.
+        A monitoring methodology plan is required for installations classified
+        as 'Free Allocation’ installations under the
+        Greenhouse Gas Emissions Trading Scheme Order 2020.
       </p>
       <p>
-        The operator must monitor the installation's activity level according to the Free Allocation Regulation (FAR)
-        and provide a monitoring methodology plan, including written procedures, as specified in Article 8(3) of the
-        FAR.
+        The operator must monitor the installation's activity level according
+        to the Free Allocation Regulation (FAR) and provide a monitoring methodology plan,
+        including written procedures, as specified in Article 8(3) of the FAR.
       </p>
     </div>
     <div formControlName="exist" govuk-radio legendSize="medium">
       <govuk-radio-option [value]="true" label="Yes"></govuk-radio-option>
-      <govuk-radio-option [value]="false" label="No"></govuk-radio-option>
+      <govuk-radio-option [value]="false" label="No"> </govuk-radio-option>
     </div>
   </app-wizard-step>
+
+  <app-list-return-link
+    reviewGroupTitle="Monitoring Methodology Plan"
+    reviewGroupUrl="monitoring-methodology-plan"
+  ></app-list-return-link>
 </app-permit-task>

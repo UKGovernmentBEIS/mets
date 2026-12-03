@@ -113,7 +113,7 @@ describe('SectionsContainerComponent', () => {
       );
     });
 
-    xit('should display section status', () => {
+    it('should display section status', () => {
       expect(hostElement.querySelector('div.status-resolver').textContent.trim()).toEqual('accepted');
     });
 

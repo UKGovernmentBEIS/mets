@@ -1,141 +1,75 @@
-<!-- eslint-disable @angular-eslint/template/elements-content -->
-@if (combinedConnections()) {
-  @for (connection of combinedConnections(); track $index) {
-    @let basicChangeLink = baseLink() + $index;
-
+<ng-container *ngIf="connections">
+  <div *ngFor="let connection of connections; index as i">
     <dl
       govuk-summary-list
-      [class.summary-list--edge-border]="hasBottomBorder()"
-      [class.govuk-!-margin-bottom-0]="isEditable()">
+      [hasBorders]="false"
+      [class.summary-list--edge-border]="hasBottomBorder"
+      [class.govuk-!-margin-bottom-0]="isEditable">
       <div govukSummaryListRow>
         <dt govukSummaryListRowKey>
-          <h2
-            class="govuk-heading-m"
-            htmlDiff
-            [current]="connection.current?.installationOrEntityName"
-            [previous]="connection.previous?.installationOrEntityName"
-            [isSingleToken]="true"></h2>
+          <h2 class="govuk-heading-m">{{ connection?.installationOrEntityName }}</h2>
         </dt>
         <dd govukSummaryListRowValue class="pre-wrap"></dd>
-        @if (isEditable()) {
-          <dd govukSummaryListRowActions>
-            <a
-              govukLink
-              [routerLink]="baseLink() + 'delete/' + $index"
-              [hidden-text]="connection.current?.installationOrEntityName">
-              Remove
-            </a>
-          </dd>
-        }
+        <dd govukSummaryListRowActions *ngIf="isEditable">
+          <a
+            govukLink
+            [routerLink]="baseLink + 'delete/' + i"
+            *ngIf="isEditable"
+            [hidden-text]="connection?.installationOrEntityName">
+            Remove
+          </a>
+        </dd>
       </div>
 
       <div govukSummaryListRow>
         <dt govukSummaryListRowKey>Type of entity</dt>
-        <dd
-          govukSummaryListRowValue
-          class="pre-wrap"
-          htmlDiff
-          [current]="connection.current?.entityType | entityType"
-          [previous]="connection.previous?.entityType | entityType"
-          [isSingleToken]="true"></dd>
-        @if (isEditable()) {
-          <dd govukSummaryListRowActions>
-            <a govukLink [routerLink]="basicChangeLink + ''" hidden-text="type of entity">Change</a>
-          </dd>
-        }
+        <dd govukSummaryListRowValue class="pre-wrap">{{ connection.entityType | entityType }}</dd>
+        <dd govukSummaryListRowActions *ngIf="isEditable">
+          <a govukLink [routerLink]="baseLink + i + ''" hidden-text="type of entity">Change</a>
+        </dd>
       </div>
       <div govukSummaryListRow>
         <dt govukSummaryListRowKey>Type of connection</dt>
-        <dd
-          govukSummaryListRowValue
-          class="pre-wrap"
-          htmlDiff
-          [current]="connection.current?.connectionType | connectionType"
-          [previous]="connection.previous?.connectionType | connectionType"
-          [isSingleToken]="true"></dd>
-        @if (isEditable()) {
-          <dd govukSummaryListRowActions>
-            <a govukLink [routerLink]="basicChangeLink + ''" hidden-text="type of connection">Change</a>
-          </dd>
-        }
+        <dd govukSummaryListRowValue class="pre-wrap">{{ connection.connectionType | connectionType }}</dd>
+        <dd govukSummaryListRowActions *ngIf="isEditable">
+          <a govukLink [routerLink]="baseLink + i + ''" hidden-text="type of connection">Change</a>
+        </dd>
       </div>
       <div govukSummaryListRow>
         <dt govukSummaryListRowKey>Flow direction</dt>
-        <dd
-          govukSummaryListRowValue
-          class="pre-wrap"
-          htmlDiff
-          [current]="connection.current?.flowDirection | flowDirectionType"
-          [previous]="connection.previous?.flowDirection | flowDirectionType"
-          [isSingleToken]="true"></dd>
-        @if (isEditable()) {
-          <dd govukSummaryListRowActions>
-            <a govukLink [routerLink]="basicChangeLink + ''" hidden-text="flow direction">Change</a>
-          </dd>
-        }
+        <dd govukSummaryListRowValue class="pre-wrap">{{ connection.flowDirection | flowDirectionType }}</dd>
+        <dd govukSummaryListRowActions *ngIf="isEditable">
+          <a govukLink [routerLink]="baseLink + i + ''" hidden-text="flow direction">Change</a>
+        </dd>
       </div>
-      <div govukSummaryListRow>
+      <div govukSummaryListRow *ngIf="connection.installationId">
         <dt govukSummaryListRowKey>Installation ID used in the registry</dt>
-        <dd
-          govukSummaryListRowValue
-          class="pre-wrap"
-          htmlDiff
-          [current]="connection.current?.installationId"
-          [previous]="connection.previous?.installationId"
-          [isSingleToken]="true"></dd>
-        @if (isEditable()) {
-          <dd govukSummaryListRowActions>
-            <a govukLink [routerLink]="basicChangeLink + ''" hidden-text="installation ID used in the registry">
-              Change
-            </a>
-          </dd>
-        }
+        <dd govukSummaryListRowValue class="pre-wrap">{{ connection.installationId }}</dd>
+        <dd govukSummaryListRowActions *ngIf="isEditable">
+          <a govukLink [routerLink]="baseLink + i + ''" hidden-text="installation ID used in the registry">Change</a>
+        </dd>
       </div>
       <div govukSummaryListRow>
         <dt govukSummaryListRowKey>Name of contact person</dt>
-        <dd
-          govukSummaryListRowValue
-          class="pre-wrap"
-          htmlDiff
-          [current]="connection.current?.contactPersonName"
-          [previous]="connection.previous?.contactPersonName"
-          [isSingleToken]="true"></dd>
-        @if (isEditable()) {
-          <dd govukSummaryListRowActions>
-            <a govukLink [routerLink]="basicChangeLink + ''" hidden-text="name of contact person">Change</a>
-          </dd>
-        }
+        <dd govukSummaryListRowValue class="pre-wrap">{{ connection.contactPersonName }}</dd>
+        <dd govukSummaryListRowActions *ngIf="isEditable">
+          <a govukLink [routerLink]="baseLink + i + ''" hidden-text="name of contact person">Change</a>
+        </dd>
       </div>
       <div govukSummaryListRow>
         <dt govukSummaryListRowKey>Email address</dt>
-        <dd
-          govukSummaryListRowValue
-          class="pre-wrap"
-          htmlDiff
-          [current]="connection.current?.emailAddress"
-          [previous]="connection.previous?.emailAddress"
-          [isSingleToken]="true"></dd>
-        @if (isEditable()) {
-          <dd govukSummaryListRowActions>
-            <a govukLink [routerLink]="basicChangeLink + ''" hidden-text="email address">Change</a>
-          </dd>
-        }
+        <dd govukSummaryListRowValue class="pre-wrap">{{ connection.emailAddress }}</dd>
+        <dd govukSummaryListRowActions *ngIf="isEditable">
+          <a govukLink [routerLink]="baseLink + i + ''" hidden-text="email address">Change</a>
+        </dd>
       </div>
       <div govukSummaryListRow>
         <dt govukSummaryListRowKey>Phone number</dt>
-        <dd
-          govukSummaryListRowValue
-          class="pre-wrap"
-          htmlDiff
-          [current]="connection.current?.phoneNumber"
-          [previous]="connection.previous?.phoneNumber"
-          [isSingleToken]="true"></dd>
-        @if (isEditable()) {
-          <dd govukSummaryListRowActions>
-            <a govukLink [routerLink]="basicChangeLink + ''" hidden-text="phone number">Change</a>
-          </dd>
-        }
+        <dd govukSummaryListRowValue class="pre-wrap">{{ connection.phoneNumber }}</dd>
+        <dd govukSummaryListRowActions *ngIf="isEditable">
+          <a govukLink [routerLink]="baseLink + i + ''" hidden-text="phone number">Change</a>
+        </dd>
       </div>
     </dl>
-  }
-}
+  </div>
+</ng-container>

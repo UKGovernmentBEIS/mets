@@ -2,13 +2,13 @@ import { InjectionToken } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
-import { addNewMmpSectionsForReview, applicableReviewGroupTasks } from '@permit-application/review/utils/review';
+import { applicableReviewGroupTasks } from '@permit-application/review/utils/review';
 import { TaskStatusPipe } from '@permit-application/shared/pipes/task-status.pipe';
 import { StatusKey } from '@permit-application/shared/types/permit-task.type';
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
-import { PermitTransferStore } from '@permit-transfer/store/permit-transfer.store';
+import { PermitApplicationState } from '@permit-application/store/permit-application.state';
+import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
 import { transferDetailsStatus } from '@permit-transfer/transfer-status';
 import { RequestTaskFileService } from '@shared/services/request-task-file-service/request-task-file.service';
 import { TaskItemStatus } from '@shared/task-list/task-list.interface';
@@ -16,37 +16,29 @@ import { TaskItemStatus } from '@shared/task-list/task-list.interface';
 import { GovukValidators } from 'govuk-components';
 
 import { permitApplicationReviewGroupDecision } from '../types/review.types';
-import {
-  reviewGroupTasksCompletedValidator,
-  transferDetailsCompletedValidator,
-} from './review-group-decision-form.validators';
+import { reviewGroupTasksCompletedValidator } from './review-group-decision-form.validators';
 import { createAnotherRequiredChange } from './review-group-decision-form-utils';
 
 export const REVIEW_GROUP_DECISION_FORM = new InjectionToken<UntypedFormGroup>('Review group decision form');
 
 export const reviewGroupDecisionFormProvider = {
   provide: REVIEW_GROUP_DECISION_FORM,
-  deps: [UntypedFormBuilder, PermitApplicationStore, ActivatedRoute, RequestTaskFileService, PermitTransferStore],
+  deps: [UntypedFormBuilder, PermitApplicationStore, ActivatedRoute, RequestTaskFileService],
   useFactory: (
     fb: UntypedFormBuilder,
     store: PermitApplicationStore<PermitApplicationState>,
     route: ActivatedRoute,
     requestTaskFileService: RequestTaskFileService,
-    transferStore: PermitTransferStore,
   ) => {
     const groupKey: permitApplicationReviewGroupDecision = route.snapshot.data.groupKey;
-    const reviewDecision =
-      store.reviewGroupDecisions(groupKey) ??
-      addNewMmpSectionsForReview(store.getState(), groupKey as any).reviewGroupDecisions;
+    const amendsIsNotDisplayed = store.amendsIsNotNeeded(groupKey);
+    const reviewDecision = store.reviewGroupDecisions(groupKey);
 
     const taskStatusPipe = new TaskStatusPipe(store);
     const reviewGroupTasks: string[] = applicableReviewGroupTasks(store.value)[groupKey];
     const reviewGroupTasksStatuses: Observable<TaskItemStatus>[] = [];
-
-    if (groupKey !== 'CONFIRM_TRANSFER_DETAILS') {
-      reviewGroupTasks &&
-        reviewGroupTasks.forEach((task) => reviewGroupTasksStatuses.push(taskStatusPipe.transform(task as StatusKey)));
-    }
+    reviewGroupTasks &&
+      reviewGroupTasks.forEach((task) => reviewGroupTasksStatuses.push(taskStatusPipe.transform(task as StatusKey)));
 
     return fb.group(
       {
@@ -62,10 +54,11 @@ export const reviewGroupDecisionFormProvider = {
         ),
       },
       {
-        asyncValidators:
-          groupKey === 'CONFIRM_TRANSFER_DETAILS'
-            ? transferDetailsCompletedValidator(transferDetailsStatus(transferStore.getState()))
-            : reviewGroupTasksCompletedValidator(reviewGroupTasksStatuses),
+        asyncValidators: reviewGroupTasksCompletedValidator(
+          amendsIsNotDisplayed
+            ? ([of(transferDetailsStatus(store.getState()))] as Observable<TaskItemStatus>[])
+            : reviewGroupTasksStatuses,
+        ),
         updateOn: 'change',
       },
     );

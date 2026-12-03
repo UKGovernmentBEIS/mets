@@ -1,13 +1,10 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { combineLatest, distinctUntilChanged, first, map, Observable, of, switchMap, take, withLatestFrom } from 'rxjs';
+import { combineLatest, first, map, Observable, of, switchMap, take, withLatestFrom } from 'rxjs';
 
 import { permitTypeMapLowercase } from '@permit-application/shared/utils/permit';
-import {
-  buildPermitDownloadFilename,
-  getPreviewDocumentsInfo,
-} from '@permit-application/shared/utils/previewDocuments.utils';
+import { getPreviewDocumentsInfo } from '@permit-application/shared/utils/previewDocuments.utils';
 
 import { PermitVariationReviewDecision, RequestActionsService, RequestItemsService } from 'pmrv-api';
 
@@ -92,11 +89,6 @@ export class SectionsContainerComponent extends SectionsContainerAbstractCompone
 
   isVariationSubmissionStatusCannotStartedYetOrComplete$ = this.variationSubmissionStatus$.pipe(
     map((status) => status === 'cannot start yet' || status === 'complete'),
-  );
-
-  customDownloadFilename$ = this.store.pipe(
-    map((state) => buildPermitDownloadFilename(state.competentAuthority, 'INSTALLATION', state.accountId)),
-    distinctUntilChanged(),
   );
 
   constructor(

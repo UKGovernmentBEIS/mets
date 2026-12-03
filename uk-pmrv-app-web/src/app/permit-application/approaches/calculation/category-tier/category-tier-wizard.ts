@@ -1,11 +1,11 @@
 import { StatusKey } from '../../../shared/types/permit-task.type';
 import { PermitApplicationState } from '../../../store/permit-application.state';
-import { formTierOptionsMap } from '../../shared/tier.map';
-import { calculationStatusKeyToSubtaskNameMapper, getCalculationSubtaskData } from './category-tier';
+import { getSubtaskData, statusKeyToSubtaskNameMapper } from './category-tier';
+import { formTierOptionsMap } from './tier/tier.map';
 
 export function isWizardComplete(state: PermitApplicationState, index: number, statusKey: StatusKey): boolean {
-  const subtaskData = getCalculationSubtaskData(state, index, statusKey);
-  const subtaskName = calculationStatusKeyToSubtaskNameMapper[statusKey];
+  const subtaskData = getSubtaskData(state, index, statusKey);
+  const subtaskName = statusKeyToSubtaskNameMapper[statusKey];
 
   const intermediateTierSelected =
     subtaskData?.tier && subtaskData.tier !== formTierOptionsMap[statusKey]?.options[0].value;

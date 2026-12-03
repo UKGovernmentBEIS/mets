@@ -1,10 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { SharedModule } from '@shared/shared.module';
 import { BasePage } from '@testing';
-
-import { AdditionalDocuments } from 'pmrv-api';
 
 import { AdditionalDocumentsSummaryTemplateComponent } from './documents-summary-template.component';
 
@@ -21,25 +19,24 @@ describe('DocumentsSummaryTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedModule],
-      providers: [provideRouter([])],
+      imports: [SharedModule, RouterTestingModule],
     }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AdditionalDocumentsSummaryTemplateComponent);
     component = fixture.componentInstance;
-    fixture.componentRef.setInput('data', {
+    component.data = {
       exist: true,
       documents: ['f13d4ca2-0581-4bb4-9826-fa5d4201a45c', '60fe9548-ac65-492a-b057-60033b0fbbed'],
-    } as AdditionalDocuments);
-    fixture.componentRef.setInput('files', [
+    };
+    component.files = [
       { downloadUrl: '/tasks/384/file-download/f13d4ca2-0581-4bb4-9826-fa5d4201a45c', fileName: 'cover.jpg' },
       {
         downloadUrl: '/tasks/384/file-download/60fe9548-ac65-492a-b057-60033b0fbbed',
         fileName: 'PublicationAgreement.pdf',
       },
-    ]);
+    ];
     page = new Page(fixture);
     fixture.detectChanges();
   });
@@ -50,6 +47,6 @@ describe('DocumentsSummaryTemplateComponent', () => {
 
   it('should show summary details', () => {
     expect(page.attachments).toHaveLength(2);
-    expect(page.attachments.map((dd) => dd.textContent)).toEqual(['cover.jpg', 'PublicationAgreement.pdf']);
+    expect(page.attachments.map((dd) => dd.textContent)).toEqual([' cover.jpg ', ' PublicationAgreement.pdf ']);
   });
 });

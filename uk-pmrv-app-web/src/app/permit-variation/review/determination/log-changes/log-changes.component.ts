@@ -14,7 +14,7 @@ import { logChangesFormProvider } from './log-changes-form.provider';
   selector: 'app-log-changes',
   standalone: false,
   template: `
-    <app-permit-task>
+    <app-permit-task [breadcrumb]="true">
       <app-wizard-step
         [showBackLink]="true"
         (formSubmit)="onContinue()"

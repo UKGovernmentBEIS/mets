@@ -23,7 +23,6 @@ import { PhysicalPartsGuardQuestionFormProvider } from './physical-parts-guard-q
 })
 export class PhysicalPartsGuardQuestionComponent implements PendingRequest {
   permitTask$ = this.route.data.pipe(map((x) => x?.permitTask));
-  private readonly changing: boolean = this.router.currentNavigation()?.extras?.state?.changing;
 
   constructor(
     @Inject(PERMIT_TASK_FORM) readonly form: UntypedFormGroup,
@@ -63,12 +62,12 @@ export class PhysicalPartsGuardQuestionComponent implements PendingRequest {
                 },
               },
             },
-            !!this.changing,
+            false,
             'mmpMethods',
           ),
         ),
         this.pendingRequest.trackRequest(),
       )
-      .subscribe(() => this.router.navigate([nextRoute], { relativeTo: this.route, state: { notification: true } }));
+      .subscribe(() => this.router.navigate([nextRoute], { relativeTo: this.route }));
   }
 }

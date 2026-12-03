@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
@@ -64,7 +65,8 @@ describe('AssignmentOfResponsibilitiesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedModule, SharedPermitModule, AssignmentOfResponsibilitiesComponent, MmpProcedureFormComponent],
+      declarations: [AssignmentOfResponsibilitiesComponent, MmpProcedureFormComponent],
+      imports: [RouterTestingModule, SharedModule, SharedPermitModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
@@ -145,7 +147,6 @@ describe('AssignmentOfResponsibilitiesComponent', () => {
 
           {
             ...mockState.permitSectionsCompleted,
-            MMP_PROCEDURES: [false],
             monitoringMethodologyPlans: [true],
             mmpProcedures: [false],
           },
@@ -155,9 +156,6 @@ describe('AssignmentOfResponsibilitiesComponent', () => {
       expect(navigateSpy).toHaveBeenCalledTimes(1);
       expect(navigateSpy).toHaveBeenCalledWith(['./monitoring-plan-appropriateness'], {
         relativeTo: activatedRoute,
-        state: {
-          notification: true,
-        },
       });
     });
   });

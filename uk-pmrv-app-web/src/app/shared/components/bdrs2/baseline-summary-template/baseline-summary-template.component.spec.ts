@@ -78,7 +78,7 @@ describe('BDRS2BaselineSummaryTemplateComponent', () => {
       'Yes',
       'Change CBAM decision',
       'Uploaded supporting files',
-      '100.png200.png',
+      '100.png  200.png',
       'Change  stage 2 baseline data report supporting files',
     ]);
   });

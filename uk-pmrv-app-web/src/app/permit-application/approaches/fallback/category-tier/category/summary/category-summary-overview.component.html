@@ -1,117 +1,41 @@
-<dl govuk-summary-list [class]="cssClass" [hasBorders]="true">
+<dl govuk-summary-list [class]="cssClass" [hasBorders]="false">
   <div govukSummaryListRow>
     <dt govukSummaryListRowKey>Source stream category</dt>
     <dd govukSummaryListRowValue>
-      @let sourceStream = sourceStreamCategory().sourceStream | findSourceStream | async;
-      @let originalSourceStream = originalSourceStreamCategory()?.sourceStream | findSourceStream: false | async;
-      @if (sourceStream) {
-        <span
-          htmlDiff
-          [current]="sourceStream | tierSourceStreamName: sourceStreamCategory()"
-          [previous]="
-            originalSourceStream ? (originalSourceStream | tierSourceStreamName: originalSourceStreamCategory()) : null
-          "
-          [isSingleToken]="true"></span>
-      }
+      <ng-container *ngIf="sourceStreamCategory.sourceStream | findSourceStream | async as sourceStream">
+        {{ sourceStream | tierSourceStreamName: sourceStreamCategory }}
+      </ng-container>
     </dd>
-    @if (isEditable()) {
-      <dd govukSummaryListRowActions>
-        <a govukLink [routerLink]="['../']" hidden-text="source stream category" [state]="{ changing: true }">Change</a>
-      </dd>
-    }
   </div>
   <div govukSummaryListRow>
     <dt govukSummaryListRowKey>Emission sources</dt>
     <dd govukSummaryListRowValue>
-      @for (emissionSourceId of combinedEmissionsSources(); track emissionSourceId) {
-        @let emissionSource = 'emissionSources' | task | async | emissionSource: emissionSourceId?.current;
-        @let originalEmissionSource =
-          originalSourceStreamCategory()
-            ? ('emissionSources' | task: false | async | emissionSource: emissionSourceId?.previous)
-            : null;
-
-        @if (emissionSource) {
-          <span
-            htmlDiff
-            [current]="emissionSource.reference + ' ' + emissionSource.description + (!$last ? ', ' : '')"
-            [previous]="
-              originalEmissionSource
-                ? originalEmissionSource.reference + ' ' + originalEmissionSource.description + (!$last ? ', ' : '')
-                : null
-            "
-            [isSingleToken]="true"></span>
-        }
-      }
+      <ng-container *ngFor="let emissionSourceId of sourceStreamCategory.emissionSources; let isLast = last">
+        <ng-container *ngIf="'emissionSources' | task | async | emissionSource: emissionSourceId as emissionSource">
+          {{ emissionSource.reference }}
+          {{ emissionSource.description + (!isLast ? ', ' : '') }}
+        </ng-container>
+      </ng-container>
     </dd>
-    @if (isEditable()) {
-      <dd govukSummaryListRowActions>
-        <a govukLink [routerLink]="['../']" hidden-text="emission sources" [state]="{ changing: true }">Change</a>
-      </dd>
-    }
   </div>
   <div govukSummaryListRow>
     <dt govukSummaryListRowKey>Estimated CO2 emitted</dt>
-    <dd
-      govukSummaryListRowValue
-      htmlDiff
-      [current]="(sourceStreamCategory().annualEmittedCO2Tonnes | number) + ' tonnes'"
-      [previous]="
-        originalSourceStreamCategory()?.annualEmittedCO2Tonnes
-          ? (originalSourceStreamCategory().annualEmittedCO2Tonnes | number) + ' tonnes'
-          : null
-      "
-      [isSingleToken]="true"></dd>
-    @if (isEditable()) {
-      <dd govukSummaryListRowActions>
-        <a govukLink [routerLink]="['../']" hidden-text="estimated CO2 emitted" [state]="{ changing: true }">Change</a>
-      </dd>
-    }
+    <dd govukSummaryListRowValue>{{ sourceStreamCategory.annualEmittedCO2Tonnes | number }} tonnes</dd>
   </div>
   <div govukSummaryListRow>
     <dt govukSummaryListRowKey>Measurement Devices Or Methods</dt>
     <dd govukSummaryListRowValue class="pre-line">
-      @for (deviceId of combinedMeasurementDevices(); track deviceId) {
-        @let device = 'measurementDevicesOrMethods' | task | async | measurementDeviceOrMethod: deviceId?.current;
-        @let originalDevice =
-          originalSourceStreamCategory()
-            ? ('measurementDevicesOrMethods' | task: false | async | measurementDeviceOrMethod: deviceId?.previous)
-            : null;
-
-        @if (device) {
-          <span
-            htmlDiff
-            [current]="(device | measurementDeviceOrMethodName) + (!$last ? '\n' : '')"
-            [previous]="originalDevice ? (originalDevice | measurementDeviceOrMethodName) + (!$last ? '\n' : '') : null"
-            [isSingleToken]="true"></span>
-        }
-      }
+      <ng-container *ngFor="let deviceId of sourceStreamCategory.measurementDevicesOrMethods; let isLast = last">
+        <ng-container
+          *ngIf="'measurementDevicesOrMethods' | task | async | measurementDeviceOrMethod: deviceId as device"
+        >
+          {{ device | measurementDeviceOrMethodName }} {{ !isLast ? '\n' : '' }}
+        </ng-container>
+      </ng-container>
     </dd>
-    @if (isEditable()) {
-      <dd govukSummaryListRowActions>
-        <a govukLink [routerLink]="['../']" hidden-text="measurement devices Or methods" [state]="{ changing: true }">
-          Change
-        </a>
-      </dd>
-    }
   </div>
-  <div govukSummaryListRow *ngIf="sourceStreamCategory().uncertainty">
+  <div govukSummaryListRow *ngIf="sourceStreamCategory.uncertainty">
     <dt govukSummaryListRowKey>Overall metering uncertainty</dt>
-    <dd
-      govukSummaryListRowValue
-      htmlDiff
-      [current]="sourceStreamCategory().uncertainty | meteringUncertaintyName"
-      [previous]="
-        originalSourceStreamCategory()?.uncertainty
-          ? (originalSourceStreamCategory()?.uncertainty | meteringUncertaintyName)
-          : null
-      "
-      [isSingleToken]="true"></dd>
-    @if (isEditable()) {
-      <dd govukSummaryListRowActions>
-        <a govukLink [routerLink]="['../']" hidden-text="overall metering uncertainty" [state]="{ changing: true }">
-          Change
-        </a>
-      </dd>
-    }
+    <dd govukSummaryListRowValue>{{ sourceStreamCategory.uncertainty | meteringUncertaintyName }}</dd>
   </div>
 </dl>

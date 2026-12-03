@@ -1,8 +1,9 @@
+import { HttpClientModule } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
 
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 import { CategoryTypeNamePipe } from '@shared/pipes/category-type-name.pipe';
 import { SourceStreamDescriptionPipe } from '@shared/pipes/source-streams-description.pipe';
 
@@ -16,6 +17,8 @@ import { EmissionSourcePipe } from '../../../../../shared/pipes/emission-source.
 import { FindSourceStreamPipe } from '../../../../../shared/pipes/find-source-stream.pipe';
 import { TaskPipe } from '../../../../../shared/pipes/task.pipe';
 import { TierSourceStreamNamePipe } from '../../../../../shared/pipes/tier-source-stream-name.pipe';
+import { PermitApplicationState } from '../../../../../store/permit-application.state';
+import { PermitApplicationStore } from '../../../../../store/permit-application.store';
 import { mockPermitApplyPayload } from '../../../../../testing/mock-permit-apply-action';
 import { mockState } from '../../../../../testing/mock-state';
 import { CategorySummaryOverviewComponent } from './category-summary-overview.component';
@@ -46,15 +49,17 @@ describe('CategorySummaryOverviewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        CategoryTypeNamePipe,
-        TaskPipe,
-        SharedModule,
+      imports: [RouterTestingModule, HttpClientModule, SharedModule],
+      declarations: [
+        TestComponent,
         FindSourceStreamPipe,
+        CategoryTypeNamePipe,
+        CategorySummaryOverviewComponent,
         EmissionSourcePipe,
+        EmissionPointPipe,
+        TaskPipe,
         TierSourceStreamNamePipe,
       ],
-      declarations: [TestComponent, CategorySummaryOverviewComponent, EmissionPointPipe],
       providers: [
         SourceStreamDescriptionPipe,
         CategoryTypeNamePipe,

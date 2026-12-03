@@ -1,18 +1,22 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
-import { ActivatedRouteStub, BasePage, mockClass } from '@testing';
+import { ActivatedRouteSnapshotStub, ActivatedRouteStub, BasePage, mockClass } from '@testing';
 
 import { TasksService } from 'pmrv-api';
 
 import { PermitIssuanceStore } from '../../permit-issuance/store/permit-issuance.store';
+import { SharedModule } from '../../shared/shared.module';
+import { SharedPermitModule } from '../shared/shared-permit.module';
+import { PermitApplicationState } from '../store/permit-application.state';
+import { PermitApplicationStore } from '../store/permit-application.store';
 import { mockPostBuild, mockState } from '../testing/mock-state';
 import { PermitTypeComponent } from './permit-type.component';
 
 describe('PermitTypeComponent', () => {
   let page: Page;
   let store: PermitApplicationStore<PermitApplicationState>;
+  let activatedRoute: ActivatedRouteSnapshotStub;
   let component: PermitTypeComponent;
   let fixture: ComponentFixture<PermitTypeComponent>;
 
@@ -38,15 +42,18 @@ describe('PermitTypeComponent', () => {
     fixture = TestBed.createComponent(PermitTypeComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
+    activatedRoute = new ActivatedRouteSnapshotStub({ taskId: '237', index: '0' });
     fixture.detectChanges();
     jest.clearAllMocks();
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PermitTypeComponent],
+      declarations: [PermitTypeComponent],
+      imports: [SharedModule, SharedPermitModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },
+        { provide: ActivatedRouteSnapshotStub, useValue: activatedRoute },
         { provide: TasksService, useValue: tasksService },
         {
           provide: PermitApplicationStore,
@@ -88,7 +95,7 @@ describe('PermitTypeComponent', () => {
       expect(tasksService.processRequestTaskAction).toHaveBeenCalledWith({
         ...mockPostBuild({}),
         requestTaskActionPayload: {
-          ...mockPostBuild({}, { PERMIT_TYPE: [false] }).requestTaskActionPayload,
+          ...mockPostBuild({}).requestTaskActionPayload,
           permitType: 'GHGE',
         },
       });

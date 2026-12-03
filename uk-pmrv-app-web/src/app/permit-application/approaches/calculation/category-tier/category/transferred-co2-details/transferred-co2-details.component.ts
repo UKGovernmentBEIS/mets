@@ -1,5 +1,4 @@
-import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -7,28 +6,18 @@ import { combineLatest, first, map, switchMap } from 'rxjs';
 
 import { PendingRequestService } from '@core/guards/pending-request.service';
 import { PendingRequest } from '@core/interfaces/pending-request.interface';
-import { CALCULATIONCategoryTierStatus } from '@permit-application/approaches/calculation/calculation-status';
-import { PermitTaskComponent } from '@permit-application/shared/permit-task/permit-task.component';
-import { getPermitWizardStep, reviewRequestTaskTypes } from '@permit-application/shared/utils';
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
-import { SharedModule } from '@shared/shared.module';
+import { PermitApplicationState } from '@permit-application/store/permit-application.state';
+import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
 
 import { CalculationOfCO2MonitoringApproach, CalculationSourceStreamCategoryAppliedTier } from 'pmrv-api';
 
 @Component({
-  selector: 'app-permit-calculation-transferred-co2-details',
-  imports: [AsyncPipe, PermitTaskComponent, SharedModule],
+  selector: 'app-transferred-co2-details',
+  standalone: false,
   templateUrl: './transferred-co2-details.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PermitCalculationCategoryTransferredCo2DetailsComponent implements PendingRequest {
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
-  readonly pendingRequest = inject(PendingRequestService);
-  readonly store = inject(PermitApplicationStore<PermitApplicationState>);
-
-  private readonly changing = this.router.currentNavigation()?.extras?.state?.changing;
-
+export class TransferredCo2DetailsComponent implements PendingRequest {
   index$ = this.route.paramMap.pipe(map((paramMap) => Number(paramMap.get('index'))));
 
   sourceStreamCategory$ = this.index$.pipe(
@@ -41,10 +30,14 @@ export class PermitCalculationCategoryTransferredCo2DetailsComponent implements 
     ),
   );
 
-  onSubmit(form: UntypedFormGroup): void {
-    const { next } = getPermitWizardStep('calculation', 'tranferred-co2-details', this.changing);
-    const isReviewTask = reviewRequestTaskTypes.includes(this.store.getState().requestTaskType);
+  constructor(
+    readonly store: PermitApplicationStore<PermitApplicationState>,
+    readonly pendingRequest: PendingRequestService,
+    private readonly router: Router,
+    private readonly route: ActivatedRoute,
+  ) {}
 
+  onSubmit(form: UntypedFormGroup): void {
     combineLatest([
       this.index$,
       this.store.findTask<CalculationSourceStreamCategoryAppliedTier[]>(
@@ -113,18 +106,11 @@ export class PermitCalculationCategoryTransferredCo2DetailsComponent implements 
                       index === idx ? true : item,
                     )
                   : [...(state.permitSectionsCompleted.CALCULATION_CO2_Category ?? []), true],
-              CALCULATION_CO2_Category_Tier: (
-                (state.permitSectionsCompleted.CALCULATION_CO2_Category_Tier.length > 0
-                  ? state.permitSectionsCompleted.CALCULATION_CO2_Category_Tier
-                  : undefined) ??
-                (tiers ?? [false]).map((_, i) => CALCULATIONCategoryTierStatus(state, i) === 'complete')
-              ).map((tierStatus, idx) => (idx === index ? false : tierStatus)),
-              ...(isReviewTask ? null : { CALCULATION_CO2: [false] }),
             },
           });
         }),
         this.pendingRequest.trackRequest(),
       )
-      .subscribe(() => this.router.navigate([next], { relativeTo: this.route, state: { notification: true } }));
+      .subscribe(() => this.router.navigate(['../summary'], { relativeTo: this.route, state: { notification: true } }));
   }
 }

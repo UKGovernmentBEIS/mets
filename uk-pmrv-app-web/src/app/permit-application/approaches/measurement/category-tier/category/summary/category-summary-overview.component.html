@@ -1,117 +1,39 @@
-@let data = this.data();
-@let originalData = this.originalData();
-
-<dl govuk-summary-list [class]="cssClass()" [hasBorders]="true">
+<dl govuk-summary-list [class]="cssClass" [hasBorders]="false">
   <div govukSummaryListRow>
     <dt govukSummaryListRowKey>Source stream category</dt>
     <dd govukSummaryListRowValue>
-      @for (sourceStreamId of mergeSourceStreams(data?.sourceStreams, originalData?.sourceStreams); track $index) {
-        @let currentSourceStream = 'sourceStreams' | task | async | sourceStream: sourceStreamId?.current;
-        @let previousSourceStream = 'sourceStreams' | task | async | sourceStream: sourceStreamId?.previous;
-
-        @let currentSourceStreamText =
-          currentSourceStream
-            ? `${currentSourceStream?.reference} ${(currentSourceStream | sourceStreamDescription) || ''} ${!$last ? ', ' : ''}`
-            : null;
-        @let previousSourceStreamText =
-          previousSourceStream
-            ? `${previousSourceStream?.reference || ''} ${(previousSourceStream | sourceStreamDescription) || ''} ${!$last ? ', ' : ''}`
-            : null;
-
-        <span
-          htmlDiff
-          [current]="currentSourceStreamText"
-          [previous]="previousSourceStreamText"
-          [isSingleToken]="true"></span>
-      }
+      <ng-container *ngFor="let sourceStreamId of emissionPointCategory.sourceStreams; let isLast = last">
+        <ng-container *ngIf="'sourceStreams' | task | async | sourceStream: sourceStreamId as sourceStream">
+          {{ sourceStream.reference }} {{ (sourceStream | sourceStreamDescription) + (!isLast ? ', ' : '') }}
+        </ng-container>
+      </ng-container>
     </dd>
-    @if (isEditable()) {
-      <dd govukSummaryListRowActions>
-        <a govukLink [routerLink]="['../']" hidden-text="source stream category" [state]="{ changing: true }">Change</a>
-      </dd>
-    }
   </div>
   <div govukSummaryListRow>
     <dt govukSummaryListRowKey>Emission sources</dt>
     <dd govukSummaryListRowValue>
-      @for (
-        emissionSourceId of mergeEmissionSources(data?.emissionSources, originalData?.emissionSources);
-        track $index
-      ) {
-        @let currentEmissionSource = 'emissionSources' | task | async | emissionSource: emissionSourceId?.current;
-        @let previousEmissionSource = 'emissionSources' | task | async | emissionSource: emissionSourceId?.previous;
-
-        @let currentEmissionSourceText =
-          currentEmissionSource
-            ? `${currentEmissionSource?.reference} ${currentEmissionSource?.description + (!$last ? ', ' : '')}`
-            : null;
-        @let previousEmissionSourceText =
-          previousEmissionSource
-            ? `${previousEmissionSource?.reference || ''} ${previousEmissionSource?.description || '' + (!$last ? ', ' : '')}`
-            : null;
-
-        <span
-          htmlDiff
-          [current]="currentEmissionSourceText"
-          [previous]="previousEmissionSourceText"
-          [isSingleToken]="true"></span>
-      }
+      <ng-container *ngFor="let emissionSourceId of emissionPointCategory.emissionSources; let isLast = last">
+        <ng-container *ngIf="'emissionSources' | task | async | emissionSource: emissionSourceId as emissionSource">
+          {{ emissionSource.reference }}
+          {{ emissionSource.description + (!isLast ? ', ' : '') }}
+        </ng-container>
+      </ng-container>
     </dd>
-    @if (isEditable()) {
-      <dd govukSummaryListRowActions>
-        <a govukLink [routerLink]="['../']" hidden-text="emission sources" [state]="{ changing: true }">Change</a>
-      </dd>
-    }
   </div>
   <div govukSummaryListRow>
     <dt govukSummaryListRowKey>Emission point</dt>
     <dd govukSummaryListRowValue>
-      @let currentEmissionPoint = data?.emissionPoint | findEmissionPoint | async;
-      @let currentEmissionPointText =
-        currentEmissionPoint ? `${currentEmissionPoint?.reference} ${currentEmissionPoint?.description}` : null;
-
-      @let previousEmissionPoint = originalData?.emissionPoint | findEmissionPoint | async;
-      @let previousEmissionPointText =
-        previousEmissionPoint ? `${previousEmissionPoint?.reference} ${previousEmissionPoint?.description}` : null;
-
-      <span
-        htmlDiff
-        [current]="currentEmissionPointText"
-        [previous]="previousEmissionPointText"
-        [isSingleToken]="true"></span>
+      <ng-container *ngIf="emissionPointCategory.emissionPoint | findEmissionPoint | async as emissionPoint">
+        {{ emissionPoint.reference }} {{ emissionPoint.description }}
+      </ng-container>
     </dd>
-    @if (isEditable()) {
-      <dd govukSummaryListRowActions>
-        <a govukLink [routerLink]="['../']" hidden-text="emission point" [state]="{ changing: true }">Change</a>
-      </dd>
-    }
   </div>
   <div govukSummaryListRow>
     <dt govukSummaryListRowKey>Estimated CO2 emitted</dt>
-    <dd
-      govukSummaryListRowValue
-      htmlDiff
-      [current]="data?.annualEmittedCO2Tonnes ? `${(data?.annualEmittedCO2Tonnes | number)} tonnes` : null"
-      [previous]="
-        originalData?.annualEmittedCO2Tonnes ? `${(originalData?.annualEmittedCO2Tonnes | number)} tonnes` : null
-      "
-      [isSingleToken]="true"></dd>
-    @if (isEditable()) {
-      <dd govukSummaryListRowActions>
-        <a govukLink [routerLink]="['../']" hidden-text="estimated CO2 emitted" [state]="{ changing: true }">Change</a>
-      </dd>
-    }
+    <dd govukSummaryListRowValue>{{ emissionPointCategory.annualEmittedCO2Tonnes | number }} tonnes</dd>
   </div>
 </dl>
-
-@if (data?.transfer) {
-  <h2 class="govuk-heading-m govuk-!-margin-bottom-2">Transferred CO2</h2>
-  <app-permit-transfer-installation-summary-template
-    [data]="data?.transfer"
-    [originalData]="originalData?.transfer"
-    [isEditable]="isEditable()"
-    cssClass="cssClass()"
-    [hasBorders]="true"
-    changeLinkForGuardQuestion="../"
-    changeLinkForOtherFields="../tranferred-co2-details"></app-permit-transfer-installation-summary-template>
-}
+<ng-container *ngIf="emissionPointCategory.transfer">
+  <app-transfer-installation-summary-template [transfer]="emissionPointCategory.transfer" cssClass="cssClass">
+  </app-transfer-installation-summary-template>
+</ng-container>

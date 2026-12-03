@@ -2,16 +2,18 @@
   [breadcrumb]="[
     {
       text: 'MEASUREMENT_N2O' | monitoringApproachDescription,
-      link: ['nitrous-oxide'],
-    },
-  ]">
+      link: ['nitrous-oxide']
+    }
+  ]"
+>
   <app-wizard-step
     (formSubmit)="onSubmit()"
     [formGroup]="form"
     submitText="Confirm and complete"
     [caption]="'MEASUREMENT_N2O' | monitoringApproachDescription"
     heading="Calculation of gas flow"
-    [hideSubmit]="(store.isEditable$ | async) === false">
+    [hideSubmit]="(store.isEditable$ | async) === false"
+  >
     <div class="govuk-body">
       <p>
         Where gas flow is determined by calculation, give details about the written procedure for the calculation,
@@ -21,17 +23,18 @@
 
     <app-boolean-radio-group controlName="exist" legend="Is gas flow determined by calculation?">
       <div govukConditionalContent>
-        <app-permit-procedure-form formGroupName="procedureForm">
+        <app-procedure-form formGroupName="procedureForm">
           <div class="govuk-body">
             <h2>Provide gas flow details</h2>
             <p>Provide details of the procedures used for this calculation for each relevant emission source.</p>
           </div>
-        </app-permit-procedure-form>
+        </app-procedure-form>
       </div>
     </app-boolean-radio-group>
   </app-wizard-step>
 
   <app-approach-return-link
     [parentTitle]="'MEASUREMENT_N2O' | monitoringApproachDescription"
-    reviewGroupUrl="nitrous-oxide"></app-approach-return-link>
+    reviewGroupUrl="nitrous-oxide"
+  ></app-approach-return-link>
 </app-permit-task>

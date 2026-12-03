@@ -1,1505 +1,974 @@
-@if (vm$ | async; as vm) {
-  <h2 class="govuk-heading-m">Sub-installation details</h2>
-  <dl govuk-summary-list [hasBorders]="true" [class.govuk-!-margin-bottom-0]="isPreview">
-    <div govukSummaryListRow>
-      <dt govukSummaryListRowKey>Sub-installation type</dt>
-      <dd
-        govukSummaryListRowValue
-        htmlDiff
-        [isSingleToken]="true"
-        [current]="vm.subInstallation?.subInstallationType | subInstallationType"
-        [previous]="
-          vm.originalSubInstallation?.subInstallationType
-            ? (vm.originalSubInstallation?.subInstallationType | subInstallationType)
-            : null
-        "></dd>
-      <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-        <a govukLink [routerLink]="['..']" [state]="{ changing: true }" hidden-text="sub-installation type">Change</a>
-      </dd>
-    </div>
-    <div govukSummaryListRow>
-      <dt govukSummaryListRowKey>Describe the system boundaries of this sub-installation</dt>
-      <dd
-        govukSummaryListRowValue
-        class="pre-wrap"
-        htmlDiff
-        [isSingleToken]="false"
-        [current]="vm.subInstallation?.description"
-        [previous]="vm.originalSubInstallation?.description"></dd>
-      <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-        <a
-          govukLink
-          [routerLink]="['..']"
-          [state]="{ changing: true }"
-          hidden-text="description the system boundaries of this sub-installation">
-          Change
-        </a>
-      </dd>
-    </div>
-
-    <div govukSummaryListRow *ngIf="(vm$ | async)?.supportingFiles?.length > 0">
-      <dt govukSummaryListRowKey>Supporting files</dt>
-      <dd govukSummaryListRowValue>
-        <app-summary-download-files
-          [files]="store.getDownloadUrlFiles((vm$ | async)?.supportingFiles)"
-          [originalFiles]="
-            store.getDownloadUrlFiles((vm$ | async)?.originalSupportingFiles)
-          "></app-summary-download-files>
-      </dd>
-      <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-        <a
-          govukLink
-          [routerLink]="['..']"
-          [state]="{ changing: true }"
-          hidden-text="sub-installation details supporting files">
-          Change
-        </a>
-      </dd>
-    </div>
-  </dl>
-
-  <h2 class="govuk-heading-m">Annual activity levels</h2>
-  <dl govuk-summary-list [hasBorders]="true" [class.govuk-!-margin-bottom-0]="isPreview">
-    <ng-container *ngIf="vm.subInstallation?.annualLevel?.annualLevelType === 'ACTIVITY_HEAT'">
-      <div govukSummaryListRow *ngFor="let dataSource of vm.combinedMeasurableHeatFlowList; let i = index">
-        <dt govukSummaryListRowKey>
-          Data Source
-          {{
-            dataSource?.current
-              ? +dataSource?.current?.measurableHeatFlowQuantificationNo + 1
-              : +dataSource?.previous?.measurableHeatFlowQuantificationNo + 1
-          }}
-        </dt>
-        <dd govukSummaryListRowValue>
-          <p *ngIf="dataSource?.current?.quantification || dataSource?.previous?.quantification">
-            Quantification of measurable heat flows:
-            <br />
-            <span
-              htmlDiff
-              [isSingleToken]="true"
-              [current]="dataSource?.current?.quantification | productBenchmark45DataSource"
-              [previous]="
-                dataSource?.previous?.quantification
-                  ? (dataSource?.previous?.quantification | productBenchmark45DataSource)
-                  : null
-              "></span>
-          </p>
-          <p *ngIf="dataSource?.current?.net || dataSource?.previous?.net">
-            Net measurable heat flows:
-            <br />
-            <span
-              htmlDiff
-              [isSingleToken]="true"
-              [current]="dataSource?.current?.net | productBenchmark72DataSource"
-              [previous]="
-                dataSource?.previous?.net ? (dataSource?.previous?.net | productBenchmark72DataSource) : null
-              "></span>
-          </p>
-        </dd>
-        <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-          <a
-            govukLink
-            routerLink="../annual-activity-levels-heat"
-            [state]="{ changing: true }"
-            hidden-text="annual activity levels data source">
-            Change
-          </a>
-        </dd>
-      </div>
-    </ng-container>
-
-    <ng-container *ngIf="vm.subInstallation?.annualLevel?.annualLevelType === 'ACTIVITY_FUEL'">
-      <div govukSummaryListRow *ngFor="let dataSource of vm.combinedAnnualFuelDataSources; let i = index">
-        <dt govukSummaryListRowKey>
-          Data Source
-          {{
-            dataSource?.current
-              ? +dataSource?.current?.dataSourceQuantificationNumber + 1
-              : +dataSource?.previous?.dataSourceQuantificationNumber + 1
-          }}
-        </dt>
-        <dd govukSummaryListRowValue>
-          <p *ngIf="dataSource?.current?.fuelInput || dataSource?.previous?.fuelInput">
-            Fuel input:
-            <br />
-            <span
-              htmlDiff
-              [isSingleToken]="true"
-              [current]="dataSource?.current?.fuelInput | productBenchmark44DataSource"
-              [previous]="
-                dataSource?.previous?.fuelInput
-                  ? (dataSource?.previous?.fuelInput | productBenchmark44DataSource)
-                  : null
-              "></span>
-          </p>
-          <p *ngIf="dataSource?.current?.energyContent || dataSource?.previous?.energyContent">
-            Energy content:
-            <br />
-            <span
-              htmlDiff
-              [isSingleToken]="true"
-              [current]="dataSource?.current?.energyContent | productBenchmark46DataSource"
-              [previous]="
-                dataSource?.previous?.energyContent
-                  ? (dataSource?.previous?.energyContent | productBenchmark46DataSource)
-                  : null
-              "></span>
-          </p>
-        </dd>
-        <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-          <a
-            govukLink
-            [routerLink]="['../annual-activity-levels-fuel']"
-            [state]="{ changing: true }"
-            hidden-text="annual activity levels data source">
-            Change
-          </a>
-        </dd>
-      </div>
-    </ng-container>
-
-    <div govukSummaryListRow>
-      <dt govukSummaryListRowKey>Description of methodology applied for each data source</dt>
-      <dd
-        govukSummaryListRowValue
-        class="pre-wrap"
-        htmlDiff
-        [isSingleToken]="false"
-        [current]="vm.subInstallation?.annualLevel.methodologyAppliedDescription"
-        [previous]="vm.originalSubInstallation?.annualLevel?.methodologyAppliedDescription"></dd>
-      <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-        <a
-          govukLink
-          [routerLink]="[routerLinkAnnual(vm.subInstallation?.annualLevel?.annualLevelType)]"
-          [state]="{ changing: true }"
-          hidden-text="annual activity levels description of methodology applied for each data source">
-          Change
-        </a>
-      </dd>
-    </div>
-
-    <ng-container *ngIf="vm.subInstallation?.annualLevel?.hierarchicalOrder">
-      <div govukSummaryListRow>
-        <dt govukSummaryListRowKey>Has the hierarchical order been followed?</dt>
-        <dd
-          govukSummaryListRowValue
-          htmlDiff
-          [isSingleToken]="false"
-          [current]="vm.subInstallation?.annualLevel.hierarchicalOrder.followed === true ? 'Yes' : 'No'"
-          [previous]="
-            vm.originalSubInstallation?.annualLevel?.hierarchicalOrder?.followed !== null &&
-            vm.originalSubInstallation?.annualLevel?.hierarchicalOrder?.followed !== undefined
-              ? vm.originalSubInstallation?.annualLevel?.hierarchicalOrder?.followed === true
-                ? 'Yes'
-                : 'No'
-              : null
-          ">
-          <br />
-          <ng-container *ngIf="!vm.subInstallation?.annualLevel.hierarchicalOrder.followed">
-            <span
-              htmlDiff
-              [isSingleToken]="true"
-              [current]="
-                vm.subInstallation?.annualLevel.hierarchicalOrder.notFollowingHierarchicalOrderReason
-                  | notFollowingHierarchicalOrderReason
-              "
-              [previous]="
-                vm.originalSubInstallation?.annualLevel?.hierarchicalOrder?.notFollowingHierarchicalOrderReason
-                  ? (vm.originalSubInstallation?.annualLevel?.hierarchicalOrder?.notFollowingHierarchicalOrderReason
-                    | notFollowingHierarchicalOrderReason)
-                  : null
-              "></span>
-          </ng-container>
-        </dd>
-        <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-          <a
-            govukLink
-            [routerLink]="[routerLinkAnnual(vm.subInstallation?.annualLevel?.annualLevelType)]"
-            [state]="{ changing: true }"
-            hidden-text="if the hierarchical order has been followed, annual activity levels">
-            Change
-          </a>
-        </dd>
-      </div>
-
-      <div govukSummaryListRow *ngIf="!vm.subInstallation?.annualLevel?.hierarchicalOrder?.followed">
-        <dt govukSummaryListRowKey>Details on any deviation from the hierarchy</dt>
-        <dd
-          govukSummaryListRowValue
-          class="pre-wrap"
-          htmlDiff
-          [isSingleToken]="false"
-          [current]="vm.subInstallation?.annualLevel.hierarchicalOrder.notFollowingHierarchicalOrderDescription"
-          [previous]="
-            vm.originalSubInstallation?.annualLevel?.hierarchicalOrder?.notFollowingHierarchicalOrderDescription
-          "></dd>
-        <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-          <a
-            govukLink
-            [routerLink]="[routerLinkAnnual(vm.subInstallation?.annualLevel?.annualLevelType)]"
-            [state]="{ changing: true }"
-            hidden-text="annual activity levels details on any deviation from the hierarchy">
-            Change
-          </a>
-        </dd>
-      </div>
-    </ng-container>
-
-    <div govukSummaryListRow>
-      <dt govukSummaryListRowKey>Description of the methodology used for keeping track of the products produced</dt>
-      <dd
-        govukSummaryListRowValue
-        class="pre-wrap"
-        htmlDiff
-        [isSingleToken]="false"
-        [current]="vm.subInstallation?.annualLevel?.trackingMethodologyDescription"
-        [previous]="vm.originalSubInstallation?.annualLevel?.trackingMethodologyDescription"></dd>
-      <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-        <a
-          govukLink
-          [routerLink]="[routerLinkAnnual(vm.subInstallation?.annualLevel?.annualLevelType)]"
-          [state]="{ changing: true }"
-          hidden-text="description of the methodology used for keeping track of the products produced">
-          Change
-        </a>
-      </dd>
-    </div>
-
-    <div govukSummaryListRow *ngIf="(vm$ | async)?.annualSupportingFiles?.length > 0">
-      <dt govukSummaryListRowKey>Supporting files</dt>
-      <dd govukSummaryListRowValue>
-        <app-summary-download-files
-          [files]="store.getDownloadUrlFiles((vm$ | async)?.annualSupportingFiles)"
-          [originalFiles]="
-            store.getDownloadUrlFiles((vm$ | async)?.originalAnnualSupportingFiles)
-          "></app-summary-download-files>
-      </dd>
-      <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-        <a
-          govukLink
-          [routerLink]="[routerLinkAnnual(vm.subInstallation?.annualLevel?.annualLevelType)]"
-          [state]="{ changing: true }"
-          hidden-text="annual activity levels supporting files">
-          Change
-        </a>
-      </dd>
-    </div>
-  </dl>
-
-  <ng-container *ngIf="vm.subInstallation?.directlyAttributableEmissions">
-    <h2 class="govuk-heading-m">Directly attributable emissions</h2>
-    <dl govuk-summary-list [hasBorders]="true" [class.govuk-!-margin-bottom-0]="isPreview">
-      <div govukSummaryListRow>
-        <dt govukSummaryListRowKey>Attribution of directly attributable emissions</dt>
-        <dd
-          govukSummaryListRowValue
-          class="pre-wrap"
-          htmlDiff
-          [isSingleToken]="false"
-          [current]="vm.subInstallation?.directlyAttributableEmissions.attribution"
-          [previous]="vm.originalSubInstallation?.directlyAttributableEmissions?.attribution"></dd>
-        <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-          <a
-            govukLink
-            [routerLink]="['../directly-attributable-emissions']"
-            [state]="{ changing: true }"
-            hidden-text="attribution of directly attributable emissions">
-            Change
-          </a>
-        </dd>
-      </div>
-
-      <div govukSummaryListRow *ngIf="(vm$ | async)?.directlyAttributableEmissionsSupportingFiles?.length > 0">
-        <dt govukSummaryListRowKey>Supporting files</dt>
-        <dd govukSummaryListRowValue>
-          <app-summary-download-files
-            [files]="store.getDownloadUrlFiles((vm$ | async)?.directlyAttributableEmissionsSupportingFiles)"
-            [originalFiles]="
-              store.getDownloadUrlFiles((vm$ | async)?.originalDirectlyAttributableEmissionsSupportingFiles)
-            "></app-summary-download-files>
-        </dd>
-        <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-          <a
-            govukLink
-            [routerLink]="['../directly-attributable-emissions']"
-            [state]="{ changing: true }"
-            hidden-text="directly attributable emissions supporting files">
-            Change
-          </a>
-        </dd>
-      </div>
-    </dl>
-  </ng-container>
-
-  <ng-container *ngIf="vm.subInstallation?.fuelInputAndRelevantEmissionFactor">
-    <h2 class="govuk-heading-m">Fuel input and relevant emission factor</h2>
-    <dl govuk-summary-list [hasBorders]="true" [class.govuk-!-margin-bottom-0]="isPreview">
-      @if (
-        vm.subInstallation?.fuelInputAndRelevantEmissionFactor?.['exists'] !== null &&
-        vm.subInstallation?.fuelInputAndRelevantEmissionFactor?.['exists'] !== undefined
-      ) {
+<ng-container *ngIf="'monitoringMethodologyPlans' | task: !showOriginal | async as monitoringMethodologyPlans">
+  <ng-container *ngIf="subInstallationNo$ | async as subInstallationNo">
+    <ng-container *ngIf="monitoringMethodologyPlans?.digitizedPlan?.subInstallations[+subInstallationNo] as data">
+      <h2 class="govuk-heading-m">Sub-installation details</h2>
+      <dl govuk-summary-list [hasBorders]="true" [class.govuk-!-margin-bottom-0]="isPreview">
         <div govukSummaryListRow>
-          <dt govukSummaryListRowKey>Is fuel input relevant for this sub-installation?</dt>
-          <dd
-            govukSummaryListRowValue
-            htmlDiff
-            [isSingleToken]="true"
-            [current]="vm.subInstallation?.fuelInputAndRelevantEmissionFactor?.['exists'] ? 'Yes' : 'No'"
-            [previous]="
-              vm.originalSubInstallation?.fuelInputAndRelevantEmissionFactor?.['exists'] !== null &&
-              vm.originalSubInstallation?.fuelInputAndRelevantEmissionFactor?.['exists'] !== undefined
-                ? vm.originalSubInstallation?.fuelInputAndRelevantEmissionFactor?.['exists']
-                  ? 'Yes'
-                  : 'No'
-                : null
-            "></dd>
+          <dt govukSummaryListRowKey>Sub-installation type</dt>
+          <dd govukSummaryListRowValue>{{ data.subInstallationType | subInstallationType }}</dd>
           <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../fuel-input-relevant-emission-factor']"
-              [state]="{ changing: true }"
-              hidden-text="fuel input and relevant emission factor">
+            <a govukLink [routerLink]="['..']" [state]="{ changing: true }" hidden-text="sub-installation type">
               Change
             </a>
           </dd>
         </div>
-      }
-
-      @if (
-        vm.subInstallation?.fuelInputAndRelevantEmissionFactor?.['exists'] === true ||
-        ![
-          'HEAT_BENCHMARK_CL',
-          'HEAT_BENCHMARK_NON_CL',
-          'DISTRICT_HEATING_NON_CL',
-          'HEAT_BENCHMARK_CL_CBAM',
-          'HEAT_BENCHMARK_CL_NON_CBAM',
-        ].includes(vm.subInstallation?.subInstallationType)
-      ) {
         <div govukSummaryListRow>
-          <dt govukSummaryListRowKey>Is there any fuel input from waste gases?</dt>
-          <dd
-            govukSummaryListRowValue
-            htmlDiff
-            [isSingleToken]="true"
-            [current]="vm.subInstallation?.fuelInputAndRelevantEmissionFactor?.['wasteGasesInput'] ? 'Yes' : 'No'"
-            [previous]="
-              vm.originalSubInstallation?.fuelInputAndRelevantEmissionFactor?.['wasteGasesInput'] !== null &&
-              vm.originalSubInstallation?.fuelInputAndRelevantEmissionFactor?.['wasteGasesInput'] !== undefined
-                ? vm.originalSubInstallation?.fuelInputAndRelevantEmissionFactor?.['wasteGasesInput']
-                  ? 'Yes'
-                  : 'No'
-                : null
-            "></dd>
+          <dt govukSummaryListRowKey>Describe the system boundaries of this sub-installation</dt>
+          <dd govukSummaryListRowValue class="pre-wrap">{{ data.description }}</dd>
           <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
             <a
               govukLink
-              [routerLink]="['../fuel-input-relevant-emission-factor']"
+              [routerLink]="['..']"
               [state]="{ changing: true }"
-              hidden-text="if there is any fuel input from waste gases">
+              hidden-text="description the system boundaries of this sub-installation">
               Change
             </a>
           </dd>
         </div>
 
-        <div
-          govukSummaryListRow
-          *ngFor="let dataSource of vm.combinedFuelInputAndRelevantEmissionFactorDataSources; let i = index">
-          <dt govukSummaryListRowKey>
-            Data Source
-            {{
-              dataSource?.current
-                ? +dataSource?.current?.fuelInputDataSourceNo + 1
-                : +dataSource?.previous?.fuelInputDataSourceNo + 1
-            }}
-          </dt>
-          <dd govukSummaryListRowValue>
-            <p *ngIf="dataSource?.current?.fuelInput || dataSource?.previous?.fuelInput">
-              Fuel input:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="dataSource?.current?.fuelInput | productBenchmark44DataSource"
-                [previous]="
-                  dataSource?.previous?.fuelInput
-                    ? (dataSource?.previous?.fuelInput | productBenchmark44DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
-            <p *ngIf="dataSource?.current?.netCalorificValue || dataSource?.previous?.netCalorificValue">
-              Net calorific value:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="dataSource?.current?.netCalorificValue | productBenchmark46DataSource"
-                [previous]="
-                  dataSource?.previous?.['netCalorificValue']
-                    ? (dataSource?.previous?.['netCalorificValue'] | productBenchmark46DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
-            <p *ngIf="dataSource?.current?.weightedEmissionFactor || dataSource?.previous?.weightedEmissionFactor">
-              Weighted emission factor:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="dataSource?.current?.weightedEmissionFactor | productBenchmark46DataSource"
-                [previous]="
-                  dataSource?.previous?.weightedEmissionFactor
-                    ? (dataSource?.previous?.weightedEmissionFactor | productBenchmark46DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
-
-            <p *ngIf="dataSource?.current?.wasteGasFuelInput || dataSource?.previous?.wasteGasFuelInput">
-              Fuel input from waste gases:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="dataSource?.current?.wasteGasFuelInput | productBenchmark44DataSource"
-                [previous]="
-                  dataSource?.previous?.['wasteGasFuelInput']
-                    ? (dataSource?.previous?.['wasteGasFuelInput'] | productBenchmark44DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
-            <p
-              *ngIf="dataSource?.current?.wasteGasNetCalorificValue || dataSource?.previous?.wasteGasNetCalorificValue">
-              Net calorific value for waste gas:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="dataSource?.current?.['wasteGasNetCalorificValue'] | productBenchmark46DataSource"
-                [previous]="
-                  dataSource?.previous?.['wasteGasNetCalorificValue']
-                    ? (dataSource?.previous?.['wasteGasNetCalorificValue'] | productBenchmark46DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
-            <p *ngIf="dataSource?.current?.emissionFactor || dataSource?.previous?.emissionFactor">
-              Emission factor:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="dataSource?.current?.['emissionFactor'] | productBenchmark46DataSource"
-                [previous]="
-                  dataSource?.previous?.['emissionFactor']
-                    ? (dataSource?.previous?.['emissionFactor'] | productBenchmark46DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
-          </dd>
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../fuel-input-relevant-emission-factor']"
-              [state]="{ changing: true }"
-              hidden-text="fuel input and relevant emission factor data source">
-              Change
-            </a>
-          </dd>
-        </div>
-
-        <div govukSummaryListRow>
-          <dt govukSummaryListRowKey>Description of methodology applied for each data source</dt>
-          <dd
-            govukSummaryListRowValue
-            class="pre-wrap"
-            htmlDiff
-            [isSingleToken]="false"
-            [current]="vm.subInstallation?.fuelInputAndRelevantEmissionFactor.methodologyAppliedDescription"
-            [previous]="
-              vm.originalSubInstallation?.fuelInputAndRelevantEmissionFactor?.methodologyAppliedDescription
-            "></dd>
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../fuel-input-relevant-emission-factor']"
-              [state]="{ changing: true }"
-              hidden-text="fuel input and relevant emission factor description of methodology applied for each data source">
-              Change
-            </a>
-          </dd>
-        </div>
-
-        <div govukSummaryListRow *ngIf="vm.subInstallation?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder">
-          <dt govukSummaryListRowKey>Has the hierarchical order been followed?</dt>
-          <dd
-            govukSummaryListRowValue
-            htmlDiff
-            [isSingleToken]="false"
-            [current]="
-              vm.subInstallation?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder?.followed === true
-                ? 'Yes'
-                : 'No'
-            "
-            [previous]="
-              vm.originalSubInstallation?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder?.followed !== null &&
-              vm.originalSubInstallation?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder?.followed !== undefined
-                ? vm.originalSubInstallation?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder?.followed === true
-                  ? 'Yes'
-                  : 'No'
-                : null
-            ">
-            <br />
-            <ng-container *ngIf="!vm.subInstallation?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder?.followed">
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="
-                  vm.subInstallation?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder
-                    ?.notFollowingHierarchicalOrderReason | notFollowingHierarchicalOrderReason
-                "
-                [previous]="
-                  vm.originalSubInstallation?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder
-                    ?.notFollowingHierarchicalOrderReason
-                    ? (vm.originalSubInstallation?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder
-                        ?.notFollowingHierarchicalOrderReason | notFollowingHierarchicalOrderReason)
-                    : null
-                "></span>
-            </ng-container>
-          </dd>
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../fuel-input-relevant-emission-factor']"
-              [state]="{ changing: true }"
-              hidden-text="if the hierarchical order has been followed, fuel input and relevant emission factor">
-              Change
-            </a>
-          </dd>
-        </div>
-
-        <div
-          govukSummaryListRow
-          *ngIf="!vm.subInstallation?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder?.followed">
-          <dt govukSummaryListRowKey>Details on any deviation from the hierarchy</dt>
-          <dd
-            govukSummaryListRowValue
-            class="pre-wrap"
-            htmlDiff
-            [isSingleToken]="false"
-            [current]="
-              vm.subInstallation?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder
-                ?.notFollowingHierarchicalOrderDescription
-            "
-            [previous]="
-              vm.originalSubInstallation?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder
-                ?.notFollowingHierarchicalOrderDescription
-            "></dd>
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../fuel-input-relevant-emission-factor']"
-              [state]="{ changing: true }"
-              hidden-text="fuel input and relevant emission factor details on any deviation from the hierarchy">
-              Change
-            </a>
-          </dd>
-        </div>
-
-        <div govukSummaryListRow *ngIf="(vm$ | async)?.fuelInputAndRelevantEmissionFactorSupportingFiles?.length > 0">
+        <div govukSummaryListRow *ngIf="(vm$ | async)?.supportingFiles?.length > 0">
           <dt govukSummaryListRowKey>Supporting files</dt>
           <dd govukSummaryListRowValue>
             <app-summary-download-files
-              [files]="store.getDownloadUrlFiles((vm$ | async)?.fuelInputAndRelevantEmissionFactorSupportingFiles)"
-              [originalFiles]="
-                store.getDownloadUrlFiles((vm$ | async)?.originalFuelInputAndRelevantEmissionFactorSupportingFiles)
-              "></app-summary-download-files>
+              [files]="store.getDownloadUrlFiles((vm$ | async)?.supportingFiles)"></app-summary-download-files>
           </dd>
           <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
             <a
               govukLink
-              [routerLink]="['../fuel-input-relevant-emission-factor']"
+              [routerLink]="['..']"
               [state]="{ changing: true }"
-              hidden-text="fuel input and relevant emission factor supporting files">
+              hidden-text="sub-installation details supporting files">
               Change
             </a>
           </dd>
         </div>
-      }
-    </dl>
-  </ng-container>
+      </dl>
 
-  <ng-container *ngIf="vm.subInstallation?.measurableHeat?.measurableHeatProduced">
-    <h2 class="govuk-heading-m">Measurable heat produced</h2>
-    <dl govuk-summary-list [hasBorders]="true" [class.govuk-!-margin-bottom-0]="isPreview">
-      <div govukSummaryListRow>
-        <dt govukSummaryListRowKey>Is measurable heat produced at this sub-installation?</dt>
-        <dd
-          govukSummaryListRowValue
-          htmlDiff
-          [isSingleToken]="true"
-          [current]="vm.subInstallation?.measurableHeat?.measurableHeatProduced?.['produced'] ? 'Yes' : 'No'"
-          [previous]="
-            vm.originalSubInstallation?.measurableHeat?.measurableHeatProduced?.['produced'] !== null &&
-            vm.originalSubInstallation?.measurableHeat?.measurableHeatProduced?.['produced'] !== undefined
-              ? vm.originalSubInstallation?.measurableHeat?.measurableHeatProduced?.['produced']
-                ? 'Yes'
-                : 'No'
-              : null
-          "></dd>
-        <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-          <a
-            govukLink
-            [routerLink]="['../measurable-heat-produced']"
-            [state]="{ changing: true }"
-            hidden-text="if measurable heat is produced at this sub-installation">
-            Change
-          </a>
-        </dd>
-      </div>
-      @if (vm.subInstallation?.measurableHeat?.measurableHeatProduced?.produced === true) {
-        <div govukSummaryListRow *ngFor="let dataSource of vm.combinedMeasurableHeatProducedDataSources; let i = index">
-          <dt govukSummaryListRowKey>
-            Data Source
-            {{ dataSource?.current ? +dataSource?.current?.dataSourceNo + 1 : +dataSource?.previous?.dataSourceNo + 1 }}
-          </dt>
-          <dd govukSummaryListRowValue>
-            <p *ngIf="dataSource?.current?.heatProduced || dataSource?.previous?.heatProduced">
-              Heat produced:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="dataSource?.current?.heatProduced | productBenchmark45DataSource"
-                [previous]="
-                  dataSource?.previous?.heatProduced
-                    ? (dataSource?.previous?.heatProduced | productBenchmark45DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
-          </dd>
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../measurable-heat-produced']"
-              [state]="{ changing: true }"
-              hidden-text="measurable heat produced data source">
-              Change
-            </a>
-          </dd>
-        </div>
+      <h2 class="govuk-heading-m">Annual activity levels</h2>
+      <dl govuk-summary-list [hasBorders]="true" [class.govuk-!-margin-bottom-0]="isPreview">
+        <ng-container *ngIf="data.annualLevel?.annualLevelType === 'ACTIVITY_HEAT'">
+          <div govukSummaryListRow *ngFor="let dataSource of data.annualLevel['measurableHeatFlowList']; let i = index">
+            <dt govukSummaryListRowKey>
+              Data Source {{ +data.annualLevel['measurableHeatFlowList'][i].measurableHeatFlowQuantificationNo + 1 }}
+            </dt>
+            <dd govukSummaryListRowValue>
+              <p *ngIf="data.annualLevel['measurableHeatFlowList'][i]?.quantification">
+                Quantification of measurable heat flows:
+                <br />
+                {{ data.annualLevel['measurableHeatFlowList'][i].quantification | productBenchmark45DataSource }}
+              </p>
+              <p *ngIf="data.annualLevel['measurableHeatFlowList'][i]?.net">
+                Net measurable heat flows:
+                <br />
+                {{ data.annualLevel['measurableHeatFlowList'][i].net | productBenchmark72DataSource }}
+              </p>
+            </dd>
+            <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+              <a
+                govukLink
+                routerLink="../annual-activity-levels-heat"
+                [state]="{ changing: true }"
+                hidden-text="annual activity levels data source">
+                Change
+              </a>
+            </dd>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="data.annualLevel?.annualLevelType === 'ACTIVITY_FUEL'">
+          <div govukSummaryListRow *ngFor="let dataSource of data.annualLevel['fuelDataSources']; let i = index">
+            <dt govukSummaryListRowKey>
+              Data Source {{ +data.annualLevel['fuelDataSources'][i].dataSourceQuantificationNumber + 1 }}
+            </dt>
+            <dd govukSummaryListRowValue>
+              <p *ngIf="data.annualLevel['fuelDataSources'][i]?.fuelInput">
+                Fuel input:
+                <br />
+                {{ data.annualLevel['fuelDataSources'][i].fuelInput | productBenchmark44DataSource }}
+              </p>
+              <p *ngIf="data.annualLevel['fuelDataSources'][i]?.energyContent">
+                Energy content:
+                <br />
+                {{ data.annualLevel['fuelDataSources'][i].energyContent | productBenchmark46DataSource }}
+              </p>
+            </dd>
+            <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+              <a
+                govukLink
+                [routerLink]="['../annual-activity-levels-fuel']"
+                [state]="{ changing: true }"
+                hidden-text="annual activity levels data source">
+                Change
+              </a>
+            </dd>
+          </div>
+        </ng-container>
 
         <div govukSummaryListRow>
           <dt govukSummaryListRowKey>Description of methodology applied for each data source</dt>
-          <dd
-            govukSummaryListRowValue
-            class="pre-wrap"
-            htmlDiff
-            [isSingleToken]="false"
-            [current]="vm.subInstallation?.measurableHeat?.measurableHeatProduced?.methodologyAppliedDescription"
-            [previous]="
-              vm.originalSubInstallation?.measurableHeat?.measurableHeatProduced?.methodologyAppliedDescription
-            "></dd>
+          <dd govukSummaryListRowValue class="pre-wrap">{{ data?.annualLevel.methodologyAppliedDescription }}</dd>
           <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
             <a
               govukLink
-              [routerLink]="['../measurable-heat-produced']"
+              [routerLink]="[routerLinkAnnual(data.annualLevel?.annualLevelType)]"
               [state]="{ changing: true }"
-              hidden-text="measurable heat produced description of methodology applied for each data source">
+              hidden-text="annual activity levels description of methodology applied for each data source">
               Change
             </a>
           </dd>
         </div>
+
+        <ng-container *ngIf="data?.annualLevel?.hierarchicalOrder">
+          <div govukSummaryListRow>
+            <dt govukSummaryListRowKey>Has the hierarchical order been followed?</dt>
+            <dd govukSummaryListRowValue>
+              {{ data?.annualLevel.hierarchicalOrder.followed === true ? 'Yes' : 'No' }}
+              <br />
+              <ng-container *ngIf="!data?.annualLevel.hierarchicalOrder.followed">
+                {{
+                  data?.annualLevel.hierarchicalOrder.notFollowingHierarchicalOrderReason
+                    | notFollowingHierarchicalOrderReason
+                }}
+              </ng-container>
+            </dd>
+            <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+              <a
+                govukLink
+                [routerLink]="[routerLinkAnnual(data.annualLevel?.annualLevelType)]"
+                [state]="{ changing: true }"
+                hidden-text="if the hierarchical order has been followed, annual activity levels">
+                Change
+              </a>
+            </dd>
+          </div>
+
+          <div govukSummaryListRow *ngIf="!data?.annualLevel?.hierarchicalOrder?.followed">
+            <dt govukSummaryListRowKey>Details on any deviation from the hierarchy</dt>
+            <dd govukSummaryListRowValue class="pre-wrap">
+              {{ data?.annualLevel.hierarchicalOrder.notFollowingHierarchicalOrderDescription }}
+            </dd>
+            <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+              <a
+                govukLink
+                [routerLink]="[routerLinkAnnual(data.annualLevel?.annualLevelType)]"
+                [state]="{ changing: true }"
+                hidden-text="annual activity levels details on any deviation from the hierarchy">
+                Change
+              </a>
+            </dd>
+          </div>
+        </ng-container>
 
         <div govukSummaryListRow>
-          <dt govukSummaryListRowKey>Has the hierarchical order been followed?</dt>
-          <dd
-            govukSummaryListRowValue
-            htmlDiff
-            [isSingleToken]="false"
-            [current]="
-              vm.subInstallation?.measurableHeat?.measurableHeatProduced?.hierarchicalOrder?.followed === true
-                ? 'Yes'
-                : 'No'
-            "
-            [previous]="
-              vm.originalSubInstallation?.measurableHeat?.measurableHeatProduced?.hierarchicalOrder?.followed !==
-                null &&
-              vm.originalSubInstallation?.measurableHeat?.measurableHeatProduced?.hierarchicalOrder?.followed !==
-                undefined
-                ? vm.originalSubInstallation?.measurableHeat?.measurableHeatProduced?.hierarchicalOrder?.followed ===
-                  true
-                  ? 'Yes'
-                  : 'No'
-                : null
-            ">
-            <br />
-            <ng-container
-              *ngIf="!vm.subInstallation?.measurableHeat?.measurableHeatProduced?.hierarchicalOrder.followed">
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="
-                  vm.subInstallation?.measurableHeat?.measurableHeatProduced?.hierarchicalOrder
-                    ?.notFollowingHierarchicalOrderReason | notFollowingHierarchicalOrderReason
-                "
-                [previous]="
-                  vm.originalSubInstallation?.measurableHeat?.measurableHeatProduced?.hierarchicalOrder
-                    ?.notFollowingHierarchicalOrderReason
-                    ? (vm.originalSubInstallation?.measurableHeat?.measurableHeatProduced?.hierarchicalOrder
-                        ?.notFollowingHierarchicalOrderReason | notFollowingHierarchicalOrderReason)
-                    : null
-                "></span>
-            </ng-container>
-          </dd>
+          <dt govukSummaryListRowKey>Description of the methodology used for keeping track of the products produced</dt>
+          <dd govukSummaryListRowValue class="pre-wrap">{{ data.annualLevel?.trackingMethodologyDescription }}</dd>
           <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
             <a
               govukLink
-              [routerLink]="['../measurable-heat-produced']"
+              [routerLink]="[routerLinkAnnual(data.annualLevel?.annualLevelType)]"
               [state]="{ changing: true }"
-              hidden-text="if the hierarchical order has been followed, measurable heat produced">
+              hidden-text="description of the methodology used for keeping track of the products produced">
               Change
             </a>
           </dd>
         </div>
 
-        <div
-          govukSummaryListRow
-          *ngIf="!vm.subInstallation?.measurableHeat?.measurableHeatProduced?.hierarchicalOrder?.followed">
-          <dt govukSummaryListRowKey>Details on any deviation from the hierarchy</dt>
-          <dd
-            govukSummaryListRowValue
-            class="pre-wrap"
-            htmlDiff
-            [isSingleToken]="false"
-            [current]="
-              vm.subInstallation?.measurableHeat?.measurableHeatProduced?.hierarchicalOrder
-                ?.notFollowingHierarchicalOrderDescription
-            "
-            [previous]="
-              vm.originalSubInstallation?.measurableHeat?.measurableHeatProduced?.hierarchicalOrder
-                ?.notFollowingHierarchicalOrderDescription
-            "></dd>
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../measurable-heat-produced']"
-              [state]="{ changing: true }"
-              hidden-text="measurable heat produced details on any deviation from the hierarchy">
-              Change
-            </a>
-          </dd>
-        </div>
-
-        <div govukSummaryListRow *ngIf="(vm$ | async)?.measurableHeatProducedSupportingFiles?.length > 0">
+        <div govukSummaryListRow *ngIf="(vm$ | async)?.annualSupportingFiles?.length > 0">
           <dt govukSummaryListRowKey>Supporting files</dt>
           <dd govukSummaryListRowValue>
             <app-summary-download-files
-              [files]="store.getDownloadUrlFiles((vm$ | async)?.measurableHeatProducedSupportingFiles)"
-              [originalFiles]="
-                store.getDownloadUrlFiles((vm$ | async)?.originalMeasurableHeatProducedSupportingFiles)
-              "></app-summary-download-files>
+              [files]="store.getDownloadUrlFiles((vm$ | async)?.annualSupportingFiles)"></app-summary-download-files>
           </dd>
           <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
             <a
               govukLink
-              [routerLink]="['../measurable-heat-produced']"
+              [routerLink]="[routerLinkAnnual(data.annualLevel?.annualLevelType)]"
               [state]="{ changing: true }"
-              hidden-text="measurable heat produced supporting files">
+              hidden-text="annual activity levels supporting files">
               Change
             </a>
           </dd>
         </div>
-      }
-    </dl>
-  </ng-container>
+      </dl>
 
-  <ng-container *ngIf="vm.subInstallation?.measurableHeat?.measurableHeatImported">
-    <h2 class="govuk-heading-m">Measurable heat imported</h2>
-    <dl govuk-summary-list [hasBorders]="true" [class.govuk-!-margin-bottom-0]="isPreview">
-      <div govukSummaryListRow>
-        <dt govukSummaryListRowKey>Is any measurable heat imported to this sub-installation?</dt>
-        <dd govukSummaryListRowValue class="pre-wrap">
-          @for (activity of vm.combinedMeasurableHeatImportedActivities; track activity) {
-            <span
-              htmlDiff
-              [isSingleToken]="false"
-              [current]="activity?.current | measurableHeatLabel: 'imported'"
-              [previous]="activity?.previous ? (activity?.previous | measurableHeatLabel: 'imported') : null"></span>
-            <br />
+      <ng-container *ngIf="data?.directlyAttributableEmissions">
+        <h2 class="govuk-heading-m">Directly attributable emissions</h2>
+        <dl govuk-summary-list [hasBorders]="true" [class.govuk-!-margin-bottom-0]="isPreview">
+          <div govukSummaryListRow>
+            <dt govukSummaryListRowKey>Attribution of directly attributable emissions</dt>
+            <dd govukSummaryListRowValue class="pre-wrap">
+              {{ data?.directlyAttributableEmissions.attribution }}
+            </dd>
+            <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+              <a
+                govukLink
+                [routerLink]="['../directly-attributable-emissions']"
+                [state]="{ changing: true }"
+                hidden-text="attribution of directly attributable emissions">
+                Change
+              </a>
+            </dd>
+          </div>
+
+          <div govukSummaryListRow *ngIf="(vm$ | async)?.directlyAttributableEmissionsSupportingFiles?.length > 0">
+            <dt govukSummaryListRowKey>Supporting files</dt>
+            <dd govukSummaryListRowValue>
+              <app-summary-download-files
+                [files]="
+                  store.getDownloadUrlFiles((vm$ | async)?.directlyAttributableEmissionsSupportingFiles)
+                "></app-summary-download-files>
+            </dd>
+            <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+              <a
+                govukLink
+                [routerLink]="['../directly-attributable-emissions']"
+                [state]="{ changing: true }"
+                hidden-text="directly attributable emissions supporting files">
+                Change
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </ng-container>
+
+      <ng-container *ngIf="data?.fuelInputAndRelevantEmissionFactor">
+        <h2 class="govuk-heading-m">Fuel input and relevant emission factor</h2>
+        <dl govuk-summary-list [hasBorders]="true" [class.govuk-!-margin-bottom-0]="isPreview">
+          @if (
+            data?.fuelInputAndRelevantEmissionFactor?.['exists'] !== null &&
+            data?.fuelInputAndRelevantEmissionFactor?.['exists'] !== undefined
+          ) {
+            <div govukSummaryListRow>
+              <dt govukSummaryListRowKey>Is fuel input relevant for this sub-installation?</dt>
+              <dd govukSummaryListRowValue>
+                {{ data?.fuelInputAndRelevantEmissionFactor?.['exists'] ? 'Yes' : 'No' }}
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../fuel-input-relevant-emission-factor']"
+                  [state]="{ changing: true }"
+                  hidden-text="fuel input and relevant emission factor">
+                  Change
+                </a>
+              </dd>
+            </div>
           }
-        </dd>
-        <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-          <a
-            govukLink
-            [routerLink]="['../measurable-heat-imported']"
-            [state]="{ changing: true }"
-            hidden-text="if any measurable heat is imported to this sub-installation">
-            Change
-          </a>
-        </dd>
-      </div>
 
-      <ng-container
-        *ngIf="
-          !vm.subInstallation?.measurableHeat?.measurableHeatImported?.measurableHeatImportedActivities?.includes(
-            'MEASURABLE_HEAT_NO_MEASURABLE_HEAT_IMPORTED'
-          )
-        ">
-        <div govukSummaryListRow *ngFor="let dataSource of vm.combinedMeasurableHeatImportedDataSources; let i = index">
-          <dt govukSummaryListRowKey>
-            Data Source
-            {{ dataSource?.current ? +dataSource?.current?.dataSourceNo + 1 : +dataSource?.previous?.dataSourceNo + 1 }}
-          </dt>
-          <dd govukSummaryListRowValue>
-            <p
-              *ngIf="
-                dataSource?.current?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_OTHER_SOURCES']
-                  ?.entity
-              ">
-              Imported from other sources:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="
-                  dataSource?.current?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_OTHER_SOURCES']
-                    ?.entity | productBenchmark45DataSource
-                "
-                [previous]="
-                  dataSource?.previous?.measurableHeatImportedActivityDetails?.[
-                    'MEASURABLE_HEAT_IMPORTED_OTHER_SOURCES'
-                  ]?.entity
-                    ? (dataSource?.previous?.measurableHeatImportedActivityDetails?.[
-                        'MEASURABLE_HEAT_IMPORTED_OTHER_SOURCES'
-                      ]?.entity | productBenchmark45DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
-            <p
-              *ngIf="
-                dataSource?.current?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_OTHER_SOURCES']
-                  ?.netContent
-              ">
-              Net measurable heat flows imported from other sources:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="
-                  dataSource?.current?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_OTHER_SOURCES']
-                    ?.netContent | productBenchmark72DataSource
-                "
-                [previous]="
-                  dataSource?.previous?.measurableHeatImportedActivityDetails?.[
-                    'MEASURABLE_HEAT_IMPORTED_OTHER_SOURCES'
-                  ]?.netContent
-                    ? (dataSource?.previous?.measurableHeatImportedActivityDetails?.[
-                        'MEASURABLE_HEAT_IMPORTED_OTHER_SOURCES'
-                      ]?.netContent | productBenchmark72DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
+          @if (
+            data?.fuelInputAndRelevantEmissionFactor?.['exists'] === true ||
+            ![
+              'HEAT_BENCHMARK_CL',
+              'HEAT_BENCHMARK_NON_CL',
+              'DISTRICT_HEATING_NON_CL',
+              'HEAT_BENCHMARK_CL_CBAM',
+              'HEAT_BENCHMARK_CL_NON_CBAM',
+            ].includes(data.subInstallationType)
+          ) {
+            <div govukSummaryListRow>
+              <dt govukSummaryListRowKey>Is there any fuel input from waste gases?</dt>
+              <dd govukSummaryListRowValue>
+                {{ data?.fuelInputAndRelevantEmissionFactor?.['wasteGasesInput'] ? 'Yes' : 'No' }}
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../fuel-input-relevant-emission-factor']"
+                  [state]="{ changing: true }"
+                  hidden-text="if there is any fuel input from waste gases">
+                  Change
+                </a>
+              </dd>
+            </div>
 
-            <p
-              *ngIf="
-                dataSource?.current?.measurableHeatImportedActivityDetails?.[
-                  'MEASURABLE_HEAT_IMPORTED_PRODUCT_BENCHMARK'
-                ]?.entity
-              ">
-              Imported from product benchmark:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="
-                  dataSource?.current?.measurableHeatImportedActivityDetails?.[
-                    'MEASURABLE_HEAT_IMPORTED_PRODUCT_BENCHMARK'
-                  ]?.entity | productBenchmark45DataSource
-                "
-                [previous]="
-                  dataSource?.previous?.measurableHeatImportedActivityDetails?.[
-                    'MEASURABLE_HEAT_IMPORTED_PRODUCT_BENCHMARK'
-                  ]?.entity
-                    ? (dataSource?.previous?.measurableHeatImportedActivityDetails?.[
-                        'MEASURABLE_HEAT_IMPORTED_PRODUCT_BENCHMARK'
-                      ]?.entity | productBenchmark45DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
-            <p
-              *ngIf="
-                dataSource?.current?.measurableHeatImportedActivityDetails?.[
-                  'MEASURABLE_HEAT_IMPORTED_PRODUCT_BENCHMARK'
-                ]?.netContent
-              ">
-              Net measurable heat flows imported from product benchmark:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="
-                  dataSource?.current?.measurableHeatImportedActivityDetails?.[
-                    'MEASURABLE_HEAT_IMPORTED_PRODUCT_BENCHMARK'
-                  ]?.netContent | productBenchmark72DataSource
-                "
-                [previous]="
-                  dataSource?.previous?.measurableHeatImportedActivityDetails?.[
-                    'MEASURABLE_HEAT_IMPORTED_PRODUCT_BENCHMARK'
-                  ]?.netContent
-                    ? (dataSource?.previous?.measurableHeatImportedActivityDetails?.[
-                        'MEASURABLE_HEAT_IMPORTED_PRODUCT_BENCHMARK'
-                      ]?.netContent | productBenchmark72DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
+            <div govukSummaryListRow *ngFor="let dataSource of subInstallationDataSources(data); let i = index">
+              <dt govukSummaryListRowKey>
+                Data Source
+                {{ +dataSource.fuelInputDataSourceNo + 1 }}
+              </dt>
+              <dd govukSummaryListRowValue>
+                <p *ngIf="dataSource?.fuelInput">
+                  Fuel input:
+                  <br />
+                  {{ dataSource.fuelInput | productBenchmark44DataSource }}
+                  <br />
+                </p>
+                <p *ngIf="dataSource?.netCalorificValue">
+                  Net calorific value:
+                  <br />
+                  {{ dataSource.netCalorificValue | productBenchmark46DataSource }}
+                  <br />
+                </p>
+                <p *ngIf="dataSource?.weightedEmissionFactor">
+                  Weighted emission factor:
+                  <br />
+                  {{ dataSource.weightedEmissionFactor | productBenchmark46DataSource }}
+                  <br />
+                </p>
 
-            <p
-              *ngIf="
-                dataSource?.current?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_PULP']?.entity
-              ">
-              Imported from pulp:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="
-                  dataSource?.current?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_PULP']?.entity
-                    | productBenchmark45DataSource
-                "
-                [previous]="
-                  dataSource?.previous?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_PULP']?.entity
-                    ? (dataSource?.previous?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_PULP']
-                        ?.entity | productBenchmark45DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
-            <p
-              *ngIf="
-                dataSource?.current?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_PULP']
-                  ?.netContent
-              ">
-              Net measurable heat flows imported from pulp:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="
-                  dataSource?.current?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_PULP']
-                    ?.netContent | productBenchmark72DataSource
-                "
-                [previous]="
-                  dataSource?.previous?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_PULP']
-                    ?.netContent
-                    ? (dataSource?.previous?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_PULP']
-                        ?.netContent | productBenchmark72DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
+                <p *ngIf="dataSource?.wasteGasFuelInput">
+                  Fuel input from waste gases:
+                  <br />
+                  {{ dataSource.wasteGasFuelInput | productBenchmark44DataSource }}
+                  <br />
+                </p>
+                <p *ngIf="dataSource?.wasteGasNetCalorificValue">
+                  Net calorific value for waste gas:
+                  <br />
+                  {{ dataSource.wasteGasNetCalorificValue | productBenchmark46DataSource }}
+                  <br />
+                </p>
+                <p *ngIf="dataSource?.emissionFactor">
+                  Emission factor:
+                  <br />
+                  {{ dataSource.emissionFactor | productBenchmark46DataSource }}
+                  <br />
+                </p>
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../fuel-input-relevant-emission-factor']"
+                  [state]="{ changing: true }"
+                  hidden-text="fuel input and relevant emission factor data source">
+                  Change
+                </a>
+              </dd>
+            </div>
 
-            <p
-              *ngIf="
-                dataSource?.current?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_FUEL_BENCHMARK']
-                  ?.entity
-              ">
-              Imported from fuel benchmark:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="
-                  dataSource?.current?.measurableHeatImportedActivityDetails?.[
-                    'MEASURABLE_HEAT_IMPORTED_FUEL_BENCHMARK'
-                  ]?.entity | productBenchmark45DataSource
-                "
-                [previous]="
-                  dataSource?.previous?.measurableHeatImportedActivityDetails?.[
-                    'MEASURABLE_HEAT_IMPORTED_FUEL_BENCHMARK'
-                  ]?.entity
-                    ? (dataSource?.previous?.measurableHeatImportedActivityDetails?.[
-                        'MEASURABLE_HEAT_IMPORTED_FUEL_BENCHMARK'
-                      ]?.entity | productBenchmark45DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
-            <p
-              *ngIf="
-                dataSource?.current?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_FUEL_BENCHMARK']
-                  ?.netContent
-              ">
-              Net measurable heat flows imported from fuel benchmark:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="
-                  dataSource?.current?.measurableHeatImportedActivityDetails?.[
-                    'MEASURABLE_HEAT_IMPORTED_FUEL_BENCHMARK'
-                  ]?.netContent | productBenchmark72DataSource
-                "
-                [previous]="
-                  dataSource?.previous?.measurableHeatImportedActivityDetails?.[
-                    'MEASURABLE_HEAT_IMPORTED_FUEL_BENCHMARK'
-                  ]?.netContent
-                    ? (dataSource?.previous?.measurableHeatImportedActivityDetails?.[
-                        'MEASURABLE_HEAT_IMPORTED_FUEL_BENCHMARK'
-                      ]?.netContent | productBenchmark72DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
+            <div govukSummaryListRow>
+              <dt govukSummaryListRowKey>Description of methodology applied for each data source</dt>
+              <dd govukSummaryListRowValue class="pre-wrap">
+                {{ data?.fuelInputAndRelevantEmissionFactor.methodologyAppliedDescription }}
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../fuel-input-relevant-emission-factor']"
+                  [state]="{ changing: true }"
+                  hidden-text="fuel input and relevant emission factor description of methodology applied for each data source">
+                  Change
+                </a>
+              </dd>
+            </div>
 
-            <p
-              *ngIf="
-                dataSource?.current.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_WASTE_GAS']
-                  ?.entity
-              ">
-              Imported from waste gases:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="
-                  dataSource?.current?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_WASTE_GAS']
-                    ?.entity | productBenchmark45DataSource
-                "
-                [previous]="
-                  dataSource?.previous?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_WASTE_GAS']
-                    ?.entity
-                    ? (dataSource?.previous?.measurableHeatImportedActivityDetails?.[
-                        'MEASURABLE_HEAT_IMPORTED_WASTE_GAS'
-                      ]?.entity | productBenchmark45DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
-            <p
-              *ngIf="
-                dataSource?.current?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_WASTE_GAS']
-                  ?.netContent
-              ">
-              Net measurable heat flows imported from waste gases:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="
-                  dataSource?.current?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_WASTE_GAS']
-                    ?.netContent | productBenchmark72DataSource
-                "
-                [previous]="
-                  dataSource?.previous?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_WASTE_GAS']
-                    ?.netContent
-                    ? (dataSource?.previous?.measurableHeatImportedActivityDetails?.[
-                        'MEASURABLE_HEAT_IMPORTED_WASTE_GAS'
-                      ]?.netContent | productBenchmark72DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
-          </dd>
+            <div govukSummaryListRow *ngIf="data?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder">
+              <dt govukSummaryListRowKey>Has the hierarchical order been followed?</dt>
+              <dd govukSummaryListRowValue>
+                {{ data?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder?.followed === true ? 'Yes' : 'No' }}
+                <br />
+                <ng-container *ngIf="!data?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder?.followed">
+                  {{
+                    data?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder?.notFollowingHierarchicalOrderReason
+                      | notFollowingHierarchicalOrderReason
+                  }}
+                </ng-container>
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../fuel-input-relevant-emission-factor']"
+                  [state]="{ changing: true }"
+                  hidden-text="if the hierarchical order has been followed, fuel input and relevant emission factor">
+                  Change
+                </a>
+              </dd>
+            </div>
 
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../measurable-heat-imported']"
-              [state]="{ changing: true }"
-              hidden-text="measurable heat imported data source">
-              Change
-            </a>
-          </dd>
-        </div>
+            <div govukSummaryListRow *ngIf="!data?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder?.followed">
+              <dt govukSummaryListRowKey>Details on any deviation from the hierarchy</dt>
+              <dd govukSummaryListRowValue class="pre-wrap">
+                {{
+                  data?.fuelInputAndRelevantEmissionFactor?.hierarchicalOrder?.notFollowingHierarchicalOrderDescription
+                }}
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../fuel-input-relevant-emission-factor']"
+                  [state]="{ changing: true }"
+                  hidden-text="fuel input and relevant emission factor details on any deviation from the hierarchy">
+                  Change
+                </a>
+              </dd>
+            </div>
 
-        <div govukSummaryListRow>
-          <dt govukSummaryListRowKey>Description of methodology applied for each data source</dt>
-          <dd
-            govukSummaryListRowValue
-            class="pre-wrap"
-            htmlDiff
-            [isSingleToken]="false"
-            [current]="vm.subInstallation?.measurableHeat?.measurableHeatImported?.methodologyAppliedDescription"
-            [previous]="
-              vm.originalSubInstallation?.measurableHeat?.measurableHeatImported?.methodologyAppliedDescription
-            "></dd>
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../measurable-heat-imported']"
-              [state]="{ changing: true }"
-              hidden-text="measurable heat imported description of methodology applied for each data source">
-              Change
-            </a>
-          </dd>
-        </div>
-
-        <div govukSummaryListRow>
-          <dt govukSummaryListRowKey>Has the hierarchical order been followed?</dt>
-          <dd
-            govukSummaryListRowValue
-            htmlDiff
-            [isSingleToken]="false"
-            [current]="
-              vm.subInstallation?.measurableHeat?.measurableHeatImported?.hierarchicalOrder?.followed === true
-                ? 'Yes'
-                : 'No'
-            "
-            [previous]="
-              vm.originalSubInstallation?.measurableHeat?.measurableHeatImported?.hierarchicalOrder?.followed !==
-                null &&
-              vm.originalSubInstallation?.measurableHeat?.measurableHeatImported?.hierarchicalOrder?.followed !==
-                undefined
-                ? vm.originalSubInstallation?.measurableHeat?.measurableHeatImported?.hierarchicalOrder?.followed ===
-                  true
-                  ? 'Yes'
-                  : 'No'
-                : null
-            ">
-            <br />
-            <ng-container
-              *ngIf="!vm.subInstallation?.measurableHeat?.measurableHeatImported?.hierarchicalOrder.followed">
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="
-                  vm.subInstallation?.measurableHeat?.measurableHeatImported?.hierarchicalOrder
-                    ?.notFollowingHierarchicalOrderReason | notFollowingHierarchicalOrderReason
-                "
-                [previous]="
-                  vm.originalSubInstallation?.measurableHeat?.measurableHeatImported?.hierarchicalOrder
-                    ?.notFollowingHierarchicalOrderReason
-                    ? (vm.originalSubInstallation?.measurableHeat?.measurableHeatImported?.hierarchicalOrder
-                        ?.notFollowingHierarchicalOrderReason | notFollowingHierarchicalOrderReason)
-                    : null
-                "></span>
-            </ng-container>
-          </dd>
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../measurable-heat-imported']"
-              [state]="{ changing: true }"
-              hidden-text="if the hierarchical order has been followed, measurable heat imported">
-              Change
-            </a>
-          </dd>
-        </div>
-
-        <div
-          govukSummaryListRow
-          *ngIf="!vm.subInstallation?.measurableHeat?.measurableHeatImported?.hierarchicalOrder?.followed">
-          <dt govukSummaryListRowKey>Details on any deviation from the hierarchy</dt>
-          <dd
-            govukSummaryListRowValue
-            class="pre-wrap"
-            htmlDiff
-            [isSingleToken]="false"
-            [current]="
-              vm.subInstallation?.measurableHeat?.measurableHeatImported?.hierarchicalOrder
-                ?.notFollowingHierarchicalOrderDescription
-            "
-            [previous]="
-              vm.originalSubInstallation?.measurableHeat?.measurableHeatImported?.hierarchicalOrder
-                ?.notFollowingHierarchicalOrderDescription
-            "></dd>
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../measurable-heat-imported']"
-              [state]="{ changing: true }"
-              hidden-text="measurable heat imported details on any deviation from the hierarchy">
-              Change
-            </a>
-          </dd>
-        </div>
-
-        <div govukSummaryListRow>
-          <dt govukSummaryListRowKey>
-            Description of the methodology for determination of the relevant attributable emission factors
-          </dt>
-          <dd
-            govukSummaryListRowValue
-            class="pre-wrap"
-            htmlDiff
-            [isSingleToken]="false"
-            [current]="
-              vm.subInstallation?.measurableHeat?.measurableHeatImported?.methodologyDeterminationEmissionDescription
-            "
-            [previous]="
-              vm.originalSubInstallation?.measurableHeat?.measurableHeatImported
-                ?.methodologyDeterminationEmissionDescription
-            "></dd>
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../measurable-heat-imported']"
-              [state]="{ changing: true }"
-              hidden-text="description of the methodology for determination of the relevant attributable emission factors">
-              Change
-            </a>
-          </dd>
-        </div>
-
-        <div govukSummaryListRow *ngIf="(vm$ | async)?.measurableHeatImportedSupportingFiles?.length > 0">
-          <dt govukSummaryListRowKey>Supporting files</dt>
-          <dd govukSummaryListRowValue>
-            <app-summary-download-files
-              [files]="store.getDownloadUrlFiles((vm$ | async)?.measurableHeatImportedSupportingFiles)"
-              [originalFiles]="
-                store.getDownloadUrlFiles((vm$ | async)?.originalMeasurableHeatImportedSupportingFiles)
-              "></app-summary-download-files>
-          </dd>
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../measurable-heat-imported']"
-              [state]="{ changing: true }"
-              hidden-text="measurable heat imported supporting files">
-              Change
-            </a>
-          </dd>
-        </div>
+            <div
+              govukSummaryListRow
+              *ngIf="(vm$ | async)?.fuelInputAndRelevantEmissionFactorSupportingFiles?.length > 0">
+              <dt govukSummaryListRowKey>Supporting files</dt>
+              <dd govukSummaryListRowValue>
+                <app-summary-download-files
+                  [files]="
+                    store.getDownloadUrlFiles((vm$ | async)?.fuelInputAndRelevantEmissionFactorSupportingFiles)
+                  "></app-summary-download-files>
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../fuel-input-relevant-emission-factor']"
+                  [state]="{ changing: true }"
+                  hidden-text="fuel input and relevant emission factor supporting files">
+                  Change
+                </a>
+              </dd>
+            </div>
+          }
+        </dl>
       </ng-container>
-    </dl>
-  </ng-container>
 
-  <ng-container *ngIf="vm.subInstallation?.measurableHeat?.measurableHeatExported">
-    <h2 class="govuk-heading-m">Measurable heat exported</h2>
-    <dl govuk-summary-list [hasBorders]="true" [class.govuk-!-margin-bottom-0]="isPreview">
-      <div govukSummaryListRow>
-        <dt govukSummaryListRowKey>Is any measurable heat exported from this sub-installation?</dt>
-        <dd
-          govukSummaryListRowValue
-          htmlDiff
-          [isSingleToken]="true"
-          [current]="
-            vm.subInstallation?.measurableHeat?.measurableHeatExported?.measurableHeatExported === true ? 'Yes' : 'No'
-          "
-          [previous]="
-            vm.originalSubInstallation?.measurableHeat?.measurableHeatExported?.measurableHeatExported !== null &&
-            vm.originalSubInstallation?.measurableHeat?.measurableHeatExported?.measurableHeatExported !== undefined
-              ? vm.originalSubInstallation?.measurableHeat?.measurableHeatExported?.measurableHeatExported === true
-                ? 'Yes'
-                : 'No'
-              : null
-          "></dd>
-        <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-          <a
-            govukLink
-            [routerLink]="['../measurable-heat-exported']"
-            [state]="{ changing: true }"
-            hidden-text="any measurable heat is exported from this sub-installation">
-            Change
-          </a>
-        </dd>
-      </div>
+      <ng-container *ngIf="data?.measurableHeat?.measurableHeatProduced">
+        <h2 class="govuk-heading-m">Measurable heat produced</h2>
+        <dl govuk-summary-list [hasBorders]="true" [class.govuk-!-margin-bottom-0]="isPreview">
+          <div govukSummaryListRow>
+            <dt govukSummaryListRowKey>Is measurable heat produced at this sub-installation?</dt>
+            <dd govukSummaryListRowValue>
+              {{ data?.measurableHeat?.measurableHeatProduced?.['produced'] ? 'Yes' : 'No' }}
+            </dd>
+            <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+              <a
+                govukLink
+                [routerLink]="['../measurable-heat-produced']"
+                [state]="{ changing: true }"
+                hidden-text="if measurable heat is produced at this sub-installation">
+                Change
+              </a>
+            </dd>
+          </div>
+          @if (data?.measurableHeat?.measurableHeatProduced?.produced === true) {
+            <div
+              govukSummaryListRow
+              *ngFor="let dataSource of data?.measurableHeat?.measurableHeatProduced?.['dataSources']; let i = index">
+              <dt govukSummaryListRowKey>
+                Data Source
+                {{ +dataSource.dataSourceNo + 1 }}
+              </dt>
+              <dd govukSummaryListRowValue>
+                <p *ngIf="dataSource?.heatProduced">
+                  Heat produced:
+                  <br />
+                  {{ dataSource.heatProduced | productBenchmark45DataSource }}
+                  <br />
+                </p>
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../measurable-heat-produced']"
+                  [state]="{ changing: true }"
+                  hidden-text="measurable heat produced data source">
+                  Change
+                </a>
+              </dd>
+            </div>
 
-      <ng-container *ngIf="vm.subInstallation?.measurableHeat?.measurableHeatExported?.measurableHeatExported">
-        <div govukSummaryListRow *ngFor="let dataSource of vm.combinedMeasurableHeatExportedDataSources; let i = index">
-          <dt govukSummaryListRowKey>
-            Data Source
-            {{ dataSource?.current ? +dataSource?.current?.dataSourceNo + 1 : +dataSource?.previous?.dataSourceNo + 1 }}
-          </dt>
-          <dd govukSummaryListRowValue>
-            <p *ngIf="dataSource?.current?.heatExported || dataSource?.previous?.heatExported">
-              Heat exported:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="dataSource?.current?.heatExported | productBenchmark45DataSource"
-                [previous]="
-                  dataSource?.previous?.heatExported
-                    ? (dataSource?.previous?.heatExported | productBenchmark45DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
-            <p *ngIf="dataSource?.current?.netMeasurableHeatFlows || dataSource?.previous?.netMeasurableHeatFlows">
-              Net measurable heat flows:
-              <br />
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="dataSource?.current?.netMeasurableHeatFlows | productBenchmark72DataSource"
-                [previous]="
-                  dataSource?.previous?.netMeasurableHeatFlows
-                    ? (dataSource?.previous?.netMeasurableHeatFlows | productBenchmark72DataSource)
-                    : null
-                "></span>
-              <br />
-            </p>
-          </dd>
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../measurable-heat-exported']"
-              [state]="{ changing: true }"
-              hidden-text="measurable heat exported data source">
-              Change
-            </a>
-          </dd>
-        </div>
+            <div govukSummaryListRow>
+              <dt govukSummaryListRowKey>Description of methodology applied for each data source</dt>
+              <dd govukSummaryListRowValue class="pre-wrap">
+                {{ data?.measurableHeat?.measurableHeatProduced?.methodologyAppliedDescription }}
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../measurable-heat-produced']"
+                  [state]="{ changing: true }"
+                  hidden-text="measurable heat produced description of methodology applied for each data source">
+                  Change
+                </a>
+              </dd>
+            </div>
 
-        <div govukSummaryListRow>
-          <dt govukSummaryListRowKey>Description of methodology applied for each data source</dt>
-          <dd
-            govukSummaryListRowValue
-            class="pre-wrap"
-            htmlDiff
-            [isSingleToken]="false"
-            [current]="vm.subInstallation?.measurableHeat?.measurableHeatExported?.methodologyAppliedDescription"
-            [previous]="
-              vm.originalSubInstallation?.measurableHeat?.measurableHeatExported?.methodologyAppliedDescription
-            "></dd>
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../measurable-heat-exported']"
-              [state]="{ changing: true }"
-              hidden-text="measurable heat exported description of methodology applied for each data source">
-              Change
-            </a>
-          </dd>
-        </div>
+            <div govukSummaryListRow>
+              <dt govukSummaryListRowKey>Has the hierarchical order been followed?</dt>
+              <dd govukSummaryListRowValue>
+                {{ data?.measurableHeat?.measurableHeatProduced?.hierarchicalOrder?.followed === true ? 'Yes' : 'No' }}
+                <br />
+                <ng-container *ngIf="!data?.measurableHeat?.measurableHeatProduced?.hierarchicalOrder.followed">
+                  {{
+                    data?.measurableHeat?.measurableHeatProduced?.hierarchicalOrder?.notFollowingHierarchicalOrderReason
+                      | notFollowingHierarchicalOrderReason
+                  }}
+                </ng-container>
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../measurable-heat-produced']"
+                  [state]="{ changing: true }"
+                  hidden-text="if the hierarchical order has been followed, measurable heat produced">
+                  Change
+                </a>
+              </dd>
+            </div>
 
-        <div govukSummaryListRow>
-          <dt govukSummaryListRowKey>Has the hierarchical order been followed?</dt>
-          <dd
-            govukSummaryListRowValue
-            htmlDiff
-            [isSingleToken]="false"
-            [current]="
-              vm.subInstallation?.measurableHeat?.measurableHeatExported?.hierarchicalOrder?.followed === true
-                ? 'Yes'
-                : 'No'
-            "
-            [previous]="
-              vm.originalSubInstallation?.measurableHeat?.measurableHeatExported?.hierarchicalOrder?.followed !==
-                null &&
-              vm.originalSubInstallation?.measurableHeat?.measurableHeatExported?.hierarchicalOrder?.followed !==
-                undefined
-                ? vm.originalSubInstallation?.measurableHeat?.measurableHeatExported?.hierarchicalOrder?.followed ===
-                  true
-                  ? 'Yes'
-                  : 'No'
-                : null
-            ">
-            <br />
-            <ng-container
-              *ngIf="!vm.subInstallation?.measurableHeat?.measurableHeatExported?.hierarchicalOrder.followed">
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="
-                  vm.subInstallation?.measurableHeat?.measurableHeatExported?.hierarchicalOrder
-                    ?.notFollowingHierarchicalOrderReason | notFollowingHierarchicalOrderReason
-                "
-                [previous]="
-                  vm.originalSubInstallation?.measurableHeat?.measurableHeatExported?.hierarchicalOrder
-                    ?.notFollowingHierarchicalOrderReason
-                    ? (vm.originalSubInstallation?.measurableHeat?.measurableHeatExported?.hierarchicalOrder
-                        ?.notFollowingHierarchicalOrderReason | notFollowingHierarchicalOrderReason)
-                    : null
-                "></span>
-            </ng-container>
-          </dd>
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../measurable-heat-exported']"
-              [state]="{ changing: true }"
-              hidden-text="if the hierarchical order has been followed, measurable heat exported">
-              Change
-            </a>
-          </dd>
-        </div>
+            <div govukSummaryListRow *ngIf="!data?.measurableHeat?.measurableHeatProduced?.hierarchicalOrder?.followed">
+              <dt govukSummaryListRowKey>Details on any deviation from the hierarchy</dt>
+              <dd govukSummaryListRowValue class="pre-wrap">
+                {{
+                  data?.measurableHeat?.measurableHeatProduced?.hierarchicalOrder
+                    ?.notFollowingHierarchicalOrderDescription
+                }}
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../measurable-heat-produced']"
+                  [state]="{ changing: true }"
+                  hidden-text="measurable heat produced details on any deviation from the hierarchy">
+                  Change
+                </a>
+              </dd>
+            </div>
 
-        <div
-          govukSummaryListRow
-          *ngIf="!vm.subInstallation?.measurableHeat?.measurableHeatExported?.hierarchicalOrder?.followed">
-          <dt govukSummaryListRowKey>Details on any deviation from the hierarchy</dt>
-          <dd
-            govukSummaryListRowValue
-            class="pre-wrap"
-            htmlDiff
-            [isSingleToken]="false"
-            [current]="
-              vm.subInstallation?.measurableHeat?.measurableHeatExported?.hierarchicalOrder
-                ?.notFollowingHierarchicalOrderDescription
-            "
-            [previous]="
-              vm.originalSubInstallation?.measurableHeat?.measurableHeatExported?.hierarchicalOrder
-                ?.notFollowingHierarchicalOrderDescription
-            "></dd>
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../measurable-heat-exported']"
-              [state]="{ changing: true }"
-              hidden-text="measurable heat exported details on any deviation from the hierarchy">
-              Change
-            </a>
-          </dd>
-        </div>
-
-        <div govukSummaryListRow>
-          <dt govukSummaryListRowKey>
-            Description of the methodology for determination of the relevant attributable emission factors
-          </dt>
-          <dd
-            govukSummaryListRowValue
-            class="pre-wrap"
-            htmlDiff
-            [isSingleToken]="false"
-            [current]="
-              vm.subInstallation?.measurableHeat?.measurableHeatExported?.methodologyDeterminationEmissionDescription
-            "
-            [previous]="
-              vm.originalSubInstallation?.measurableHeat?.measurableHeatExported
-                ?.methodologyDeterminationEmissionDescription
-            "></dd>
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../measurable-heat-exported']"
-              [state]="{ changing: true }"
-              hidden-text="description of the methodology for determination of the relevant attributable emission factors">
-              Change
-            </a>
-          </dd>
-        </div>
-
-        <div govukSummaryListRow *ngIf="(vm$ | async)?.measurableHeatExportedSupportingFiles?.length > 0">
-          <dt govukSummaryListRowKey>Supporting files</dt>
-          <dd govukSummaryListRowValue>
-            <app-summary-download-files
-              [files]="store.getDownloadUrlFiles((vm$ | async)?.measurableHeatExportedSupportingFiles)"
-              [originalFiles]="
-                store.getDownloadUrlFiles((vm$ | async)?.originalMeasurableHeatExportedSupportingFiles)
-              "></app-summary-download-files>
-          </dd>
-          <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
-            <a
-              govukLink
-              [routerLink]="['../measurable-heat-exported']"
-              [state]="{ changing: true }"
-              hidden-text="measurable heat exported supporting files">
-              Change
-            </a>
-          </dd>
-        </div>
+            <div govukSummaryListRow *ngIf="(vm$ | async)?.measurableHeatProducedSupportingFiles?.length > 0">
+              <dt govukSummaryListRowKey>Supporting files</dt>
+              <dd govukSummaryListRowValue>
+                <app-summary-download-files
+                  [files]="
+                    store.getDownloadUrlFiles((vm$ | async)?.measurableHeatProducedSupportingFiles)
+                  "></app-summary-download-files>
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../measurable-heat-produced']"
+                  [state]="{ changing: true }"
+                  hidden-text="measurable heat produced supporting files">
+                  Change
+                </a>
+              </dd>
+            </div>
+          }
+        </dl>
       </ng-container>
-    </dl>
+
+      <ng-container *ngIf="data?.measurableHeat?.measurableHeatImported">
+        <h2 class="govuk-heading-m">Measurable heat imported</h2>
+        <dl govuk-summary-list [hasBorders]="true" [class.govuk-!-margin-bottom-0]="isPreview">
+          <div govukSummaryListRow>
+            <dt govukSummaryListRowKey>Is any measurable heat imported to this sub-installation?</dt>
+            <dd govukSummaryListRowValue class="pre-wrap">
+              @for (
+                activity of data?.measurableHeat?.measurableHeatImported?.measurableHeatImportedActivities;
+                track activity
+              ) {
+                {{ activity | measurableHeatLabel: 'imported' }}
+                <br />
+              }
+            </dd>
+            <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+              <a
+                govukLink
+                [routerLink]="['../measurable-heat-imported']"
+                [state]="{ changing: true }"
+                hidden-text="if any measurable heat is imported to this sub-installation">
+                Change
+              </a>
+            </dd>
+          </div>
+
+          <ng-container
+            *ngIf="
+              !data?.measurableHeat?.measurableHeatImported?.measurableHeatImportedActivities?.includes(
+                'MEASURABLE_HEAT_NO_MEASURABLE_HEAT_IMPORTED'
+              )
+            ">
+            <div
+              govukSummaryListRow
+              *ngFor="let dataSource of data?.measurableHeat?.measurableHeatImported?.['dataSources']; let i = index">
+              <dt govukSummaryListRowKey>
+                Data Source
+                {{ +dataSource.dataSourceNo + 1 }}
+              </dt>
+              <dd govukSummaryListRowValue>
+                <p
+                  *ngIf="
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_OTHER_SOURCES']
+                      ?.entity
+                  ">
+                  Imported from other sources:
+                  <br />
+                  {{
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_OTHER_SOURCES']
+                      ?.entity | productBenchmark45DataSource
+                  }}
+                  <br />
+                </p>
+                <p
+                  *ngIf="
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_OTHER_SOURCES']
+                      ?.netContent
+                  ">
+                  Net measurable heat flows imported from other sources:
+                  <br />
+                  {{
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_OTHER_SOURCES']
+                      ?.netContent | productBenchmark72DataSource
+                  }}
+                  <br />
+                </p>
+
+                <p
+                  *ngIf="
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_PRODUCT_BENCHMARK']
+                      ?.entity
+                  ">
+                  Imported from product benchmark:
+                  <br />
+                  {{
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_PRODUCT_BENCHMARK']
+                      ?.entity | productBenchmark45DataSource
+                  }}
+                  <br />
+                </p>
+                <p
+                  *ngIf="
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_PRODUCT_BENCHMARK']
+                      ?.netContent
+                  ">
+                  Net measurable heat flows imported from product benchmark:
+                  <br />
+                  {{
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_PRODUCT_BENCHMARK']
+                      ?.netContent | productBenchmark72DataSource
+                  }}
+                  <br />
+                </p>
+
+                <p *ngIf="dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_PULP']?.entity">
+                  Imported from pulp:
+                  <br />
+                  {{
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_PULP']?.entity
+                      | productBenchmark45DataSource
+                  }}
+                  <br />
+                </p>
+                <p
+                  *ngIf="
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_PULP']?.netContent
+                  ">
+                  Net measurable heat flows imported from pulp:
+                  <br />
+                  {{
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_PULP']?.netContent
+                      | productBenchmark72DataSource
+                  }}
+                  <br />
+                </p>
+
+                <p
+                  *ngIf="
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_FUEL_BENCHMARK']
+                      ?.entity
+                  ">
+                  Imported from fuel benchmark:
+                  <br />
+                  {{
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_FUEL_BENCHMARK']
+                      ?.entity | productBenchmark45DataSource
+                  }}
+                  <br />
+                </p>
+                <p
+                  *ngIf="
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_FUEL_BENCHMARK']
+                      ?.netContent
+                  ">
+                  Net measurable heat flows imported from fuel benchmark:
+                  <br />
+                  {{
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_FUEL_BENCHMARK']
+                      ?.netContent | productBenchmark72DataSource
+                  }}
+                  <br />
+                </p>
+
+                <p
+                  *ngIf="
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_WASTE_GAS']?.entity
+                  ">
+                  Imported from waste gases:
+                  <br />
+                  {{
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_WASTE_GAS']?.entity
+                      | productBenchmark45DataSource
+                  }}
+                  <br />
+                </p>
+                <p
+                  *ngIf="
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_WASTE_GAS']
+                      ?.netContent
+                  ">
+                  Net measurable heat flows imported from waste gases:
+                  <br />
+                  {{
+                    dataSource?.measurableHeatImportedActivityDetails?.['MEASURABLE_HEAT_IMPORTED_WASTE_GAS']
+                      ?.netContent | productBenchmark72DataSource
+                  }}
+                  <br />
+                </p>
+              </dd>
+
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../measurable-heat-imported']"
+                  [state]="{ changing: true }"
+                  hidden-text="measurable heat imported data source">
+                  Change
+                </a>
+              </dd>
+            </div>
+
+            <div govukSummaryListRow>
+              <dt govukSummaryListRowKey>Description of methodology applied for each data source</dt>
+              <dd govukSummaryListRowValue class="pre-wrap">
+                {{ data?.measurableHeat?.measurableHeatImported?.methodologyAppliedDescription }}
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../measurable-heat-imported']"
+                  [state]="{ changing: true }"
+                  hidden-text="measurable heat imported description of methodology applied for each data source">
+                  Change
+                </a>
+              </dd>
+            </div>
+
+            <div govukSummaryListRow>
+              <dt govukSummaryListRowKey>Has the hierarchical order been followed?</dt>
+              <dd govukSummaryListRowValue>
+                {{ data?.measurableHeat?.measurableHeatImported?.hierarchicalOrder?.followed === true ? 'Yes' : 'No' }}
+                <br />
+                <ng-container *ngIf="!data?.measurableHeat?.measurableHeatImported?.hierarchicalOrder.followed">
+                  {{
+                    data?.measurableHeat?.measurableHeatImported?.hierarchicalOrder?.notFollowingHierarchicalOrderReason
+                      | notFollowingHierarchicalOrderReason
+                  }}
+                </ng-container>
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../measurable-heat-imported']"
+                  [state]="{ changing: true }"
+                  hidden-text="if the hierarchical order has been followed, measurable heat imported">
+                  Change
+                </a>
+              </dd>
+            </div>
+
+            <div govukSummaryListRow *ngIf="!data?.measurableHeat?.measurableHeatImported?.hierarchicalOrder?.followed">
+              <dt govukSummaryListRowKey>Details on any deviation from the hierarchy</dt>
+              <dd govukSummaryListRowValue class="pre-wrap">
+                {{
+                  data?.measurableHeat?.measurableHeatImported?.hierarchicalOrder
+                    ?.notFollowingHierarchicalOrderDescription
+                }}
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../measurable-heat-imported']"
+                  [state]="{ changing: true }"
+                  hidden-text="measurable heat imported details on any deviation from the hierarchy">
+                  Change
+                </a>
+              </dd>
+            </div>
+
+            <div govukSummaryListRow>
+              <dt govukSummaryListRowKey>
+                Description of the methodology for determination of the relevant attributable emission factors
+              </dt>
+              <dd govukSummaryListRowValue class="pre-wrap">
+                {{ data?.measurableHeat?.measurableHeatImported?.methodologyDeterminationEmissionDescription }}
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../measurable-heat-imported']"
+                  [state]="{ changing: true }"
+                  hidden-text="description of the methodology for determination of the relevant attributable emission factors">
+                  Change
+                </a>
+              </dd>
+            </div>
+
+            <div govukSummaryListRow *ngIf="(vm$ | async)?.measurableHeatImportedSupportingFiles?.length > 0">
+              <dt govukSummaryListRowKey>Supporting files</dt>
+              <dd govukSummaryListRowValue>
+                <app-summary-download-files
+                  [files]="
+                    store.getDownloadUrlFiles((vm$ | async)?.measurableHeatImportedSupportingFiles)
+                  "></app-summary-download-files>
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../measurable-heat-imported']"
+                  [state]="{ changing: true }"
+                  hidden-text="measurable heat imported supporting files">
+                  Change
+                </a>
+              </dd>
+            </div>
+          </ng-container>
+        </dl>
+      </ng-container>
+
+      <ng-container *ngIf="data?.measurableHeat?.measurableHeatExported">
+        <h2 class="govuk-heading-m">Measurable heat exported</h2>
+        <dl govuk-summary-list [hasBorders]="true" [class.govuk-!-margin-bottom-0]="isPreview">
+          <div govukSummaryListRow>
+            <dt govukSummaryListRowKey>Is any measurable heat exported from this sub-installation?</dt>
+            <dd govukSummaryListRowValue>
+              {{ data?.measurableHeat?.measurableHeatExported?.measurableHeatExported === true ? 'Yes' : 'No' }}
+            </dd>
+            <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+              <a
+                govukLink
+                [routerLink]="['../measurable-heat-exported']"
+                [state]="{ changing: true }"
+                hidden-text="any measurable heat is exported from this sub-installation">
+                Change
+              </a>
+            </dd>
+          </div>
+
+          <ng-container *ngIf="data?.measurableHeat?.measurableHeatExported?.measurableHeatExported">
+            <div
+              govukSummaryListRow
+              *ngFor="let dataSource of data?.measurableHeat?.measurableHeatExported?.['dataSources']; let i = index">
+              <dt govukSummaryListRowKey>
+                Data Source
+                {{ +dataSource.dataSourceNo + 1 }}
+              </dt>
+              <dd govukSummaryListRowValue>
+                <p *ngIf="dataSource?.heatExported">
+                  Heat exported:
+                  <br />
+                  {{ dataSource?.heatExported | productBenchmark45DataSource }}
+                  <br />
+                </p>
+                <p *ngIf="dataSource?.netMeasurableHeatFlows">
+                  Net measurable heat flows:
+                  <br />
+                  {{ dataSource?.netMeasurableHeatFlows | productBenchmark72DataSource }}
+                  <br />
+                </p>
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../measurable-heat-exported']"
+                  [state]="{ changing: true }"
+                  hidden-text="measurable heat exported data source">
+                  Change
+                </a>
+              </dd>
+            </div>
+
+            <div govukSummaryListRow>
+              <dt govukSummaryListRowKey>Description of methodology applied for each data source</dt>
+              <dd govukSummaryListRowValue class="pre-wrap">
+                {{ data?.measurableHeat?.measurableHeatExported?.methodologyAppliedDescription }}
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../measurable-heat-exported']"
+                  [state]="{ changing: true }"
+                  hidden-text="measurable heat exported description of methodology applied for each data source">
+                  Change
+                </a>
+              </dd>
+            </div>
+
+            <div govukSummaryListRow>
+              <dt govukSummaryListRowKey>Has the hierarchical order been followed?</dt>
+              <dd govukSummaryListRowValue>
+                {{ data?.measurableHeat?.measurableHeatExported?.hierarchicalOrder?.followed === true ? 'Yes' : 'No' }}
+                <br />
+                <ng-container *ngIf="!data?.measurableHeat?.measurableHeatExported?.hierarchicalOrder.followed">
+                  {{
+                    data?.measurableHeat?.measurableHeatExported?.hierarchicalOrder?.notFollowingHierarchicalOrderReason
+                      | notFollowingHierarchicalOrderReason
+                  }}
+                </ng-container>
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../measurable-heat-exported']"
+                  [state]="{ changing: true }"
+                  hidden-text="if the hierarchical order has been followed, measurable heat exported">
+                  Change
+                </a>
+              </dd>
+            </div>
+
+            <div govukSummaryListRow *ngIf="!data?.measurableHeat?.measurableHeatExported?.hierarchicalOrder?.followed">
+              <dt govukSummaryListRowKey>Details on any deviation from the hierarchy</dt>
+              <dd govukSummaryListRowValue class="pre-wrap">
+                {{
+                  data?.measurableHeat?.measurableHeatExported?.hierarchicalOrder
+                    ?.notFollowingHierarchicalOrderDescription
+                }}
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../measurable-heat-exported']"
+                  [state]="{ changing: true }"
+                  hidden-text="measurable heat exported details on any deviation from the hierarchy">
+                  Change
+                </a>
+              </dd>
+            </div>
+
+            <div govukSummaryListRow>
+              <dt govukSummaryListRowKey>
+                Description of the methodology for determination of the relevant attributable emission factors
+              </dt>
+              <dd govukSummaryListRowValue class="pre-wrap">
+                {{ data?.measurableHeat?.measurableHeatExported?.methodologyDeterminationEmissionDescription }}
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../measurable-heat-exported']"
+                  [state]="{ changing: true }"
+                  hidden-text="description of the methodology for determination of the relevant attributable emission factors">
+                  Change
+                </a>
+              </dd>
+            </div>
+
+            <div govukSummaryListRow *ngIf="(vm$ | async)?.measurableHeatExportedSupportingFiles?.length > 0">
+              <dt govukSummaryListRowKey>Supporting files</dt>
+              <dd govukSummaryListRowValue>
+                <app-summary-download-files
+                  [files]="
+                    store.getDownloadUrlFiles((vm$ | async)?.measurableHeatExportedSupportingFiles)
+                  "></app-summary-download-files>
+              </dd>
+              <dd govukSummaryListRowActions *ngIf="(store.isEditable$ | async) === true && !isPreview">
+                <a
+                  govukLink
+                  [routerLink]="['../measurable-heat-exported']"
+                  [state]="{ changing: true }"
+                  hidden-text="measurable heat exported supporting files">
+                  Change
+                </a>
+              </dd>
+            </div>
+          </ng-container>
+        </dl>
+      </ng-container>
+    </ng-container>
   </ng-container>
-}
+</ng-container>

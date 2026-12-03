@@ -7,38 +7,23 @@
     <ng-template let-column="column" let-row="row">
       @switch (column.field) {
         @case ('itemName') {
-          <span
-            htmlDiff
-            [isSingleToken]="true"
-            [current]="row?.current?.itemName"
-            [previous]="row?.previous?.itemName"></span>
+          {{ row.itemName }}
         }
         @case ('subInstallations') {
-          @if (!form?.get('item' + row?.current?.itemId)?.errors) {
-            @for (subInstallation of row.combinedSubinstallations; track subInstallation) {
-              <span
-                htmlDiff
-                [isSingleToken]="true"
-                [current]="subInstallation?.current ? (subInstallation?.current | subInstallationType) : null"
-                [previous]="
-                  subInstallation?.previous ? (subInstallation?.previous | subInstallationType) : null
-                "></span>
+          @if (!form?.get('item' + row.itemId)?.errors) {
+            @for (subInstallation of row.subInstallations; track subInstallation) {
+              {{ subInstallation | subInstallationType }}
               <br />
             }
           } @else {
-            @if (row.current) {
-              <span class="error">{{ form?.get('item' + row.current?.itemId)?.errors?.subInstallationNotExists }}</span>
-            }
+            <span class="error">{{ form?.get('item' + row.itemId)?.errors?.subInstallationNotExists }}</span>
           }
         }
         @case ('remove') {
-          @if (vm.isEditable && row?.current) {
+          @if (vm.isEditable) {
             <a
               govukLink
-              [routerLink]="[
-                isSummaryPage ? '../../mmp-methods/physical-parts-list/remove' : 'remove',
-                row.current?.itemId,
-              ]"
+              [routerLink]="[isSummaryPage ? '../../mmp-methods/physical-parts-list/remove' : 'remove', row.itemId]"
               [state]="{ changing: true }"
               hidden-text="physical part">
               Remove
@@ -46,10 +31,10 @@
           }
         }
         @case ('change') {
-          @if (vm.isEditable && row?.current) {
+          @if (vm.isEditable) {
             <a
               govukLink
-              [routerLink]="[isSummaryPage ? '../../mmp-methods/physical-parts-list' : './', row.current?.itemId]"
+              [routerLink]="[isSummaryPage ? '../../mmp-methods/physical-parts-list' : './', row.itemId]"
               [state]="{ changing: true }"
               hidden-text="physical part">
               Change

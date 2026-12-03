@@ -16,6 +16,7 @@ import { PermitApplicationState } from '../../store/permit-application.state';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InherentCO2Component {
+  notification = this.router.getCurrentNavigation()?.extras.state?.notification;
   groupKey$ = this.route.data.pipe(map((x) => x?.groupKey));
   showDiff$ = this.store.showDiff$;
   originalInherentReceivingTransferringInstallations$ = this.store.findOriginalTask<

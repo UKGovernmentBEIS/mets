@@ -22,17 +22,6 @@
             {{ item.value }}
           }
         </dd>
-        @if (item.changeLink) {
-          <dd govukSummaryListRowActions>
-            <a
-              govukLink
-              [routerLink]="[item.changeLink]"
-              [state]="{ changing: true }"
-              hidden-text="{{ toLowercase(item.key) }}">
-              Change
-            </a>
-          </dd>
-        }
       </div>
     }
   }

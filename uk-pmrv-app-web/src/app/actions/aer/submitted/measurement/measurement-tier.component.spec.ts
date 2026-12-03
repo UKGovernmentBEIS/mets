@@ -60,18 +60,19 @@ describe('MeasurementTierComponent', () => {
   it('should show summary details', () => {
     expect(page.heading).toEqual('EP1');
 
-    expect(page.summaryListValues).toHaveLength(18);
+    expect(page.summaryListValues).toHaveLength(19);
     expect(page.summaryListValues).toEqual([
       ['Emission point', 'EP1 west side chimney'],
       ['Source streams', 'the reference Anthracite'],
       ['Emission sources', 'emission source 1 reference emission source 1 description'],
       ['Does the source stream contain biomass?', 'No'],
       ['Date range for this entry', 'the whole year'],
+      ['Are the emissions from this source stream exported to, or received from another installation?', 'Yes'],
       [
-        'Are the emissions from this source stream exported to, or received from another installation?',
-        'YesExported to a long-term geological storage related facility',
+        'What direction is the transferred CO2 travelling?',
+        'Exported to a long-term geological storage related facility',
       ],
-      ['Installation details', 'Installation emitter ID: 34'],
+      ['Installation emitter ID', '34'],
       ['Contact email address', 'permitsubmit1@trasys.gr'],
       ['Tier used', 'Tier 3'],
       ['Reason', 'Due to a data gap  reason'],

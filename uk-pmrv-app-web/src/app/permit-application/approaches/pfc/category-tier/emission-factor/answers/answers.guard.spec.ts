@@ -1,11 +1,9 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Router, UrlSegment, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom, Observable } from 'rxjs';
-
-import { ActivatedRouteSnapshotStub } from '@testing';
 
 import { CalculationOfPFCMonitoringApproach, PFCEmissionFactor } from 'pmrv-api';
 
@@ -21,16 +19,9 @@ describe('AnswersGuard', () => {
   let guard: AnswersGuard;
   let router: Router;
 
-  const activatedRouteSnapshot = new ActivatedRouteSnapshotStub({
-    taskId: '333',
-    index: '0',
-  });
-  Object.defineProperty(activatedRouteSnapshot, 'data', {
-    value: { statusKey: 'CALCULATION_PFC_Emission_Factor' },
-  });
-  Object.defineProperty(activatedRouteSnapshot, 'pathFromRoot', {
-    value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('333', {})] }],
-  });
+  const activatedRouteSnapshot = new ActivatedRouteSnapshot();
+  activatedRouteSnapshot.params = { taskId: 333, index: 0 };
+  activatedRouteSnapshot.data = { statusKey: 'CALCULATION_PFC_Emission_Factor' };
 
   const sourceStreamCategory = (
     mockPermitApplyPayload.permit.monitoringApproaches.CALCULATION_PFC as CalculationOfPFCMonitoringApproach
@@ -83,7 +74,11 @@ describe('AnswersGuard', () => {
 
     await expect(
       firstValueFrom(guard.canActivate(activatedRouteSnapshot) as Observable<true | UrlTree>),
-    ).resolves.toEqual(router.parseUrl(`/permit-issuance/333/pfc/category-tier/0/emission-factor`));
+    ).resolves.toEqual(
+      router.parseUrl(
+        `/permit-issuance/${activatedRouteSnapshot.params.taskId}/pfc/category-tier/${activatedRouteSnapshot.params.index}/emission-factor`,
+      ),
+    );
   });
 
   it('should redirect to emission-factor if subtask not started', async () => {
@@ -109,7 +104,11 @@ describe('AnswersGuard', () => {
 
     await expect(
       firstValueFrom(guard.canActivate(activatedRouteSnapshot) as Observable<true | UrlTree>),
-    ).resolves.toEqual(router.parseUrl(`/permit-issuance/333/pfc/category-tier/0/emission-factor`));
+    ).resolves.toEqual(
+      router.parseUrl(
+        `/permit-issuance/${activatedRouteSnapshot.params.taskId}/pfc/category-tier/${activatedRouteSnapshot.params.index}/emission-factor`,
+      ),
+    );
   });
 
   it('should activate if subtask in progress', async () => {
@@ -163,6 +162,10 @@ describe('AnswersGuard', () => {
 
     await expect(
       firstValueFrom(guard.canActivate(activatedRouteSnapshot) as Observable<true | UrlTree>),
-    ).resolves.toEqual(router.parseUrl(`/permit-issuance/333/pfc/category-tier/0/emission-factor/summary`));
+    ).resolves.toEqual(
+      router.parseUrl(
+        `/permit-issuance/${activatedRouteSnapshot.params.taskId}/pfc/category-tier/${activatedRouteSnapshot.params.index}/emission-factor/summary`,
+      ),
+    );
   });
 });

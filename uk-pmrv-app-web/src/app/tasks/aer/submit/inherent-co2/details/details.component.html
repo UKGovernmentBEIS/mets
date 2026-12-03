@@ -5,5 +5,8 @@
     [isEditable]="isEditable$ | async"
     [heading]="heading$ | async"
     [returnToLink]="'INHERENT_CO2' | monitoringApproachDescription"
-    submitText="Continue"></app-transfer-details-template>
+    [showBackLink]="true"
+    submitText="Continue"
+  >
+  </app-transfer-details-template>
 </app-aer-task>

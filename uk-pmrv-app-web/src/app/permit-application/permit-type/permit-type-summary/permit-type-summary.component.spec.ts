@@ -1,9 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { PermitIssuanceStore } from '../../../permit-issuance/store/permit-issuance.store';
+import { SharedModule } from '../../../shared/shared.module';
+import { SharedPermitModule } from '../../shared/shared-permit.module';
+import { PermitApplicationState } from '../../store/permit-application.state';
+import { PermitApplicationStore } from '../../store/permit-application.store';
 import { mockState } from '../../testing/mock-state';
 import { PermitTypeSummaryComponent } from './permit-type-summary.component';
 
@@ -21,9 +23,9 @@ describe('PermitTypeSummaryComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PermitTypeSummaryComponent],
+      declarations: [PermitTypeSummaryComponent],
+      imports: [RouterTestingModule, SharedModule, SharedPermitModule],
       providers: [
-        provideRouter([]),
         {
           provide: PermitApplicationStore,
           useExisting: PermitIssuanceStore,

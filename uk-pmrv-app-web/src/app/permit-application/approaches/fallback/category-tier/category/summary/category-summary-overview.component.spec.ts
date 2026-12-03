@@ -1,5 +1,8 @@
+import { HttpClientModule } from '@angular/common/http';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { FallbackMonitoringApproach } from 'pmrv-api';
 
@@ -15,13 +18,22 @@ import { CategorySummaryOverviewComponent } from './category-summary-overview.co
 
 describe('CategorySummaryOverviewComponent', () => {
   let component: CategorySummaryOverviewComponent;
-  let fixture: ComponentFixture<CategorySummaryOverviewComponent>;
-  let store: PermitApplicationStore<PermitApplicationState>;
+  let fixture: ComponentFixture<TestComponent>;
   let page: Page;
+  let store: PermitApplicationStore<PermitApplicationState>;
 
-  const sourceStream = (mockPermitApplyPayload.permit.monitoringApproaches.FALLBACK as FallbackMonitoringApproach)
-    .sourceStreamCategoryAppliedTiers[0].sourceStreamCategory;
-  class Page extends BasePage<CategorySummaryOverviewComponent> {
+  @Component({
+    standalone: false,
+    template: `
+      <app-category-summary-overview [sourceStreamCategory]="sourceStream"></app-category-summary-overview>
+    `,
+  })
+  class TestComponent {
+    sourceStream = (mockPermitApplyPayload.permit.monitoringApproaches.FALLBACK as FallbackMonitoringApproach)
+      .sourceStreamCategoryAppliedTiers[0].sourceStreamCategory;
+  }
+
+  class Page extends BasePage<TestComponent> {
     get summaryDefinitions() {
       return this.queryAll('dd').map((row) => row.textContent.trim());
     }
@@ -29,9 +41,9 @@ describe('CategorySummaryOverviewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedModule, SharedPermitModule, CategorySummaryOverviewComponent],
+      imports: [RouterTestingModule, HttpClientModule, SharedModule, SharedPermitModule],
+      declarations: [TestComponent, CategorySummaryOverviewComponent],
       providers: [
-        provideRouter([]),
         {
           provide: PermitApplicationStore,
           useExisting: PermitIssuanceStore,
@@ -43,11 +55,9 @@ describe('CategorySummaryOverviewComponent', () => {
   beforeEach(() => {
     store = TestBed.inject(PermitApplicationStore);
     store.setState(mockState);
-    fixture = TestBed.createComponent(CategorySummaryOverviewComponent);
-    component = fixture.componentInstance;
-
+    fixture = TestBed.createComponent(TestComponent);
+    component = fixture.debugElement.query(By.directive(CategorySummaryOverviewComponent)).componentInstance;
     page = new Page(fixture);
-    fixture.componentRef?.setInput('sourceStreamCategory', sourceStream);
     fixture.detectChanges();
     jest.clearAllMocks();
   });

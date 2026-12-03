@@ -25,10 +25,9 @@ export class ActivityDataGuard {
       this.store.pipe(
         map((permitState) => {
           const index = route.paramMap.get('index');
-          const taskId = Number(route.paramMap.get('taskId'));
-          const baseUrl = this.getUrlUntilTaskId(route, taskId);
-
-          const wizardUrl = `/${baseUrl}/pfc/category-tier/${index}/activity-data`;
+          const wizardUrl = `/${this.store.urlRequestType}/${route.paramMap.get(
+            'taskId',
+          )}/pfc/category-tier/${index}/activity-data`;
           const activityData = (
             permitState.permit.monitoringApproaches.CALCULATION_PFC as CalculationOfPFCMonitoringApproach
           )?.sourceStreamCategoryAppliedTiers?.[index]?.activityData;
@@ -42,13 +41,5 @@ export class ActivityDataGuard {
         }),
       )
     );
-  }
-
-  getUrlUntilTaskId(route: ActivatedRouteSnapshot, taskId: string | number): string {
-    const segments = route.pathFromRoot.flatMap((snapshot) => snapshot.url).map((segment) => segment.path);
-
-    const taskIdPosition = segments.indexOf(taskId.toString());
-
-    return `/${segments.slice(0, taskIdPosition + 1).join('/')}`;
   }
 }

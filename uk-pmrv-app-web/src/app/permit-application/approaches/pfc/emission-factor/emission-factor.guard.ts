@@ -17,14 +17,11 @@ export class EmissionFactorGuard {
   ) {}
 
   canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    const taskId = Number(route.paramMap.get('taskId'));
-    const baseUrl = this.getUrlUntilTaskId(route, taskId);
-
     return (
       this.router.getCurrentNavigation().extras?.state?.changing ||
       this.store.pipe(
         map((permitState) => {
-          const wizardUrl = `/${baseUrl}/pfc/emission-factor`;
+          const wizardUrl = `/${this.store.urlRequestType}/${route.paramMap.get('taskId')}/pfc/emission-factor`;
           const emissionFactor = (
             permitState.permit.monitoringApproaches.CALCULATION_PFC as CalculationOfPFCMonitoringApproach
           )?.tier2EmissionFactor;
@@ -38,13 +35,5 @@ export class EmissionFactorGuard {
         }),
       )
     );
-  }
-
-  getUrlUntilTaskId(route: ActivatedRouteSnapshot, taskId: string | number): string {
-    const segments = route.pathFromRoot.flatMap((snapshot) => snapshot.url).map((segment) => segment.path);
-
-    const taskIdPosition = segments.indexOf(taskId.toString());
-
-    return `/${segments.slice(0, taskIdPosition + 1).join('/')}`;
   }
 }

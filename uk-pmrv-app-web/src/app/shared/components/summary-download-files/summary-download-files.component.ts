@@ -1,38 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
-
-import { HtmlDiffDirective } from '@shared/html-diff/html-diff.directive';
-import { mergeDiffArray } from '@shared/html-diff/merge-diff-array';
-import { AttachedFile } from '@shared/types';
-
-import { LinkDirective } from 'govuk-components';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
 @Component({
   selector: 'app-summary-download-files',
-  imports: [LinkDirective, RouterLink, HtmlDiffDirective],
+  standalone: false,
   template: `
-    @for (file of combinedFiles(); track file) {
-      <!-- eslint-disable-next-line @angular-eslint/template/elements-content-->
-      <a
-        [routerLink]="file?.current?.downloadUrl"
-        govukLink
-        target="_blank"
-        htmlDiff
-        [isSingleToken]="true"
-        [current]="file?.current?.fileName"
-        [previous]="file?.previous?.fileName"></a>
-      @if (!$last && combinedFiles()?.length > 1) {
-        <br />
-      }
-    } @empty {
-      <span class="govuk-hint">Not provided</span>
-    }
+    <ng-container *ngFor="let file of files; let isLast = last">
+      <a [routerLink]="file?.downloadUrl" govukLink target="_blank" attr.data-print-text="{{ file?.fileName }}">
+        {{ file?.fileName }}
+      </a>
+      <br *ngIf="!isLast && files.length !== 1" />
+    </ng-container>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SummaryDownloadFilesComponent {
-  readonly files = input.required<AttachedFile[]>();
-  readonly originalFiles = input<AttachedFile[]>(null);
-
-  readonly combinedFiles = computed(() => mergeDiffArray<AttachedFile>(this.files(), this.originalFiles()));
+  @Input()
+  files: { downloadUrl: string; fileName: string }[];
 }

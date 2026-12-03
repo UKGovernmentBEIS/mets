@@ -23,9 +23,9 @@
   </dl>
 
   <ng-template #procedureForm>
-    <app-permit-procedure-form-summary
+    <app-procedure-form-summary
       [details]="(procedure$ | async)?.procedureForm"
-      cssClass="summary-list--edge-border"></app-permit-procedure-form-summary>
+      cssClass="summary-list--edge-border"></app-procedure-form-summary>
   </ng-template>
 
   <app-approach-return-link

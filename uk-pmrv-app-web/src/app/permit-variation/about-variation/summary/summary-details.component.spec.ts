@@ -1,14 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { BasePage } from '../../../../testing';
-import { PermitVariationAboutSummaryDetailsComponent } from './summary-details.component';
+import { SharedPermitModule } from '../../../permit-application/shared/shared-permit.module';
+import { SharedModule } from '../../../shared/shared.module';
+import { SummaryDetailsComponent } from './summary-details.component';
 
 describe('SummaryDetailsComponent', () => {
-  let component: PermitVariationAboutSummaryDetailsComponent;
-  let fixture: ComponentFixture<PermitVariationAboutSummaryDetailsComponent>;
+  let component: SummaryDetailsComponent;
+  let fixture: ComponentFixture<SummaryDetailsComponent>;
   let page: Page;
 
-  class Page extends BasePage<PermitVariationAboutSummaryDetailsComponent> {
+  class Page extends BasePage<SummaryDetailsComponent> {
     get answers() {
       return this.queryAll<HTMLDivElement>('.govuk-summary-list__row')
         .map((row) => [row.querySelector('dt'), row.querySelector('dd')])
@@ -17,9 +20,9 @@ describe('SummaryDetailsComponent', () => {
   }
 
   const createComponent = () => {
-    fixture = TestBed.createComponent(PermitVariationAboutSummaryDetailsComponent);
+    fixture = TestBed.createComponent(SummaryDetailsComponent);
     component = fixture.componentInstance;
-    fixture.componentRef.setInput('permitVariationDetails', {
+    component.permitVariationDetails = {
       reason: 'Reason',
       modifications: [
         {
@@ -32,8 +35,7 @@ describe('SummaryDetailsComponent', () => {
           type: 'DEFAULT_VALUE_OR_ESTIMATION_METHOD',
         },
       ],
-    });
-
+    };
     page = new Page(fixture);
     fixture.detectChanges();
     jest.clearAllMocks();
@@ -41,7 +43,8 @@ describe('SummaryDetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PermitVariationAboutSummaryDetailsComponent],
+      declarations: [SummaryDetailsComponent],
+      imports: [RouterTestingModule, SharedModule, SharedPermitModule],
     }).compileComponents();
   });
 

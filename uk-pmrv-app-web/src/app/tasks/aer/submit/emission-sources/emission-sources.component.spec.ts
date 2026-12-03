@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
@@ -7,6 +8,7 @@ import { AerModule } from '@tasks/aer/aer.module';
 import { mockAerApplyPayload, mockState } from '@tasks/aer/submit/testing/mock-aer-apply-action';
 import { CommonTasksStore } from '@tasks/store/common-tasks.store';
 import { BasePage, mockClass } from '@testing';
+import { KeycloakService } from 'keycloak-angular';
 
 import { AerApplicationSubmitRequestTaskPayload, TasksService } from 'pmrv-api';
 
@@ -55,8 +57,8 @@ describe('EmissionSourcesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AerModule],
-      providers: [provideRouter([]), { provide: TasksService, useValue: tasksService }],
+      imports: [AerModule, RouterTestingModule],
+      providers: [KeycloakService, { provide: TasksService, useValue: tasksService }],
     }).compileComponents();
   });
 

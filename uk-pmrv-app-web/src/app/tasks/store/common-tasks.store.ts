@@ -1,12 +1,11 @@
 import { Injectable, Optional } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { forkJoin, map, Observable, of, switchMap, take, tap } from 'rxjs';
 
 import { RequestTaskStore } from '@aviation/request-task/store';
 import { Store } from '@core/store/store';
-import { BusinessErrorService } from '@error/business-error/business-error.service';
 import { catchNotFoundRequest, ErrorCode } from '@error/not-found-error';
-import { taskNotFoundError } from '@shared/errors/request-task-error';
 import { skipReviewMap } from '@tasks/aer/review/skip-review/skip-review.map';
 
 import {
@@ -39,9 +38,9 @@ export class CommonTasksStore extends Store<CommonTasksState> {
   constructor(
     private readonly tasksService: TasksService,
     @Optional() private readonly aviationRequestTaskStore: RequestTaskStore,
+    private readonly router: Router,
     private readonly requestItemsService: RequestItemsService,
     private readonly requestActionsService: RequestActionsService, // authService will be used when Permit Application will be migrated
-    private readonly businessErrorService: BusinessErrorService,
   ) {
     super(initialState);
   }
@@ -114,9 +113,10 @@ export class CommonTasksStore extends Store<CommonTasksState> {
     this.tasksService
       .getTaskItemInfoById(taskId)
       .pipe(
-        catchNotFoundRequest(ErrorCode.NOTFOUND1001, () =>
-          this.businessErrorService.showErrorForceNavigation(taskNotFoundError),
-        ),
+        catchNotFoundRequest(ErrorCode.NOTFOUND1001, () => {
+          this.router.navigate(['error', '404']);
+          return of(null);
+        }),
         tap((requestTask) => {
           if (requestTask) {
             this.setState({
@@ -141,9 +141,10 @@ export class CommonTasksStore extends Store<CommonTasksState> {
 
   requestTaskObservable(taskId: number) {
     return this.tasksService.getTaskItemInfoById(taskId).pipe(
-      catchNotFoundRequest(ErrorCode.NOTFOUND1001, () =>
-        this.businessErrorService.showErrorForceNavigation(taskNotFoundError),
-      ),
+      catchNotFoundRequest(ErrorCode.NOTFOUND1001, () => {
+        this.router.navigate(['error', '404']);
+        return of(null);
+      }),
       tap((requestTask) => {
         if (requestTask) {
           this.setState({

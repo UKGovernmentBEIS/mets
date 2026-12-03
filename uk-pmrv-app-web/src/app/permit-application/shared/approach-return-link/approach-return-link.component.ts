@@ -6,7 +6,6 @@ import { combineLatest, map } from 'rxjs';
 import { PermitApplicationState } from '../../store/permit-application.state';
 import { PermitApplicationStore } from '../../store/permit-application.store';
 
-// TODO permit: after permit redesign this should be removed
 @Component({
   selector: 'app-approach-return-link',
   standalone: false,

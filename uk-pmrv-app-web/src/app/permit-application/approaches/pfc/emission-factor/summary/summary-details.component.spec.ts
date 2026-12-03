@@ -9,7 +9,7 @@ import { CalculationOfPFCMonitoringApproach } from 'pmrv-api';
 import { BasePage } from '../../../../../../testing';
 import { PermitIssuanceStore } from '../../../../../permit-issuance/store/permit-issuance.store';
 import { SharedModule } from '../../../../../shared/shared.module';
-import { PermitProcedureFormSummaryComponent } from '../../../../shared/procedure-form-summary/procedure-form-summary.component';
+import { ProcedureFormSummaryComponent } from '../../../../shared/procedure-form-summary/procedure-form-summary.component';
 import { PermitApplicationState } from '../../../../store/permit-application.state';
 import { PermitApplicationStore } from '../../../../store/permit-application.store';
 import { mockPermitApplyPayload } from '../../../../testing/mock-permit-apply-action';
@@ -42,8 +42,8 @@ describe('SummaryDetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, HttpClientModule, SharedModule, PermitProcedureFormSummaryComponent],
-      declarations: [TestComponent, SummaryDetailsComponent],
+      imports: [RouterTestingModule, HttpClientModule, SharedModule],
+      declarations: [TestComponent, ProcedureFormSummaryComponent, SummaryDetailsComponent],
       providers: [
         {
           provide: PermitApplicationStore,

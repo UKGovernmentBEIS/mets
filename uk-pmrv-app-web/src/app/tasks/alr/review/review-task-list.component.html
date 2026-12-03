@@ -3,8 +3,7 @@
     [header]="vm.pageTitle"
     [customContentTemplate]="vm.isWaitTask ? waitContentTemplate : taskContentTemplate"
     [expectedTaskType]="vm.requestTaskType"
-    [daysRemaining]="vm.daysRemaining"
-    [previewDocuments]="vm.previewDocuments"></app-base-task-container-component>
+    [daysRemaining]="vm.daysRemaining"></app-base-task-container-component>
 
   <ng-template #waitContentTemplate>
     <govuk-warning-text>{{ vm.warningText }}</govuk-warning-text>

@@ -1,21 +1,24 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
-import { TasksService } from 'pmrv-api';
+import { of } from 'rxjs';
 
-import { ActivatedRouteStub, mockClass } from '../../../../../../testing';
+import { CalculationOfPFCMonitoringApproach, TasksService } from 'pmrv-api';
+
+import { ActivatedRouteStub, BasePage, mockClass } from '../../../../../../testing';
 import { PermitIssuanceStore } from '../../../../../permit-issuance/store/permit-issuance.store';
 import { SharedModule } from '../../../../../shared/shared.module';
 import { SharedPermitModule } from '../../../../shared/shared-permit.module';
 import { PermitApplicationState } from '../../../../store/permit-application.state';
 import { PermitApplicationStore } from '../../../../store/permit-application.store';
-import { mockState, mockStateBuild } from '../../../../testing/mock-state';
+import { mockPermitApplyPayload } from '../../../../testing/mock-permit-apply-action';
+import { mockPostBuild, mockState, mockStateBuild } from '../../../../testing/mock-state';
 import { ScheduleMeasurementsComponent } from './schedule-measurements.component';
 
 describe('ScheduleMeasurementsComponent', () => {
-  // let page: Page;
-  // let router: Router;
+  let page: Page;
+  let router: Router;
   let store: PermitApplicationStore<PermitApplicationState>;
   let component: ScheduleMeasurementsComponent;
   let fixture: ComponentFixture<ScheduleMeasurementsComponent>;
@@ -30,64 +33,64 @@ describe('ScheduleMeasurementsComponent', () => {
 
   const tasksService = mockClass(TasksService);
 
-  // class Page extends BasePage<ScheduleMeasurementsComponent> {
-  //   get procedureDescription() {
-  //     return this.getInputValue('#procedureDescription');
-  //   }
-  //   set procedureDescriptionValue(value: string) {
-  //     this.setInputValue('#procedureDescription', value);
-  //   }
-  //   get procedureDocumentName() {
-  //     return this.getInputValue('#procedureDocumentName');
-  //   }
-  //   set procedureDocumentNameValue(value: string) {
-  //     this.setInputValue('#procedureDocumentName', value);
-  //   }
-  //   get procedureReference() {
-  //     return this.getInputValue('#procedureReference');
-  //   }
-  //   set procedureReferenceValue(value: string) {
-  //     this.setInputValue('#procedureReference', value);
-  //   }
-  //   get responsibleDepartmentOrRole() {
-  //     return this.getInputValue('#responsibleDepartmentOrRole');
-  //   }
-  //   set responsibleDepartmentOrRoleValue(value: string) {
-  //     this.setInputValue('#responsibleDepartmentOrRole', value);
-  //   }
-  //   get locationOfRecords() {
-  //     return this.getInputValue('#locationOfRecords');
-  //   }
-  //   set locationOfRecordsValue(value: string) {
-  //     this.setInputValue('#locationOfRecords', value);
-  //   }
-  //   get appliedStandards() {
-  //     return this.getInputValue('#appliedStandards');
-  //   }
-  //   get diagramReference() {
-  //     return this.getInputValue('#diagramReference');
-  //   }
-  //   get itSystemUsed() {
-  //     return this.getInputValue('#itSystemUsed');
-  //   }
-  //   get submitButton() {
-  //     return this.query<HTMLButtonElement>('button[type="submit"]');
-  //   }
-  //   get errorSummary() {
-  //     return this.query<HTMLDivElement>('.govuk-error-summary');
-  //   }
-  //   get errorSummaryErrorList() {
-  //     return Array.from(this.query<HTMLDivElement>('.govuk-error-summary').querySelectorAll('a')).map((anchor) =>
-  //       anchor.textContent.trim(),
-  //     );
-  //   }
-  // }
+  class Page extends BasePage<ScheduleMeasurementsComponent> {
+    get procedureDescription() {
+      return this.getInputValue('#procedureDescription');
+    }
+    set procedureDescriptionValue(value: string) {
+      this.setInputValue('#procedureDescription', value);
+    }
+    get procedureDocumentName() {
+      return this.getInputValue('#procedureDocumentName');
+    }
+    set procedureDocumentNameValue(value: string) {
+      this.setInputValue('#procedureDocumentName', value);
+    }
+    get procedureReference() {
+      return this.getInputValue('#procedureReference');
+    }
+    set procedureReferenceValue(value: string) {
+      this.setInputValue('#procedureReference', value);
+    }
+    get responsibleDepartmentOrRole() {
+      return this.getInputValue('#responsibleDepartmentOrRole');
+    }
+    set responsibleDepartmentOrRoleValue(value: string) {
+      this.setInputValue('#responsibleDepartmentOrRole', value);
+    }
+    get locationOfRecords() {
+      return this.getInputValue('#locationOfRecords');
+    }
+    set locationOfRecordsValue(value: string) {
+      this.setInputValue('#locationOfRecords', value);
+    }
+    get appliedStandards() {
+      return this.getInputValue('#appliedStandards');
+    }
+    get diagramReference() {
+      return this.getInputValue('#diagramReference');
+    }
+    get itSystemUsed() {
+      return this.getInputValue('#itSystemUsed');
+    }
+    get submitButton() {
+      return this.query<HTMLButtonElement>('button[type="submit"]');
+    }
+    get errorSummary() {
+      return this.query<HTMLDivElement>('.govuk-error-summary');
+    }
+    get errorSummaryErrorList() {
+      return Array.from(this.query<HTMLDivElement>('.govuk-error-summary').querySelectorAll('a')).map((anchor) =>
+        anchor.textContent.trim(),
+      );
+    }
+  }
 
   const createComponent = () => {
     fixture = TestBed.createComponent(ScheduleMeasurementsComponent);
     component = fixture.componentInstance;
-    // page = new Page(fixture);
-    // router = TestBed.inject(Router);
+    page = new Page(fixture);
+    router = TestBed.inject(Router);
     fixture.detectChanges();
     jest.clearAllMocks();
   };
@@ -128,68 +131,68 @@ describe('ScheduleMeasurementsComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    // it('should submit a valid form, update the store and navigate to answers', () => {
-    //   tasksService.processRequestTaskAction.mockReturnValueOnce(of({}));
-    //   const navigateSpy = jest.spyOn(router, 'navigate');
+    it('should submit a valid form, update the store and navigate to answers', () => {
+      tasksService.processRequestTaskAction.mockReturnValueOnce(of({}));
+      const navigateSpy = jest.spyOn(router, 'navigate');
 
-    //   expect(page.errorSummary).toBeFalsy();
+      expect(page.errorSummary).toBeFalsy();
 
-    //   page.submitButton.click();
-    //   fixture.detectChanges();
+      page.submitButton.click();
+      fixture.detectChanges();
 
-    //   expect(page.errorSummary).toBeTruthy();
-    //   expect(page.errorSummaryErrorList).toEqual([
-    //     'Enter a brief description of the procedure',
-    //     'Enter the name of the procedure document',
-    //     'Enter a procedure reference',
-    //     'Enter the name of the department or role responsible',
-    //     'Enter the location of the records',
-    //   ]);
+      expect(page.errorSummary).toBeTruthy();
+      expect(page.errorSummaryErrorList).toEqual([
+        'Enter a brief description of the procedure',
+        'Enter the name of the procedure document',
+        'Enter a procedure reference',
+        'Enter the name of the department or role responsible',
+        'Enter the location of the records',
+      ]);
 
-    //   const determination = (
-    //     mockPermitApplyPayload.permit.monitoringApproaches.CALCULATION_PFC as CalculationOfPFCMonitoringApproach
-    //   ).tier2EmissionFactor.scheduleMeasurements;
-    //   page.procedureDescriptionValue = determination.procedureDescription;
-    //   page.procedureDocumentNameValue = determination.procedureDocumentName;
-    //   page.procedureReferenceValue = determination.procedureReference;
-    //   page.responsibleDepartmentOrRoleValue = determination.responsibleDepartmentOrRole;
-    //   page.locationOfRecordsValue = determination.locationOfRecords;
+      const determination = (
+        mockPermitApplyPayload.permit.monitoringApproaches.CALCULATION_PFC as CalculationOfPFCMonitoringApproach
+      ).tier2EmissionFactor.scheduleMeasurements;
+      page.procedureDescriptionValue = determination.procedureDescription;
+      page.procedureDocumentNameValue = determination.procedureDocumentName;
+      page.procedureReferenceValue = determination.procedureReference;
+      page.responsibleDepartmentOrRoleValue = determination.responsibleDepartmentOrRole;
+      page.locationOfRecordsValue = determination.locationOfRecords;
 
-    //   page.submitButton.click();
-    //   fixture.detectChanges();
+      page.submitButton.click();
+      fixture.detectChanges();
 
-    //   expect(page.errorSummary).toBeFalsy();
+      expect(page.errorSummary).toBeFalsy();
 
-    //   expect(tasksService.processRequestTaskAction).toHaveBeenCalledTimes(1);
-    //   expect(tasksService.processRequestTaskAction).toHaveBeenCalledWith(
-    //     mockPostBuild(
-    //       {
-    //         ...store.getState().permit,
-    //         monitoringApproaches: {
-    //           ...store.getState().permit.monitoringApproaches,
-    //           CALCULATION_PFC: {
-    //             ...store.getState().permit.monitoringApproaches.CALCULATION_PFC,
-    //             tier2EmissionFactor: {
-    //               exist: true,
-    //               scheduleMeasurements: {
-    //                 ...determination,
-    //                 appliedStandards: null,
-    //                 diagramReference: null,
-    //                 itSystemUsed: null,
-    //               },
-    //             },
-    //           } as CalculationOfPFCMonitoringApproach,
-    //         },
-    //       },
-    //       {
-    //         ...mockPermitApplyPayload.permitSectionsCompleted,
-    //         CALCULATION_PFC_Tier2EmissionFactor: [false],
-    //       },
-    //     ),
-    //   );
+      expect(tasksService.processRequestTaskAction).toHaveBeenCalledTimes(1);
+      expect(tasksService.processRequestTaskAction).toHaveBeenCalledWith(
+        mockPostBuild(
+          {
+            ...store.getState().permit,
+            monitoringApproaches: {
+              ...store.getState().permit.monitoringApproaches,
+              CALCULATION_PFC: {
+                ...store.getState().permit.monitoringApproaches.CALCULATION_PFC,
+                tier2EmissionFactor: {
+                  exist: true,
+                  scheduleMeasurements: {
+                    ...determination,
+                    appliedStandards: null,
+                    diagramReference: null,
+                    itSystemUsed: null,
+                  },
+                },
+              } as CalculationOfPFCMonitoringApproach,
+            },
+          },
+          {
+            ...mockPermitApplyPayload.permitSectionsCompleted,
+            CALCULATION_PFC_Tier2EmissionFactor: [false],
+          },
+        ),
+      );
 
-    //   expect(navigateSpy).toHaveBeenCalledWith(['../answers'], { relativeTo: route });
-    // });
+      expect(navigateSpy).toHaveBeenCalledWith(['../answers'], { relativeTo: route });
+    });
   });
 
   describe('for editing schedule measurements', () => {
@@ -207,55 +210,55 @@ describe('ScheduleMeasurementsComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    // it('should submit a valid form, update the store and navigate to answers', () => {
-    //   tasksService.processRequestTaskAction.mockReturnValueOnce(of({}));
-    //   const navigateSpy = jest.spyOn(router, 'navigate');
+    it('should submit a valid form, update the store and navigate to answers', () => {
+      tasksService.processRequestTaskAction.mockReturnValueOnce(of({}));
+      const navigateSpy = jest.spyOn(router, 'navigate');
 
-    //   expect(page.errorSummary).toBeFalsy();
+      expect(page.errorSummary).toBeFalsy();
 
-    //   page.procedureDescriptionValue = 'new procedureDescription';
+      page.procedureDescriptionValue = 'new procedureDescription';
 
-    //   page.submitButton.click();
-    //   fixture.detectChanges();
+      page.submitButton.click();
+      fixture.detectChanges();
 
-    //   expect(page.errorSummary).toBeFalsy();
+      expect(page.errorSummary).toBeFalsy();
 
-    //   expect(tasksService.processRequestTaskAction).toHaveBeenCalledTimes(1);
-    //   expect(tasksService.processRequestTaskAction).toHaveBeenCalledWith(
-    //     mockPostBuild(
-    //       {
-    //         ...store.getState().permit,
-    //         monitoringApproaches: {
-    //           ...store.getState().permit.monitoringApproaches,
-    //           CALCULATION_PFC: {
-    //             ...store.getState().permit.monitoringApproaches.CALCULATION_PFC,
-    //             tier2EmissionFactor: {
-    //               ...(
-    //                 mockPermitApplyPayload.permit.monitoringApproaches
-    //                   .CALCULATION_PFC as CalculationOfPFCMonitoringApproach
-    //               ).tier2EmissionFactor,
-    //               scheduleMeasurements: {
-    //                 ...(
-    //                   mockPermitApplyPayload.permit.monitoringApproaches
-    //                     .CALCULATION_PFC as CalculationOfPFCMonitoringApproach
-    //                 ).tier2EmissionFactor.scheduleMeasurements,
-    //                 procedureDescription: 'new procedureDescription',
-    //                 appliedStandards: null,
-    //                 diagramReference: null,
-    //                 itSystemUsed: null,
-    //               },
-    //             },
-    //           } as CalculationOfPFCMonitoringApproach,
-    //         },
-    //       },
-    //       {
-    //         ...mockPermitApplyPayload.permitSectionsCompleted,
-    //         CALCULATION_PFC_Tier2EmissionFactor: [false],
-    //       },
-    //     ),
-    //   );
+      expect(tasksService.processRequestTaskAction).toHaveBeenCalledTimes(1);
+      expect(tasksService.processRequestTaskAction).toHaveBeenCalledWith(
+        mockPostBuild(
+          {
+            ...store.getState().permit,
+            monitoringApproaches: {
+              ...store.getState().permit.monitoringApproaches,
+              CALCULATION_PFC: {
+                ...store.getState().permit.monitoringApproaches.CALCULATION_PFC,
+                tier2EmissionFactor: {
+                  ...(
+                    mockPermitApplyPayload.permit.monitoringApproaches
+                      .CALCULATION_PFC as CalculationOfPFCMonitoringApproach
+                  ).tier2EmissionFactor,
+                  scheduleMeasurements: {
+                    ...(
+                      mockPermitApplyPayload.permit.monitoringApproaches
+                        .CALCULATION_PFC as CalculationOfPFCMonitoringApproach
+                    ).tier2EmissionFactor.scheduleMeasurements,
+                    procedureDescription: 'new procedureDescription',
+                    appliedStandards: null,
+                    diagramReference: null,
+                    itSystemUsed: null,
+                  },
+                },
+              } as CalculationOfPFCMonitoringApproach,
+            },
+          },
+          {
+            ...mockPermitApplyPayload.permitSectionsCompleted,
+            CALCULATION_PFC_Tier2EmissionFactor: [false],
+          },
+        ),
+      );
 
-    //   expect(navigateSpy).toHaveBeenCalledWith(['../answers'], { relativeTo: route });
-    // });
+      expect(navigateSpy).toHaveBeenCalledWith(['../answers'], { relativeTo: route });
+    });
   });
 });

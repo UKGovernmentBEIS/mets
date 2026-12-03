@@ -18,7 +18,7 @@ import { activationDateFormProvider } from './activation-date-form.provider';
   selector: 'app-reason',
   standalone: false,
   template: `
-    <app-permit-task returnLink="../..">
+    <app-permit-task [breadcrumb]="true">
       <app-wizard-step
         [showBackLink]="true"
         (formSubmit)="onContinue()"
@@ -30,6 +30,7 @@ import { activationDateFormProvider } from './activation-date-form.provider';
         <div class="govuk-hint">For example 27.3.2022</div>
         <div formControlName="activationDate" govuk-date-input [isRequired]="true"></div>
       </app-wizard-step>
+      <a govukLink routerLink="../..">Return to: {{ determinationHeader }}</a>
     </app-permit-task>
   `,
   providers: [activationDateFormProvider],

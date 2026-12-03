@@ -1,9 +1,9 @@
 <app-wizard-step
   (formSubmit)="onSubmit()"
   [formGroup]="form"
-  [heading]="heading()"
-  [submitText]="submitText()"
-  [hideSubmit]="!isEditable()"
+  [heading]="heading"
+  [submitText]="submitText"
+  [hideSubmit]="isEditable === false"
   [showBackLink]="true">
   <div formControlName="installationDetailsType" govuk-radio>
     <govuk-radio-option
@@ -28,6 +28,4 @@
   </div>
 </app-wizard-step>
 
-@if (returnToLink()) {
-  <a govukLink routerLink="../..">Return to: {{ returnToLink() }}</a>
-}
+<a govukLink routerLink="../..">Return to: {{ returnToLink }}</a>

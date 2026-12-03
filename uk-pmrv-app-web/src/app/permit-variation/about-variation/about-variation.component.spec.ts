@@ -1,24 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
 import { TasksService } from 'pmrv-api';
 
 import { BasePage, mockClass } from '../../../testing';
+import { SharedPermitModule } from '../../permit-application/shared/shared-permit.module';
 import { PermitApplicationStore } from '../../permit-application/store/permit-application.store';
+import { SharedModule } from '../../shared/shared.module';
 import { PermitVariationStore } from '../store/permit-variation.store';
 import { mockPermitVariationSubmitOperatorLedPayload } from '../testing/mock';
-import { PermitVariationAboutVariationComponent } from './about-variation.component';
+import { AboutVariationComponent } from './about-variation.component';
 
 describe('AboutVariationComponent', () => {
   let page: Page;
   let store: PermitVariationStore;
-  let component: PermitVariationAboutVariationComponent;
-  let fixture: ComponentFixture<PermitVariationAboutVariationComponent>;
+  let component: AboutVariationComponent;
+  let fixture: ComponentFixture<AboutVariationComponent>;
 
   const tasksService = mockClass(TasksService);
-  class Page extends BasePage<PermitVariationAboutVariationComponent> {
+  class Page extends BasePage<AboutVariationComponent> {
     get reason() {
       return this.getInputValue('#reason');
     }
@@ -43,7 +45,7 @@ describe('AboutVariationComponent', () => {
   }
 
   const createComponent = () => {
-    fixture = TestBed.createComponent(PermitVariationAboutVariationComponent);
+    fixture = TestBed.createComponent(AboutVariationComponent);
     component = fixture.componentInstance;
     page = new Page(fixture);
 
@@ -53,14 +55,14 @@ describe('AboutVariationComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PermitVariationAboutVariationComponent],
+      declarations: [AboutVariationComponent],
+      imports: [RouterTestingModule, SharedModule, SharedPermitModule],
       providers: [
         { provide: TasksService, useValue: tasksService },
         {
           provide: PermitApplicationStore,
           useExisting: PermitVariationStore,
         },
-        provideRouter([]),
       ],
     }).compileComponents();
   });

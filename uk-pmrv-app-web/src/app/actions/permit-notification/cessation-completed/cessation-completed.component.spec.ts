@@ -101,7 +101,7 @@ describe('CessationCompletedComponent', () => {
     expect(page.summaryListValues).toEqual([
       ['Type of change', 'Cessation of all regulated activities (temporary or permanent)'],
       ['Describe the cessation of regulated activities', 'Permit notification description'],
-      ['Supporting documents', 'test1.txttest 2.csv'],
+      ['Supporting documents', 'test1.txt  test 2.csv'],
       ['Date of cessation', '11 Nov 2024'],
       ['Do you intend to resume one or more of the regulated activities?', 'Yes'],
       ['Expected date to resume regulated activities', '11 Nov 2025'],

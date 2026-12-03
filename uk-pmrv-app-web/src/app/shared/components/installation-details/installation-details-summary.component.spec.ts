@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { CountryService } from '@core/services/country.service';
 import { UserState } from '@core/store';
@@ -6,6 +7,7 @@ import { CoordinatePipe } from '@shared/pipes/coordinate.pipe';
 import { GovukDatePipe } from '@shared/pipes/govuk-date.pipe';
 import { SharedModule } from '@shared/shared.module';
 import { BasePage, CountryServiceStub } from '@testing';
+import { KeycloakService } from 'keycloak-angular';
 
 import { CompanyProfileDTO, InstallationOperatorDetails, LocationOffShoreDTO, LocationOnShoreDTO } from 'pmrv-api';
 
@@ -42,8 +44,13 @@ describe('InstallationDetailsSummaryComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedModule],
-      providers: [CoordinatePipe, GovukDatePipe, { provide: CountryService, useClass: CountryServiceStub }],
+      imports: [SharedModule, RouterTestingModule],
+      providers: [
+        CoordinatePipe,
+        GovukDatePipe,
+        KeycloakService,
+        { provide: CountryService, useClass: CountryServiceStub },
+      ],
     }).compileComponents();
   });
 
@@ -55,8 +62,8 @@ describe('InstallationDetailsSummaryComponent', () => {
     fixture = TestBed.createComponent(InstallationDetailsSummaryComponent);
     component = fixture.componentInstance;
     component.installationOperatorDetails = installationOperatorDetails ? installationOperatorDetails : mock;
-    fixture.componentRef.setInput('companiesHouse', companiesHouse);
-    fixture.componentRef.setInput('roleType', roleType);
+    component.companiesHouse = companiesHouse;
+    component.roleType = roleType;
     page = new Page(fixture);
     coordinatePipe = TestBed.inject(CoordinatePipe);
     fixture.detectChanges();
@@ -80,14 +87,14 @@ describe('InstallationDetailsSummaryComponent', () => {
       ['Site name', mock.siteName],
       [
         'Installation address',
-        `${location.gridReference}${location.address.line1}, ${location.address.line2}${location.address.city}${location.address.postcode}Greece`,
+        `${location.gridReference} ${location.address.line1}, ${location.address.line2}${location.address.city}${location.address.postcode}Greece`,
       ],
       ['Company registration number', mock.companyReferenceNumber],
       ['Operator name', mock.operator],
       ['Legal status', 'Limited Company'],
       [
         'Operator address',
-        `${mock.operatorDetailsAddress.line1}, ${mock.operatorDetailsAddress.line2}${mock.operatorDetailsAddress.city}${mock.operatorDetailsAddress.postcode}Greece`,
+        `${mock.operatorDetailsAddress.line1}, ${mock.operatorDetailsAddress.line2} ${mock.operatorDetailsAddress.city}${mock.operatorDetailsAddress.postcode}Greece`,
       ],
     ]);
   });
@@ -115,7 +122,7 @@ describe('InstallationDetailsSummaryComponent', () => {
       ['Site name', mock.siteName],
       [
         'Installation address',
-        `${location.gridReference}${location.address.line1}, ${location.address.line2}${location.address.city}${location.address.postcode}Greece`,
+        `${location.gridReference} ${location.address.line1}, ${location.address.line2}${location.address.city}${location.address.postcode}Greece`,
       ],
       ['Details', 'Current input', 'Companies house input'],
       ['Company registration number', mock.companyReferenceNumber, '91634248'],
@@ -123,8 +130,8 @@ describe('InstallationDetailsSummaryComponent', () => {
       ['Legal status', 'Limited Company', ''],
       [
         'Operator address',
-        `${mock.operatorDetailsAddress.line1}, ${mock.operatorDetailsAddress.line2}${mock.operatorDetailsAddress.city}${mock.operatorDetailsAddress.postcode}Greece`,
-        'Companies House , CrownwayCardiffCF14 3UZUnited Kingdom',
+        `${mock.operatorDetailsAddress.line1}, ${mock.operatorDetailsAddress.line2} ${mock.operatorDetailsAddress.city}${mock.operatorDetailsAddress.postcode}Greece`,
+        'Companies House , Crownway CardiffCF14 3UZUnited Kingdom',
       ],
     ]);
   });
@@ -148,7 +155,7 @@ describe('InstallationDetailsSummaryComponent', () => {
       ['Legal status', 'Limited Company'],
       [
         'Operator address',
-        `${mock.operatorDetailsAddress.line1}, ${mock.operatorDetailsAddress.line2}${mock.operatorDetailsAddress.city}${mock.operatorDetailsAddress.postcode}Greece`,
+        `${mock.operatorDetailsAddress.line1}, ${mock.operatorDetailsAddress.line2} ${mock.operatorDetailsAddress.city}${mock.operatorDetailsAddress.postcode}Greece`,
       ],
     ]);
   });

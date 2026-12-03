@@ -8,16 +8,15 @@ import { noPhysicalPartsValidator } from '@permit-application/mmp-methods/physic
 import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
 import { PermitApplicationState } from '@permit-application/store/permit-application.state';
 import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
-import { PermitVariationState } from '@permit-variation/store/permit-variation.state';
-import { DiffItem } from '@shared/html-diff/diff-item.type';
-import { mergeDiffArray, mergeDiffConnections } from '@shared/html-diff/merge-diff-array';
 import { SharedModule } from '@shared/shared.module';
 
 import { GovukTableColumn } from 'govuk-components';
 
+import { MethodTaskConnection } from 'pmrv-api';
+
 interface ViewModel {
   physicalPartsColumns: Array<GovukTableColumn>;
-  physicalParts: Array<DiffItem<any>>;
+  physicalParts: Array<MethodTaskConnection>;
   isEditable: boolean;
 }
 
@@ -33,18 +32,14 @@ export class PhysicalPartsTableComponent implements OnInit {
   @Input() isEditable: boolean;
 
   state = toSignal(this.store.asObservable());
-  digitizedPlan = computed(() => this.state().permit?.monitoringMethodologyPlans?.digitizedPlan);
-  originalDigitizedPlan = computed(() => {
-    const state = this.state();
-    return (state as PermitVariationState)?.originalPermitContainer?.permit?.monitoringMethodologyPlans?.digitizedPlan;
-  });
+  digitizedPlan = computed(() => this.state().permit.monitoringMethodologyPlans?.digitizedPlan);
   form = createPhysicalPartsListForm(this.state());
   removeLink: Array<string> = [];
 
   vm: Signal<ViewModel> = computed(() => {
     const physicalParts = this.digitizedPlan()?.methodTask?.connections;
-    const originalPhysicalParts = this.originalDigitizedPlan()?.methodTask?.connections;
     const isEditable = this.isEditable ?? this.state().isEditable;
+
     return {
       physicalPartsColumns: [
         { field: 'itemName', header: 'Physical part of the installation or unit' },
@@ -53,19 +48,14 @@ export class PhysicalPartsTableComponent implements OnInit {
         { field: 'remove', header: '', widthClass: 'govuk-input--width-20', isNumeric: true },
         { field: 'change', header: '', widthClass: 'govuk-input--width-20', isNumeric: true },
       ],
-      physicalParts: mergeDiffConnections(physicalParts, originalPhysicalParts).map((conn) => {
-        return {
-          ...conn,
-          combinedSubinstallations: mergeDiffArray(conn?.current?.subInstallations, conn?.previous?.subInstallations),
-        };
-      }),
+      physicalParts,
       isEditable,
     };
   });
 
   constructor(
     private readonly fb: UntypedFormBuilder,
-    readonly store: PermitApplicationStore<PermitApplicationState & PermitVariationState>,
+    readonly store: PermitApplicationStore<PermitApplicationState>,
   ) {}
 
   ngOnInit(): void {

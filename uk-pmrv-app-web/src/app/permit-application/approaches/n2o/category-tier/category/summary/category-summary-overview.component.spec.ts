@@ -1,10 +1,11 @@
+import { HttpClientModule } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
 
+import { SourceStreamPipe } from '@permit-application/emission-summaries/emission-summaries-summary/source-stream.pipe';
 import { FindEmissionPointPipe } from '@permit-application/shared/pipes/find-emission-point.pipe';
-import { SourceStreamPipe } from '@permit-application/shared/pipes/source-stream.pipe';
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
 import { CategoryTypeNamePipe } from '@shared/pipes/category-type-name.pipe';
 import { SourceStreamDescriptionPipe } from '@shared/pipes/source-streams-description.pipe';
 import { TransferredCO2N2ODirectionsPipe } from '@shared/pipes/transferred-co2-n2o-directions.pipe';
@@ -19,6 +20,8 @@ import { EmissionSourcePipe } from '../../../../../shared/pipes/emission-source.
 import { FindSourceStreamPipe } from '../../../../../shared/pipes/find-source-stream.pipe';
 import { TaskPipe } from '../../../../../shared/pipes/task.pipe';
 import { TierSourceStreamNamePipe } from '../../../../../shared/pipes/tier-source-stream-name.pipe';
+import { PermitApplicationState } from '../../../../../store/permit-application.state';
+import { PermitApplicationStore } from '../../../../../store/permit-application.store';
 import { mockPermitApplyPayload } from '../../../../../testing/mock-permit-apply-action';
 import { mockState } from '../../../../../testing/mock-state';
 import { CategorySummaryOverviewComponent } from './category-summary-overview.component';
@@ -49,18 +52,20 @@ describe('CategorySummaryOverviewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        CategoryTypeNamePipe,
-        FindEmissionPointPipe,
-        SharedModule,
-        TaskPipe,
+      imports: [RouterTestingModule, HttpClientModule, SharedModule],
+      declarations: [
+        TestComponent,
+        SourceStreamPipe,
         FindSourceStreamPipe,
+        FindEmissionPointPipe,
+        CategoryTypeNamePipe,
+        CategorySummaryOverviewComponent,
         EmissionSourcePipe,
+        EmissionPointPipe,
+        TaskPipe,
         TierSourceStreamNamePipe,
         TransferredCO2N2ODirectionsPipe,
-        SourceStreamPipe,
       ],
-      declarations: [TestComponent, CategorySummaryOverviewComponent, EmissionPointPipe],
       providers: [
         SourceStreamDescriptionPipe,
         CategoryTypeNamePipe,

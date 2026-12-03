@@ -11,11 +11,12 @@
         govuk-select
         widthClass="govuk-!-width-full"
         label="Select between Tonnes and Percentage"
-        [isLabelHidden]="true"></div>
+        [isLabelHidden]="true"
+      ></div>
     </div>
   </form>
 </div>
-<govuk-table [columns]="columns" [data]="tableRows$ | async" [cssClass]="cssClass()">
+<govuk-table [columns]="columns" [data]="tableRows$ | async">
   <ng-template let-column="column" let-row="row">
     <ng-container [ngSwitch]="column.field">
       <ng-container *ngSwitchCase="'approach'">
@@ -26,8 +27,8 @@
           form.get('selectionControl').value
             ? (row.marginal | number) + 't'
             : row.marginal >= 0
-              ? (row.marginal | siteEmissionPercentage: (tableTotal$ | async) | percent)
-              : ''
+            ? (row.marginal | siteEmissionPercentage: (tableTotal$ | async) | percent)
+            : ''
         }}
       </ng-container>
       <ng-container *ngSwitchCase="'minimis'">
@@ -35,8 +36,8 @@
           form.get('selectionControl').value
             ? (row.minimis | number) + 't'
             : row.minimis >= 0
-              ? (row.minimis | siteEmissionPercentage: (tableTotal$ | async) | percent)
-              : ''
+            ? (row.minimis | siteEmissionPercentage: (tableTotal$ | async) | percent)
+            : ''
         }}
       </ng-container>
       <ng-container *ngSwitchCase="'minor'">
@@ -44,8 +45,8 @@
           form.get('selectionControl').value
             ? (row.minor | number) + 't'
             : row.minor >= 0
-              ? (row.minor | siteEmissionPercentage: (tableTotal$ | async) | percent)
-              : ''
+            ? (row.minor | siteEmissionPercentage: (tableTotal$ | async) | percent)
+            : ''
         }}
       </ng-container>
       <ng-container *ngSwitchCase="'major'">
@@ -53,8 +54,8 @@
           form.get('selectionControl').value
             ? (row.major | number) + 't'
             : row.major >= 0
-              ? (row.major | siteEmissionPercentage: (tableTotal$ | async) | percent)
-              : ''
+            ? (row.major | siteEmissionPercentage: (tableTotal$ | async) | percent)
+            : ''
         }}
       </ng-container>
     </ng-container>

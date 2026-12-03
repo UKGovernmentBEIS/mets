@@ -1,10 +1,13 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { ProcedureOptionalForm } from 'pmrv-api';
 
 import { PermitIssuanceStore } from '../../../../../permit-issuance/store/permit-issuance.store';
+import { PermitApplicationModule } from '../../../../permit-application.module';
+import { SharedPermitModule } from '../../../../shared/shared-permit.module';
 import { TaskKey } from '../../../../shared/types/permit-task.type';
 import { PermitApplicationState } from '../../../../store/permit-application.state';
 import { PermitApplicationStore } from '../../../../store/permit-application.store';
@@ -35,7 +38,7 @@ describe('OptionalSummaryTemplateComponent', () => {
     standalone: false,
     template: `
       <app-measurement-optional-summary-template
-        [data]="procedureOptionalForm"
+        [procedureOptionalForm]="procedureOptionalForm"
         [taskKey]="taskKey"></app-measurement-optional-summary-template>
     `,
   })
@@ -46,7 +49,7 @@ describe('OptionalSummaryTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [OptionalSummaryTemplateComponent],
+      imports: [PermitApplicationModule, RouterTestingModule, SharedPermitModule],
       declarations: [TestComponent],
       providers: [
         {

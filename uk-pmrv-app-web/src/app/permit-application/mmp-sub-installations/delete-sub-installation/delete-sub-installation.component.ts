@@ -1,20 +1,18 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { combineLatest, first, map, switchMap } from 'rxjs';
 
 import { PendingRequestService } from '@core/guards/pending-request.service';
 import { PendingRequest } from '@core/interfaces/pending-request.interface';
-import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
 import { PermitApplicationState } from '@permit-application/store/permit-application.state';
 import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
-import { SharedModule } from '@shared/shared.module';
 
 import { isFallbackApproach, isProductBenchmark } from '../mmp-sub-installations-status';
 
 @Component({
   selector: 'app-delete-sub-installation',
-  imports: [SharedModule, SharedPermitModule, RouterLink],
+  standalone: false,
   template: `
     <app-page-heading size="xl">
       Are you sure you want to delete Sub-installation {{ (subInstallationNo$ | async) + 1 }}?

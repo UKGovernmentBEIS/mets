@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
@@ -8,6 +9,7 @@ import { EmissionPointsComponent } from '@tasks/aer/submit/emission-points/emiss
 import { mockAerApplyPayload, mockState } from '@tasks/aer/submit/testing/mock-aer-apply-action';
 import { CommonTasksStore } from '@tasks/store/common-tasks.store';
 import { BasePage, mockClass } from '@testing';
+import { KeycloakService } from 'keycloak-angular';
 
 import { AerApplicationSubmitRequestTaskPayload, TasksService } from 'pmrv-api';
 
@@ -55,8 +57,8 @@ describe('EmissionPointsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AerModule],
-      providers: [provideRouter([]), { provide: TasksService, useValue: tasksService }],
+      imports: [AerModule, RouterTestingModule],
+      providers: [KeycloakService, { provide: TasksService, useValue: tasksService }],
     }).compileComponents();
   });
 
@@ -111,8 +113,8 @@ describe('EmissionPointsComponent', () => {
     it('should display the emission points', () => {
       expect(page.emissionPointsTextContents).toEqual([
         [],
-        ['EP1', 'west side chimney', 'ChangeDelete'],
-        ['EP2', 'east side chimney', 'ChangeDelete'],
+        ['EP1', 'west side chimney', 'Change', 'Delete'],
+        ['EP2', 'east side chimney', 'Change', 'Delete'],
       ]);
     });
 

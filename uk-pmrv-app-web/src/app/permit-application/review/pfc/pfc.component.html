@@ -96,10 +96,10 @@
       link="../../pfc/efficiency/summary"
       linkText="Collection efficiency"
       [status]="'CALCULATION_PFC_Efficiency' | taskStatus | async">
-      <app-permit-procedure-form-summary
+      <app-procedure-form-summary
         [details]="('CALCULATION_PFC' | monitoringApproachTask: !showOriginal | async)?.collectionEfficiency"
         cssClass="summary-list--edge-border"
-        [hasBottomBorder]="false"></app-permit-procedure-form-summary>
+        [hasBottomBorder]="false"></app-procedure-form-summary>
     </li>
     <li
       app-task-item
@@ -116,8 +116,11 @@
   </ul>
 </ng-template>
 
-<app-permit-task-review [breadcrumb]="true" [heading]="'CALCULATION_PFC' | monitoringApproachDescription">
-  <app-permit-site-emissions></app-permit-site-emissions>
+<app-permit-task-review
+  [breadcrumb]="true"
+  [notification]="notification"
+  [heading]="'CALCULATION_PFC' | monitoringApproachDescription">
+  <app-site-emissions></app-site-emissions>
 
   <app-highlight-diff *ngIf="(showDiff$ | async) === true">
     <ng-container
@@ -153,5 +156,5 @@
 
   <app-review-group-decision-container
     [groupKey]="groupKey$ | async"
-    navigatePath="../"></app-review-group-decision-container>
+    (notification)="notification = $event"></app-review-group-decision-container>
 </app-permit-task-review>

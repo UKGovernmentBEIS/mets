@@ -1,37 +1,24 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 
-import { HtmlDiffDirective } from '@shared/html-diff/html-diff.directive';
+import { map } from 'rxjs';
 
-import {
-  LinkDirective,
-  SummaryListComponent,
-  SummaryListRowActionsDirective,
-  SummaryListRowDirective,
-  SummaryListRowKeyDirective,
-  SummaryListRowValueDirective,
-} from 'govuk-components';
-
-import { AppliedStandard } from 'pmrv-api';
+import { PermitApplicationState } from '../../../../../store/permit-application.state';
+import { PermitApplicationStore } from '../../../../../store/permit-application.store';
 
 @Component({
-  selector: 'app-permit-measurement-tier-applied-standard-summary-template',
-  imports: [
-    HtmlDiffDirective,
-    LinkDirective,
-    RouterLink,
-    SummaryListComponent,
-    SummaryListRowDirective,
-    SummaryListRowKeyDirective,
-    SummaryListRowValueDirective,
-    SummaryListRowActionsDirective,
-  ],
+  selector: 'app-summary',
+  standalone: false,
   templateUrl: './summary.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PermitMeasurementTierAppliedStandardSummaryTemplateComponent {
-  readonly data = input<AppliedStandard>();
-  readonly originalData = input<AppliedStandard>();
-  readonly cssClass = input<string>();
-  readonly isEditable = input<boolean>();
+export class SummaryComponent {
+  notification = this.router.getCurrentNavigation()?.extras.state?.notification;
+  index$ = this.route.paramMap.pipe(map((paramMap) => Number(paramMap.get('index'))));
+
+  constructor(
+    readonly store: PermitApplicationStore<PermitApplicationState>,
+    private readonly router: Router,
+    private readonly route: ActivatedRoute,
+  ) {}
 }

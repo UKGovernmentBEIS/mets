@@ -1,19 +1,19 @@
-<app-permit-task returnLink="../../">
-  <div class="govuk-grid-row">
-    <div class="govuk-grid-column-three-quarters">
-      <app-wizard-step
-        (formSubmit)="onSubmit()"
-        [formGroup]="form"
-        submitText="Continue"
-        [caption]="'FALLBACK' | monitoringApproachDescription"
-        heading="Annual uncertainty analysis"
-        [hideSubmit]="(store.isEditable$ | async) === false">
-        <p class="govuk-body">
-          Provide details about the procedures used to carry out the annual uncertainty analysis.
-        </p>
+<app-permit-task [breadcrumb]="[{ text: 'FALLBACK' | monitoringApproachDescription, link: ['fall-back'] }]">
+  <app-wizard-step
+    (formSubmit)="onSubmit()"
+    [formGroup]="form"
+    submitText="Confirm and complete"
+    [caption]="'FALLBACK' | monitoringApproachDescription"
+    heading="Annual uncertainty analysis"
+    [hideSubmit]="(store.isEditable$ | async) === false"
+  >
+    <p class="govuk-body">Provide details about the procedures used to carry out the annual uncertainty analysis.</p>
 
-        <app-permit-procedure-form></app-permit-procedure-form>
-      </app-wizard-step>
-    </div>
-  </div>
+    <app-procedure-form></app-procedure-form>
+  </app-wizard-step>
+
+  <app-approach-return-link
+    [parentTitle]="'FALLBACK' | monitoringApproachDescription"
+    reviewGroupUrl="fall-back"
+  ></app-approach-return-link>
 </app-permit-task>

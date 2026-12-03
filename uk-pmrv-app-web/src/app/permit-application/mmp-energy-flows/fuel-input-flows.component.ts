@@ -31,7 +31,6 @@ export class FuelInputFlowsComponent implements PendingRequest {
   @ViewChild(WizardStepComponent) wizardStepComponent: WizardStepComponent;
   isEditing$ = this.route.paramMap.pipe(map((paramMap) => paramMap.get('subInstallationNo') != null));
   permitTask$ = this.route.data.pipe(map((x) => x?.permitTask));
-  private readonly changing: boolean = this.router.currentNavigation()?.extras?.state?.changing;
 
   fuelInputTypes: FuelInputDataSource['fuelInput'][] = [
     'METHOD_MONITORING_PLAN',
@@ -119,7 +118,7 @@ export class FuelInputFlowsComponent implements PendingRequest {
                   },
                 },
               },
-              !!this.changing,
+              false,
               'mmpEnergyFlows',
             )
             .pipe(this.pendingRequest.trackRequest());
@@ -138,7 +137,7 @@ export class FuelInputFlowsComponent implements PendingRequest {
           },
         });
 
-        this.router.navigate(['./measurable-heat-flows'], { relativeTo: this.route, state: { notification: true } });
+        this.router.navigate(['./measurable-heat-flows'], { relativeTo: this.route });
       });
   }
 }

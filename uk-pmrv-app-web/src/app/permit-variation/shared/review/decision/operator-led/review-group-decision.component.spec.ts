@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { of } from 'rxjs';
 
@@ -35,7 +35,8 @@ describe('ReviewGroupDecisionComponent', () => {
     template: `
       <app-variation-operator-led-review-group-decision
         [canEdit]="canEdit"
-        [groupKey]="groupKey"></app-variation-operator-led-review-group-decision>
+        [groupKey]="groupKey"
+        (notification)="reviewDecisionSubmitted($event)"></app-variation-operator-led-review-group-decision>
     `,
   })
   class TestComponent {
@@ -99,7 +100,7 @@ describe('ReviewGroupDecisionComponent', () => {
         .map((pair) => pair.map((element) => element.textContent.trim()));
     }
     get changeDecisionLink() {
-      return this.query<HTMLAnchorElement>('dd a');
+      return this.query<HTMLAnchorElement>('app-summary-header a');
     }
   }
 
@@ -114,7 +115,7 @@ describe('ReviewGroupDecisionComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [TestComponent, ReviewGroupDecisionComponent, ReviewGroupVariationPipe],
-      imports: [SharedModule, SharedPermitModule],
+      imports: [SharedModule, SharedPermitModule, RouterTestingModule],
       providers: [
         { provide: TasksService, useValue: tasksService },
         { provide: RequestTaskAttachmentsHandlingService, useValue: attachmentService },
@@ -122,7 +123,6 @@ describe('ReviewGroupDecisionComponent', () => {
           provide: PermitApplicationStore,
           useExisting: PermitVariationStore,
         },
-        provideRouter([]),
       ],
     }).compileComponents();
   });
@@ -236,6 +236,7 @@ describe('ReviewGroupDecisionComponent', () => {
     });
 
     it('should change and submit new decision', () => {
+      const reviewDecisionSubmittedSpy = jest.spyOn(component, 'reviewDecisionSubmitted');
       tasksService.processRequestTaskAction.mockReturnValueOnce(of({}));
 
       expect(page.errorSummary).toBeFalsy();
@@ -265,6 +266,13 @@ describe('ReviewGroupDecisionComponent', () => {
           permitVariationDetailsReviewCompleted: true,
         },
       });
+
+      expect(page.summaryPairText).toEqual([
+        ['Decision status', 'Rejected'],
+        ['Notes', 'new notes'],
+      ]);
+      expect(reviewDecisionSubmittedSpy).toHaveBeenCalledTimes(1);
+      expect(reviewDecisionSubmittedSpy).toHaveBeenCalledWith(true);
     });
   });
 });

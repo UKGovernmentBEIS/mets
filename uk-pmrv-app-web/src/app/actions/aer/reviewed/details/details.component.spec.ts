@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 
-import { SharedModule } from '@shared/shared.module';
 import { ActivatedRouteStub, BasePage } from '@testing';
 
 import { CommonActionsStore } from '../../../store/common-actions.store';
@@ -37,7 +36,7 @@ describe('DetailsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       providers: [{ provide: ActivatedRoute, useValue: route }],
-      imports: [AerModule, SharedModule],
+      imports: [AerModule],
     }).compileComponents();
   });
 
@@ -62,11 +61,11 @@ describe('DetailsComponent', () => {
     expect(page.summaryListValues).toEqual([
       ['Installation name', 'onshore permit installation'],
       ['Site name', 'site name'],
-      ['Installation address', `NN166712Korinthou 4, Neo Psychiko, line 2 legal testAthens15452Not provided`],
+      ['Installation address', `NN166712 Korinthou 4, Neo Psychiko, line 2 legal testAthens15452`],
       ['Company registration number', '88888'],
       ['Operator name', 'onshore permit'],
       ['Legal status', 'Limited Company'],
-      ['Operator address', 'Korinthou 3, Neo Psychiko, line 2 legal testAthens15451Not provided'],
+      ['Operator address', 'Korinthou 3, Neo Psychiko, line 2 legal test Athens15451'],
       ['Are emissions from the installation reported under the Pollutant Release and Transfer Register?', 'No'],
       ['Regulated activity', 'Ammonia production (Carbon dioxide)'],
       ['Capacity', '100 kVA'],

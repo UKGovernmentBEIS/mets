@@ -10,7 +10,7 @@ import { PermitApplicationStore } from '../../../store/permit-application.store'
   selector: 'app-summary',
   standalone: false,
   template: `
-    <app-permit-task returnLink="../.." [notification]="notification">
+    <app-permit-task [breadcrumb]="true" [notification]="notification">
       <app-page-heading>{{ determinationHeader }}</app-page-heading>
 
       <ng-container *ngIf="isVariation$ | async; else issuanceSummary">
@@ -23,6 +23,8 @@ import { PermitApplicationStore } from '../../../store/permit-application.store'
           [changePerStage]="true"
           cssClass="summary-list--edge-border"></app-permit-application-determination-summary-details>
       </ng-template>
+
+      <a govukLink routerLink="../..">Return to: {{ determinationHeader }}</a>
     </app-permit-task>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

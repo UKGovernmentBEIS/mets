@@ -8,22 +8,19 @@ import { PendingRequestService } from '@core/guards/pending-request.service';
 import { PendingRequest } from '@core/interfaces/pending-request.interface';
 import { PERMIT_TASK_FORM } from '@permit-application/shared/permit-task-form.token';
 import { ProductBenchmarkComponent } from '@permit-application/shared/product-benchmark/product-benchmark.component';
-import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
 import { PermitApplicationState } from '@permit-application/store/permit-application.state';
 import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
-import { SharedModule } from '@shared/shared.module';
 import { atLeastOneRequiredValidator } from '@shared/utils/validators';
 import { WizardStepComponent } from '@shared/wizard/wizard-step.component';
 
 import { ImportedExportedAmountsDataSource } from 'pmrv-api';
 
 import { isProductBenchmark } from '../mmp-sub-installations-status';
-import { IncludeAnswerDetailsComponent } from '../shared/include-answer-details.component';
 import { directlyAttributableEmissionsAddFormFactory } from './directly-attributable-emissions-form.provider';
 
 @Component({
   selector: 'app-directly-attributable-emissions',
-  imports: [SharedModule, SharedPermitModule, IncludeAnswerDetailsComponent],
+  standalone: false,
   templateUrl: './directly-attributable-emissions.component.html',
   styleUrl: './directly-attributable-emissions.component.scss',
   providers: [directlyAttributableEmissionsAddFormFactory],

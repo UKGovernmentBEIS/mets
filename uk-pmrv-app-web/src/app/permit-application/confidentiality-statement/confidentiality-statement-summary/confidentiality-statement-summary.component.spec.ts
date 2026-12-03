@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { BasePage } from '@testing';
 
@@ -18,10 +19,8 @@ describe('ConfidentialityStatementSummaryComponent', () => {
   let fixture: ComponentFixture<ConfidentialityStatementSummaryComponent>;
 
   class Page extends BasePage<ConfidentialityStatementSummaryComponent> {
-    get rows() {
-      return this.queryAll<HTMLTableRowElement>('govuk-table tr')
-        .filter((el) => !el.querySelector('th'))
-        .map((el) => Array.from(el.querySelectorAll('td')).map((td) => td.textContent.trim()));
+    get sections() {
+      return this.queryAll<HTMLDListElement>('dl');
     }
     get summaryHeader() {
       return this.query<HTMLElement>('h2 span');
@@ -33,9 +32,9 @@ describe('ConfidentialityStatementSummaryComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedModule, SharedPermitModule],
+      declarations: [ConfidentialityStatementSummaryComponent],
+      imports: [RouterTestingModule, SharedModule, SharedPermitModule],
       providers: [
-        provideRouter([]),
         {
           provide: PermitApplicationStore,
           useExisting: PermitIssuanceStore,
@@ -65,11 +64,15 @@ describe('ConfidentialityStatementSummaryComponent', () => {
   });
 
   it('should list the other sections', () => {
-    expect(page.rows).toEqual([
-      ['Section 1', 'Explanation 1', 'Change  confidentiality section'],
-      ['Section 2', 'Explanation 2', 'Change  confidentiality section'],
+    expect(page.sections).toHaveLength(2);
+    expect(
+      page.sections.map((permit) => Array.from(permit.querySelectorAll('dd')).map((dd) => dd.textContent)),
+    ).toEqual([
+      ['Section 1', 'Explanation 1'],
+      ['Section 2', 'Explanation 2'],
     ]);
-    expect(page.summaryHeader.textContent).toEqual(' Commercially confidential sections ');
+    expect(page.summaryHeader.textContent).toEqual('Commercially confidential sections');
     expect(page.summaryHeader.classList).not.toContain('govuk-visually-hidden');
+    expect(page.notificationBanner).toBeTruthy();
   });
 });

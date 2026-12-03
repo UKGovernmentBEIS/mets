@@ -12,6 +12,7 @@ import { PermitApplicationState } from '../../../store/permit-application.state'
 import { PermitApplicationStore } from '../../../store/permit-application.store';
 import { mockPermitApplyPayload } from '../../../testing/mock-permit-apply-action';
 import { mockPostBuild, mockState } from '../../../testing/mock-state';
+import { FallbackModule } from '../fallback.module';
 import { UncertaintyComponent } from './uncertainty.component';
 
 describe('UncertaintyComponent', () => {
@@ -110,7 +111,7 @@ describe('UncertaintyComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [FallbackModule, RouterTestingModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },
         { provide: TasksService, useValue: tasksService },
@@ -183,13 +184,10 @@ describe('UncertaintyComponent', () => {
 
       expect(tasksService.processRequestTaskAction).toHaveBeenCalledTimes(1);
       expect(tasksService.processRequestTaskAction).toHaveBeenCalledWith(
-        mockPostBuild(
-          {},
-          { ...mockPermitApplyPayload.permitSectionsCompleted, fallbackUncertainty: [true], FALLBACK: [false] },
-        ),
+        mockPostBuild({}, { ...mockPermitApplyPayload.permitSectionsCompleted, fallbackUncertainty: [true] }),
       );
 
-      expect(navigateSpy).toHaveBeenCalledWith(['../'], {
+      expect(navigateSpy).toHaveBeenCalledWith(['summary'], {
         relativeTo: route,
         state: { notification: true },
       });
@@ -241,11 +239,10 @@ describe('UncertaintyComponent', () => {
         mockPostBuild(undefined, {
           ...mockPermitApplyPayload.permitSectionsCompleted,
           fallbackUncertainty: [true],
-          FALLBACK: [false],
         }),
       );
 
-      expect(navigateSpy).toHaveBeenCalledWith(['../'], {
+      expect(navigateSpy).toHaveBeenCalledWith(['summary'], {
         relativeTo: route,
         state: { notification: true },
       });

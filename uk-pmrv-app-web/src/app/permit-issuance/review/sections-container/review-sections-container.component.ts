@@ -1,15 +1,12 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { combineLatest, distinctUntilChanged, filter, map, Observable } from 'rxjs';
+import { combineLatest, filter, map, Observable } from 'rxjs';
 
 import { AuthStore, selectUserProfile } from '@core/store';
 import { ReviewDeterminationStatus } from '@permit-application/review/types/review.permit.type';
 import { permitTypeMap } from '@permit-application/shared/utils/permit';
-import {
-  buildPermitDownloadFilename,
-  getPreviewDocumentsInfo,
-} from '@permit-application/shared/utils/previewDocuments.utils';
+import { getPreviewDocumentsInfo } from '@permit-application/shared/utils/previewDocuments.utils';
 
 import { DecisionNotification, RequestActionsService, RequestItemsService } from 'pmrv-api';
 
@@ -87,11 +84,6 @@ export class ReviewSectionsContainerComponent extends ReviewSectionsContainerAbs
           'PERMIT_ISSUANCE_WAIT_FOR_AMENDS',
         ].includes(state.requestTaskType) || ['PERMIT_ISSUANCE_APPLICATION_GRANTED'].includes(state.requestActionType),
     ),
-  );
-
-  customDownloadFilename$ = this.store.pipe(
-    map((state) => buildPermitDownloadFilename(state.competentAuthority, 'INSTALLATION', state.accountId)),
-    distinctUntilChanged(),
   );
 
   constructor(

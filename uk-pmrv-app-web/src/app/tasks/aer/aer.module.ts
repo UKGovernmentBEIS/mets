@@ -63,6 +63,7 @@ import { RegulatorComponent } from '@tasks/aer/submit/send-report/regulator/regu
 import { SendReportComponent } from '@tasks/aer/submit/send-report/send-report.component';
 import { VerificationComponent } from '@tasks/aer/submit/send-report/verification/verification.component';
 import { SourceStreamDeleteComponent } from '@tasks/aer/submit/source-streams/source-stream-delete/source-stream-delete.component';
+import { SourceStreamDetailsComponent } from '@tasks/aer/submit/source-streams/source-stream-details/source-streams-details.component';
 import { SourceStreamsComponent } from '@tasks/aer/submit/source-streams/source-streams.component';
 import { AdditionalInfoComponent } from '@tasks/aer/verification-submit/additional-info/additional-info.component';
 import { CalculationEmissionsComponent } from '@tasks/aer/verification-submit/calculation-emissions/calculation-emissions.component';
@@ -233,6 +234,7 @@ import { RecallComponent } from './verification-wait/recall/recall.component';
     SendReportComponent,
     SkipReviewComponent,
     SourceStreamDeleteComponent,
+    SourceStreamDetailsComponent,
     SourceStreamHelpComponent,
     SourceStreamsComponent,
     SubActivityComponent,

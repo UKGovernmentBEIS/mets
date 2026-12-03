@@ -110,31 +110,24 @@ describe('MethodsToAssignPartsComponent', () => {
     expect(page.errorSummaryLinks).toEqual([]);
     expect(tasksService.processRequestTaskAction).toHaveBeenCalledTimes(1);
     expect(tasksService.processRequestTaskAction).toHaveBeenCalledWith(
-      mockPostBuild(
-        {
-          monitoringMethodologyPlans: {
-            exist: true,
-            plans: ['e227ea8a-778b-4208-9545-e108ea66c113'],
-            digitizedPlan: {
-              ...store.permit.monitoringMethodologyPlans.digitizedPlan,
-              methodTask: {
-                ...store.permit.monitoringMethodologyPlans.digitizedPlan.methodTask,
-                assignParts: 'new assign part',
-              },
-            } as DigitizedPlan,
-          },
+      mockPostBuild({
+        monitoringMethodologyPlans: {
+          exist: true,
+          plans: ['e227ea8a-778b-4208-9545-e108ea66c113'],
+          digitizedPlan: {
+            ...store.permit.monitoringMethodologyPlans.digitizedPlan,
+            methodTask: {
+              ...store.permit.monitoringMethodologyPlans.digitizedPlan.methodTask,
+              assignParts: 'new assign part',
+            },
+          } as DigitizedPlan,
         },
-        {
-          mmpMethods: [false],
-          MMP_METHODS: [false],
-        },
-      ),
+      }),
     );
 
     expect(navigateSpy).toHaveBeenCalledTimes(1);
     expect(navigateSpy).toHaveBeenCalledWith(['../avoid-double-count'], {
       relativeTo: activatedRoute,
-      state: { notification: true },
     });
   });
 });

@@ -2,7 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { PipesModule } from '@shared/pipes/pipes.module';
 import { BasePage } from '@testing';
@@ -68,8 +69,14 @@ describe('EmissionSourceTableComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [TestComponent],
-      imports: [CommonModule, GovukComponentsModule, PipesModule, RouterLink, EmissionSourceTableComponent],
-      providers: [provideRouter([])],
+      imports: [
+        CommonModule,
+        GovukComponentsModule,
+        PipesModule,
+        RouterLink,
+        RouterTestingModule,
+        EmissionSourceTableComponent,
+      ],
     }).compileComponents();
   });
 

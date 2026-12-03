@@ -59,7 +59,7 @@ describe('AnswersGuard', () => {
 
     await expect(
       firstValueFrom(guard.canActivate(activatedRouteSnapshot, routerStateSnapshot) as Observable<true | UrlTree>),
-    ).resolves.toEqual(true);
+    ).resolves.toEqual(router.parseUrl('/permit-issuance/276/monitoring-methodology-plan/summary'));
   });
 
   it('should redirect to uncertainty analysis if status is not started', async () => {

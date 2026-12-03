@@ -10,18 +10,15 @@ export function FALLBACKStatus(state: PermitApplicationState): TaskItemStatus {
   const tiersStatuses =
     tiers?.length > 0 ? tiers.map((_, index) => FALLBACKCategoryTierStatus(state, index)) : ['not started'];
 
-  const subtasksStatus =
-    fallbackStaticStatuses.every((status) => state.permitSectionsCompleted[status]?.[0]) &&
+  return fallbackStaticStatuses.every((status) => state.permitSectionsCompleted[status]?.[0]) &&
     tiersStatuses.every((status) => status === 'complete')
-      ? 'complete'
-      : tiersStatuses.some((status) => status === 'needs review')
-        ? 'needs review'
-        : fallbackStaticStatuses.some((status) => state.permitSectionsCompleted[status]?.[0]) ||
-            tiersStatuses.some((status) => status === 'in progress' || status === 'complete')
-          ? 'in progress'
-          : 'not started';
-
-  return subtasksStatus;
+    ? 'complete'
+    : tiersStatuses.some((status) => status === 'needs review')
+      ? 'needs review'
+      : fallbackStaticStatuses.some((status) => state.permitSectionsCompleted[status]?.[0]) ||
+          tiersStatuses.some((status) => status === 'in progress' || status === 'complete')
+        ? 'in progress'
+        : 'not started';
 }
 
 /** Returns the status of source stream category applier tier */
@@ -35,11 +32,7 @@ export function FALLBACKCategoryTierSubtaskStatus(state: PermitApplicationState,
     ? isFallbackCategoryValid(state, index)
       ? 'complete'
       : 'needs review'
-    : state.permitSectionsCompleted?.FALLBACK_Category?.[index] === false
-      ? isFallbackCategoryValid(state, index)
-        ? 'in progress'
-        : 'needs review'
-      : 'not started';
+    : 'not started';
 }
 
 export function areCategoryTierPrerequisitesMet(state: PermitApplicationState): boolean {

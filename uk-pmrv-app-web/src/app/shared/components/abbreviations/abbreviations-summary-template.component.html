@@ -1,90 +1,34 @@
-@if (showAsTable()) {
-  @if (combinedAbbreviationDefinitions()?.length) {
-    <ng-container *ngTemplateOutlet="commonSummary" />
-    <govuk-table [columns]="columns" [data]="combinedAbbreviationDefinitions()" [class.no-bottom-border]="false">
-      <ng-template let-column="column" let-row="row">
-        @switch (column.field) {
-          @case ('actions') {
-            @if (isEditable()) {
-              <a govukLink routerLink=".." [state]="{ changing: true }">Change</a>
-            }
-          }
-          @default {
-            <span
-              htmlDiff
-              [isSingleToken]="true"
-              [current]="row?.current?.[column.field]"
-              [previous]="row?.previous?.[column.field]"></span>
-          }
-        }
-      </ng-template>
-    </govuk-table>
-  } @else {
-    <ng-container *ngTemplateOutlet="commonSummary" />
-  }
-} @else {
-  @if (data() || originalData()) {
-    @if (data()?.exist || originalData()?.exist) {
-      @for (definition of combinedAbbreviationDefinitions(); track $index) {
-        <dl govuk-summary-list [class]="cssClass()">
-          <div govukSummaryListRow>
-            <dt govukSummaryListRowKey>Abbreviation, acronym or terminology</dt>
-            <dd
-              govukSummaryListRowValue
-              htmlDiff
-              [current]="definition.current?.abbreviation"
-              [previous]="definition.previous?.abbreviation"
-              [isSingleToken]="true"></dd>
-            @if (isEditable()) {
-              <dd govukSummaryListRowActions>
-                <a govukLink routerLink=".." [state]="{ changing: true }" [queryParams]="changeUrlQueryParams()">
-                  Change
-                </a>
-              </dd>
-            }
-          </div>
-          <div govukSummaryListRow>
-            <dt govukSummaryListRowKey>Definition</dt>
-            <dd
-              govukSummaryListRowValue
-              htmlDiff
-              [current]="definition.current?.definition"
-              [previous]="definition.previous?.definition"
-              [isSingleToken]="true"></dd>
-            @if (isEditable()) {
-              <dd govukSummaryListRowActions>
-                <a govukLink routerLink=".." [state]="{ changing: true }" [queryParams]="changeUrlQueryParams()">
-                  Change
-                </a>
-              </dd>
-            }
-          </div>
-        </dl>
-      }
-    } @else {
-      <ng-container *ngTemplateOutlet="commonSummary" />
-    }
-  }
-}
-
-<ng-template #commonSummary>
-  <dl govuk-summary-list [class]="cssClass()">
-    <div govukSummaryListRow>
-      <dt govukSummaryListRowKey>
-        Are you using any abbreviations, acronyms or terminology in your permit application which may require
-        definition?
-      </dt>
-      <dd
-        govukSummaryListRowValue
-        htmlDiff
-        [current]="data()?.exist ? 'Yes' : 'No'"
-        [previous]="originalData()?.exist ? 'Yes' : 'No'"
-        [isSingleToken]="true"></dd>
-      @if (isEditable()) {
-        <dd govukSummaryListRowActions>
-          <a govukLink routerLink=".." [state]="{ changing: true }" [queryParams]="changeUrlQueryParams()">Change</a>
+<ng-container *ngIf="data">
+  <ng-container *ngIf="data.exist; else noAbbreviations">
+    <dl *ngFor="let definition of data.abbreviationDefinitions" govuk-summary-list [class]="cssClass">
+      <div govukSummaryListRow>
+        <dt govukSummaryListRowKey>Abbreviation, acronym or terminology</dt>
+        <dd govukSummaryListRowValue>{{ definition.abbreviation }}</dd>
+        <dd govukSummaryListRowActions *ngIf="isEditable">
+          <a govukLink routerLink=".." [queryParams]="changeUrlQueryParams">Change</a>
         </dd>
-      }
-    </div>
-  </dl>
-</ng-template>
+      </div>
+      <div govukSummaryListRow>
+        <dt govukSummaryListRowKey>Definition</dt>
+        <dd govukSummaryListRowValue>{{ definition.definition }}</dd>
+        <dd govukSummaryListRowActions *ngIf="isEditable">
+          <a govukLink routerLink=".." [queryParams]="changeUrlQueryParams">Change</a>
+        </dd>
+      </div>
+    </dl>
+  </ng-container>
+  <ng-template #noAbbreviations>
+    <dl govuk-summary-list [class]="cssClass">
+      <div govukSummaryListRow>
+        <dt govukSummaryListRowKey>
+          Are you using any abbreviations, acronyms or terminology in your permit application which may require
+          definition?
+        </dt>
+        <dd govukSummaryListRowValue>No</dd>
+        <dd govukSummaryListRowActions *ngIf="isEditable">
+          <a govukLink routerLink=".." [queryParams]="changeUrlQueryParams">Change</a>
+        </dd>
+      </div>
+    </dl>
+  </ng-template>
+</ng-container>

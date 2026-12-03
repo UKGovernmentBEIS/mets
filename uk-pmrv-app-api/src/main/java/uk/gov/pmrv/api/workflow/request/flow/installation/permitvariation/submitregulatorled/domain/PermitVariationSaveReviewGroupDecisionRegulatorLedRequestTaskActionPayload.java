@@ -2,10 +2,7 @@ package uk.gov.pmrv.api.workflow.request.flow.installation.permitvariation.submi
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import java.util.HashMap;
-import java.util.Map;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -23,10 +20,7 @@ public class PermitVariationSaveReviewGroupDecisionRegulatorLedRequestTaskAction
 
 	@NotNull
     private PermitReviewGroup group;
-
-	@Builder.Default
-	private Map<String, Boolean> reviewSectionsCompleted = new HashMap<>();
-
+	
 	@NotNull
     @Valid
 	private PermitAcceptedVariationDecisionDetails decision;

@@ -2,16 +2,13 @@ import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { combineLatest, distinctUntilChanged, filter, map, Observable, takeUntil } from 'rxjs';
+import { combineLatest, filter, map, Observable, takeUntil } from 'rxjs';
 
 import { DestroySubject } from '@core/services/destroy-subject.service';
 import { ReviewGroupDecisionStatus } from '@permit-application/review/types/review.permit.type';
 import { ReviewSectionsContainerAbstractComponent } from '@permit-application/shared/review-sections/review-sections-container-abstract.component';
 import { permitTypeMap } from '@permit-application/shared/utils/permit';
-import {
-  buildPermitDownloadFilename,
-  getPreviewDocumentsInfo,
-} from '@permit-application/shared/utils/previewDocuments.utils';
+import { getPreviewDocumentsInfo } from '@permit-application/shared/utils/previewDocuments.utils';
 import { BackLinkService } from '@shared/back-link/back-link.service';
 import { TaskItemStatus } from '@shared/task-list/task-list.interface';
 
@@ -67,11 +64,6 @@ export class ReviewSectionsContainerComponent extends ReviewSectionsContainerAbs
     map(([state, determinationStatus]) => {
       return getPreviewDocumentsInfo(state.requestTaskType, determinationStatus, state.permitType);
     }),
-  );
-
-  customDownloadFilename$ = this.store.pipe(
-    map((state) => buildPermitDownloadFilename(state.competentAuthority, 'INSTALLATION', state.accountId)),
-    distinctUntilChanged(),
   );
 
   constructor(

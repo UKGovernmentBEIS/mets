@@ -97,6 +97,7 @@ describe('CalculationEthyleneOxideGlycolsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      declarations: [CalculationEthyleneOxideGlycolsComponent],
       imports: [RouterTestingModule, SharedModule, SharedPermitModule, PermitApplicationModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },

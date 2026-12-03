@@ -25,7 +25,8 @@ export class AnswersGuard {
 
           if (digitizedMmp === true) {
             return (
-              permitState.permitSectionsCompleted?.monitoringMethodologyPlans?.[0] ||
+              (permitState.permitSectionsCompleted?.monitoringMethodologyPlans?.[0] &&
+                this.router.parseUrl(baseUrl.concat('/summary'))) ||
               (monitoringMethodologyPlans?.exist === undefined && this.router.parseUrl(baseUrl)) ||
               monitoringMethodologyPlans?.exist === true ||
               monitoringMethodologyPlans?.exist === false
@@ -33,7 +34,8 @@ export class AnswersGuard {
           } else {
             return (
               (monitoringMethodologyPlans?.exist === true && !!monitoringMethodologyPlans?.plans) ||
-              permitState.permitSectionsCompleted?.monitoringMethodologyPlans?.[0] ||
+              (permitState.permitSectionsCompleted?.monitoringMethodologyPlans?.[0] &&
+                this.router.parseUrl(baseUrl.concat('/summary'))) ||
               (monitoringMethodologyPlans?.exist === undefined && this.router.parseUrl(baseUrl)) ||
               (monitoringMethodologyPlans?.exist === true &&
                 !monitoringMethodologyPlans?.plans &&

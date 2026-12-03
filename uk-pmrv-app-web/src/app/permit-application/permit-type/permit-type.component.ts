@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -6,75 +6,46 @@ import { combineLatest, first, map, switchMap } from 'rxjs';
 
 import { ConfigStore } from '@core/config/config.store';
 import { PendingRequestService } from '@core/guards/pending-request.service';
-import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
-import {
-  getPermitWizardStep,
-  isVariationRegulatorLedRequestTask,
-  reviewRequestTaskTypes,
-} from '@permit-application/shared/utils';
-import { PermitApplicationState, PermitApplicationStore } from '@permit-application/store';
-import { SharedModule } from '@shared/shared.module';
 
 import { PERMIT_TASK_FORM } from '../shared/permit-task-form.token';
+import { PermitApplicationState } from '../store/permit-application.state';
+import { PermitApplicationStore } from '../store/permit-application.store';
 import { permitTypeFormProvider } from './permit-type-form.provider';
 
 @Component({
   selector: 'app-permit-type',
-  imports: [SharedModule, SharedPermitModule],
+  standalone: false,
   templateUrl: './permit-type.component.html',
   providers: [permitTypeFormProvider],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PermitTypeComponent {
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
-  private readonly pendingRequest = inject(PendingRequestService);
-  private readonly configStore = inject(ConfigStore);
-  readonly form = inject<UntypedFormGroup>(PERMIT_TASK_FORM);
-  readonly store = inject(PermitApplicationStore<PermitApplicationState>);
-
   readonly wastePermitEnabled$ = this.configStore
     .asObservable()
     .pipe(map((state) => state.features?.wastePermitEnabled));
 
-  onSubmit(): void {
-    const { next } = getPermitWizardStep('permit-type');
-    const isWizardCompleted = this.store.isWizardCompleted('PERMIT_TYPE');
+  constructor(
+    @Inject(PERMIT_TASK_FORM) readonly form: UntypedFormGroup,
+    readonly store: PermitApplicationStore<PermitApplicationState>,
+    readonly pendingRequest: PendingRequestService,
+    private readonly route: ActivatedRoute,
+    private readonly router: Router,
+    private readonly configStore: ConfigStore,
+  ) {}
 
+  onSubmit(): void {
     combineLatest([this.store, this.route.data])
       .pipe(
         first(),
-        switchMap(([state, data]) => {
-          const { requestTaskType, reviewSectionsCompleted, permitSectionsCompleted, determination } = state;
-          const sectionsCompletedData = reviewRequestTaskTypes.includes(requestTaskType)
-            ? {
-                reviewSectionsCompleted: {
-                  ...reviewSectionsCompleted,
-                  PERMIT_TYPE: isVariationRegulatorLedRequestTask(requestTaskType)
-                    ? reviewSectionsCompleted?.PERMIT_TYPE
-                    : false,
-                },
-              }
-            : {
-                permitSectionsCompleted: {
-                  ...permitSectionsCompleted,
-                  PERMIT_TYPE: [
-                    isVariationRegulatorLedRequestTask(requestTaskType) ? permitSectionsCompleted?.PERMIT_TYPE : false,
-                  ],
-                },
-              };
-
-          return (this.store as PermitApplicationStore<PermitApplicationState>).postCategoryTask(data.permitTask, {
+        switchMap(([state, data]) =>
+          (this.store as PermitApplicationStore<PermitApplicationState>).postCategoryTask(data.permitTask, {
             ...state,
-            determination: determination?.type !== 'DEEMED_WITHDRAWN' ? undefined : determination,
+            determination: state.determination?.type !== 'DEEMED_WITHDRAWN' ? undefined : state.determination,
             permitType: this.form.get('type').value,
-            ...sectionsCompletedData,
-          });
-        }),
+          }),
+        ),
         this.pendingRequest.trackRequest(),
       )
-      .subscribe(() =>
-        this.router.navigate([next], { relativeTo: this.route, state: { notification: isWizardCompleted } }),
-      );
+      .subscribe(() => this.router.navigate(['summary'], { relativeTo: this.route }));
   }
 }

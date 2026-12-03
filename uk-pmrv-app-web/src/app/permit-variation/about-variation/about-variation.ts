@@ -42,6 +42,6 @@ export const significantChangesMonitoringMethodologyPlan: { [key in PermitVariat
   DEFAULT_VALUE_OR_ESTIMATION_METHOD:
     'The change of a default value or estimation method laid down in the monitoring methodology plan.',
   COMPETENT_AUTHORITY:
-    'Changes requested by the regulator to ensure conformity of the monitoring methodology plan with the requirements of this regulation.',
+    'Changes requested by the competent authority to ensure conformity of the monitoring methodology plan with the requirements of this regulation.',
   OTHER_MONITORING_METHODOLOGY_PLAN: 'Other significant modifications to the Monitoring Methodology Plan (MMP)',
 };

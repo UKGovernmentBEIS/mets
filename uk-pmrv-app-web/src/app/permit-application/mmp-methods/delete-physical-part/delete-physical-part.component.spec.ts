@@ -87,18 +87,15 @@ describe('DeletePhysicalPartComponent', () => {
 
     expect(tasksService.processRequestTaskAction).toHaveBeenCalledTimes(1);
     expect(tasksService.processRequestTaskAction).toHaveBeenCalledWith(
-      mockPostBuild(
-        {
-          monitoringMethodologyPlans: {
-            exist: true,
-            plans: ['e227ea8a-778b-4208-9545-e108ea66c113'],
-            digitizedPlan: {
-              methodTask: { connections: [], physicalPartsAndUnitsAnswer: true },
-            } as DigitizedPlan,
-          },
+      mockPostBuild({
+        monitoringMethodologyPlans: {
+          exist: true,
+          plans: ['e227ea8a-778b-4208-9545-e108ea66c113'],
+          digitizedPlan: {
+            methodTask: { connections: [], physicalPartsAndUnitsAnswer: true },
+          } as DigitizedPlan,
         },
-        { MONITORING_METHODOLOGY_PLAN: [false] },
-      ),
+      }),
     );
 
     expect(navigateSpy).toHaveBeenCalledWith(['../../'], { relativeTo: activatedRoute });

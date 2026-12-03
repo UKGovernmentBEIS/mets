@@ -8,11 +8,8 @@ import { ProductBenchmarkComponent } from '@permit-application/shared/product-be
 import { SharedPermitModule } from '@permit-application/shared/shared-permit.module';
 import { PermitApplicationState } from '@permit-application/store/permit-application.state';
 import { PermitApplicationStore } from '@permit-application/store/permit-application.store';
-import { PermitVariationState } from '@permit-variation/store/permit-variation.state';
 import { SnakeToKebabPipe } from '@shared/pipes/snake-to-kebab.pipe';
 import { SharedModule } from '@shared/shared.module';
-
-import { Procedure } from 'pmrv-api';
 
 import { procedureTypes } from '../../mmp-procedures-status';
 
@@ -23,10 +20,9 @@ import { procedureTypes } from '../../mmp-procedures-status';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MmpProceduresSummaryTemplateComponent extends ProductBenchmarkComponent implements PendingRequest {
+  @Input() showOriginal = false;
   @Input() hasBottomBorder = true;
   @Input() isEditable = true;
-  @Input() procedures: { [key: string]: Procedure };
-  @Input() originalProcedures: { [key: string]: Procedure };
 
   procedureTypes = procedureTypes;
 
@@ -38,7 +34,7 @@ export class MmpProceduresSummaryTemplateComponent extends ProductBenchmarkCompo
   };
 
   constructor(
-    readonly store: PermitApplicationStore<PermitApplicationState & PermitVariationState>,
+    readonly store: PermitApplicationStore<PermitApplicationState>,
     readonly router: Router,
     readonly pendingRequest: PendingRequestService,
     readonly route: ActivatedRoute,

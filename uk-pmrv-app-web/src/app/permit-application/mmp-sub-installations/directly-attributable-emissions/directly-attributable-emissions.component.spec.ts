@@ -98,6 +98,7 @@ describe('DirectlyAttributableEmissionsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      declarations: [DirectlyAttributableEmissionsComponent],
       imports: [SharedModule, SharedPermitModule, PermitApplicationModule],
       providers: [
         { provide: ActivatedRoute, useValue: route },

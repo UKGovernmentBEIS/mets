@@ -1,64 +1,23 @@
-@if (data() || newOriginalData()) {
-  @if (data()?.exist !== newOriginalData()?.exist) {
-    <ng-container *ngTemplateOutlet="existTemplate" />
-  } @else {
-    @if (!data()?.exist) {
-      <ng-container *ngTemplateOutlet="existTemplate" />
-    }
-  }
-
-  @if (hasAttachments() && (data()?.exist || newOriginalData()?.exist)) {
-    <dl govuk-summary-list [class.dl--no-bottom-border]="!hasBottomBorder()" [class]="cssClass()">
-      <div govukSummaryListRow>
-        @if (isPermitTask()) {
-          <dt govukSummaryListRowKey>Uploaded files</dt>
-        }
-        <dd govukSummaryListRowValue>
-          <app-summary-download-files [files]="files()" [originalFiles]="originalFiles()"></app-summary-download-files>
-        </dd>
-        @if (isEditable()) {
-          <dd govukSummaryListRowActions>
-            <a
-              govukLink
-              [routerLink]="[changeLinkParentPath()]"
-              [queryParams]="changeQueryParams()"
-              [state]="{ changing: true }">
-              Change
-            </a>
-          </dd>
-        }
-      </div>
-    </dl>
-  }
-}
-
-<ng-template #existTemplate>
-  <dl govuk-summary-list [hasBorders]="hasBottomBorder()" [class]="cssClass()">
+<ng-container *ngIf="data">
+  <dl *ngIf="!hasAttachments; else attachments" govuk-summary-list [hasBorders]="hasBottomBorder" [class]="cssClass">
     <div govukSummaryListRow>
-      <dt govukSummaryListRowKey>
-        @if (isPermitTask()) {
-          Do you want to upload any additional documents or information?
-        } @else {
-          Additional documents or information
-        }
-      </dt>
-      <dd
-        govukSummaryListRowValue
-        htmlDiff
-        [current]="data()?.exist ? 'Yes' : 'No'"
-        [previous]="newOriginalData()?.exist ? 'Yes' : 'No'"
-        [isSingleToken]="true"></dd>
-      @if (isEditable()) {
-        <dd govukSummaryListRowActions>
-          <a
-            govukLink
-            [routerLink]="[changeLinkParentPath()]"
-            [queryParams]="changeQueryParams()"
-            [state]="{ changing: true }">
-            Change
-          </a>
-        </dd>
-      }
+      <dt govukSummaryListRowKey>Additional documents or information</dt>
+      <dd govukSummaryListRowValue>No</dd>
+      <dd govukSummaryListRowActions *ngIf="isEditable">
+        <a govukLink routerLink=".." [queryParams]="changeQueryParams">Change</a>
+      </dd>
     </div>
   </dl>
-</ng-template>
+  <ng-template #attachments>
+    <dl govuk-summary-list [class.dl--no-bottom-border]="!hasBottomBorder" [class]="cssClass">
+      <div govukSummaryListRow>
+        <dd govukSummaryListRowValue>
+          <app-summary-download-files [files]="files"> </app-summary-download-files>
+        </dd>
+        <dd govukSummaryListRowActions *ngIf="isEditable">
+          <a govukLink routerLink=".." [queryParams]="changeQueryParams">Change</a>
+        </dd>
+      </div>
+    </dl>
+  </ng-template>
+</ng-container>

@@ -23,7 +23,7 @@ Alternatively, you can also provide your own content for the summary list with t
 ### Examples
 
 ```html
-<dl govuk-summary-list [details]="[{ key: 'Name', value: 'John Doe', changeLink: './summary' }]"></dl>
+<dl govuk-summary-list [details]="[{ key: 'Name', value: 'John Doe' }]"></dl>
 ```
 
 ```html
@@ -47,16 +47,10 @@ Alternatively, you can also provide your own content for the summary list with t
   <div govukSummaryListRow *ngFor="let row of yourRecordsArray">
     <dt govukSummaryListRowKey>You can work here using any angular logic.</dt>
     <dd govukSummaryListRowValue>You can work here using any angular logic.</dd>
-    <dd govukSummaryListRowActions>
-      <a govukLink [routerLink]="['./', 'summary']" [state]="{ changing: true }">Change</a>
-    </dd>
   </div>
   <div govukSummaryListRow>
     <dt govukSummaryListRowKey>Another row key.</dt>
     <dd govukSummaryListRowValue>Another row value.</dd>
-    <dd govukSummaryListRowActions>
-      <a govukLink [routerLink]="['./', 'summary']" [state]="{ changing: true }">Change</a>
-    </dd>
   </div>
 </dl>
 ```

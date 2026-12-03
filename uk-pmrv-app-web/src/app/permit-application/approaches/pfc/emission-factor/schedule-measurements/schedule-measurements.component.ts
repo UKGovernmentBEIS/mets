@@ -23,7 +23,7 @@ import { scheduleMeasurementsFormProvider } from './schedule-measurements-form.p
         [caption]="'CALCULATION_PFC' | monitoringApproachDescription"
         heading="Provide details about the procedures for setting out the measurement schedule"
         [hideSubmit]="(store.isEditable$ | async) === false">
-        <app-permit-procedure-form></app-permit-procedure-form>
+        <app-procedure-form></app-procedure-form>
       </app-wizard-step>
       <app-approach-return-link
         [parentTitle]="'CALCULATION_PFC' | monitoringApproachDescription"

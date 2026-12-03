@@ -9,6 +9,7 @@ import { PermitApplicationStore } from '../../store/permit-application.store';
 
 @Pipe({
   name: 'findSourceStream',
+  standalone: false,
 })
 export class FindSourceStreamPipe implements PipeTransform {
   constructor(private readonly store: PermitApplicationStore<PermitApplicationState>) {}

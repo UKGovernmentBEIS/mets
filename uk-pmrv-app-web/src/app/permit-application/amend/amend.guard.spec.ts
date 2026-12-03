@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, UrlSegment } from '@angular/router';
+import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { firstValueFrom } from 'rxjs';
@@ -56,17 +56,9 @@ describe('AmendGuard', () => {
           AMEND_details: [true],
         },
       });
-
-      const route0 = new ActivatedRouteSnapshotStub({
-        taskId: '1',
-        section: 'fuels',
-      });
-      Object.defineProperty(route0, 'pathFromRoot', {
-        value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('1', {})] }],
-      });
-      await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(
-        TestBed.inject(Router).parseUrl('/permit-issuance/1'),
-      );
+      await expect(
+        firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '1', section: 'fuels' }))),
+      ).resolves.toEqual(TestBed.inject(Router).parseUrl('/permit-issuance/1'));
     });
 
     it('should not activate if amend task has already been completed', async () => {
@@ -89,17 +81,9 @@ describe('AmendGuard', () => {
           AMEND_details: [true],
         },
       });
-
-      const route0 = new ActivatedRouteSnapshotStub({
-        taskId: '1',
-        section: 'details',
-      });
-      Object.defineProperty(route0, 'pathFromRoot', {
-        value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('1', {})] }],
-      });
-      await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(
-        TestBed.inject(Router).parseUrl('/permit-issuance/1'),
-      );
+      await expect(
+        firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '1', section: 'details' }))),
+      ).resolves.toEqual(TestBed.inject(Router).parseUrl('/permit-issuance/1'));
     });
 
     it('should activate if section is available for amends and task has not been completed', async () => {
@@ -121,13 +105,6 @@ describe('AmendGuard', () => {
           ...mockState.permitSectionsCompleted,
           AMEND_details: [true],
         },
-      });
-      const route0 = new ActivatedRouteSnapshotStub({
-        taskId: '1',
-        section: 'additional-info',
-      });
-      Object.defineProperty(route0, 'pathFromRoot', {
-        value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('1', {})] }],
       });
       await expect(
         firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '1', section: 'additional-info' }))),
@@ -168,17 +145,9 @@ describe('AmendGuard', () => {
         },
         permitVariationDetailsAmendCompleted: true,
       });
-
-      const route0 = new ActivatedRouteSnapshotStub({
-        taskId: '1',
-        section: 'about-variation',
-      });
-      Object.defineProperty(route0, 'pathFromRoot', {
-        value: [{ url: [new UrlSegment('permit-variation', {})] }, { url: [new UrlSegment('1', {})] }],
-      });
-      await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(
-        TestBed.inject(Router).parseUrl('/permit-variation/1'),
-      );
+      await expect(
+        firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '1', section: 'about-variation' }))),
+      ).resolves.toEqual(TestBed.inject(Router).parseUrl('/permit-variation/1'));
     });
 
     it('should activate if variation and amend task is not completed', async () => {
@@ -194,14 +163,9 @@ describe('AmendGuard', () => {
           } as any,
         },
       });
-      const route0 = new ActivatedRouteSnapshotStub({
-        taskId: '1',
-        section: 'about-variation',
-      });
-      Object.defineProperty(route0, 'pathFromRoot', {
-        value: [{ url: [new UrlSegment('permit-issuance', {})] }, { url: [new UrlSegment('1', {})] }],
-      });
-      await expect(firstValueFrom(guard.canActivate(route0))).resolves.toEqual(true);
+      await expect(
+        firstValueFrom(guard.canActivate(new ActivatedRouteSnapshotStub({ taskId: '1', section: 'about-variation' }))),
+      ).resolves.toEqual(true);
     });
   });
 });

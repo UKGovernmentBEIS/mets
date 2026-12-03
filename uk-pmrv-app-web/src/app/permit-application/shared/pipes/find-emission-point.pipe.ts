@@ -9,6 +9,7 @@ import { EmissionPoint } from 'pmrv-api';
 
 @Pipe({
   name: 'findEmissionPoint',
+  standalone: false,
 })
 export class FindEmissionPointPipe implements PipeTransform {
   constructor(private readonly store: PermitApplicationStore<PermitApplicationState>) {}
